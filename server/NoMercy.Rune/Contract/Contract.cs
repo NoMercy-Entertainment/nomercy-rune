@@ -1,0 +1,183 @@
+// -----------------------------------------------------------------------------
+//  Copyright (c) NoMercy Entertainment
+//
+//  Licensed under the Apache License, Version 2.0. See LICENSE for details.
+//
+//  SPDX-License-Identifier: Apache-2.0
+// -----------------------------------------------------------------------------
+
+namespace NoMercy.Components;
+
+// THE CONTRACT. What goes over the wire, for every page, every component, every client.
+// Real answers of the server are in contract/*.json.
+//
+// ONE RULE FOR NAMES: a field is named once, here in C#. On the wire it is the same name in camelCase:
+//   MediaId -> mediaId.   Kotlin and TypeScript use that same name. Nobody writes a wire name by hand.
+// The library does this itself (Engine/NmJson.cs). It does not depend on the settings of the server.
+
+/// <summary>The answer of a page: its slots, top to bottom.</summary>
+public sealed record PageAnswer
+{
+    /// <summary>The key of the page: ["home"].</summary>
+    public required string[] Key { get; init; }
+
+    public Text? Title { get; init; }
+
+    public required IReadOnlyList<NmSlot> Slots { get; init; }
+}
+
+/// <summary>
+/// One place on a page: the answer of one [Slot] method. It is the unit the client stores and replaces.
+/// It holds no looks. It holds an address, its update rules and the components.
+/// A slot with no components is still there: the client draws nothing, and can fill it later.
+/// </summary>
+public sealed record NmSlot
+{
+    /// <summary>Its place in the client's query cache: ["home", "continue"]. The parts of its address.</summary>
+    public required string[] Key { get; init; }
+
+    /// <summary>Its own address. A GET on it answers with this slot, fresh.</summary>
+    public required string Link { get; init; }
+
+    /// <summary>
+    /// What this slot was asked with: { "query": "game" }. When it is there, the app asks the slot again
+    /// with the QUERY verb and this body, not with GET.
+    /// </summary>
+    public object? Body { get; init; }
+
+    /// <summary>When the client replaces it with a fresh one. Each rule is one "when this happens".</summary>
+    public IReadOnlyList<NmUpdate>? Update { get; init; }
+
+    /// <summary>What it shows, top to bottom. Often one component. Empty when there is nothing to show.</summary>
+    public required IReadOnlyList<NmComponent> Components { get; init; }
+
+    /// <summary>
+    /// The plugin that made this slot: the id the server holds for that install, "01K0000000000000000000RD01".
+    /// Never a name, and never a value the plugin sends: the app shows the name from the server's plugin list.
+    /// Not there: the server made the slot.
+    /// </summary>
+    public string? Plugin { get; init; }
+}
+
+/// <summary>One "when this happens, replace the slot".</summary>
+public sealed record NmUpdate
+{
+    /// <summary>
+    /// "pageLoad": each time the page is shown.
+    /// "interval": on a timer.
+    /// "changed":  when the server says this data changed, after a write or over the socket.
+    /// </summary>
+    public required string When { get; init; }
+
+    /// <summary>For "interval".</summary>
+    public int? IntervalMs { get; init; }
+
+    /// <summary>For "changed": the name of the data, "UserData".</summary>
+    public string? Data { get; init; }
+}
+
+/// <summary>One component on the wire.</summary>
+public sealed record NmComponent
+{
+    /// <summary>Which component draws it: "NMCarousel". From the closed list.</summary>
+    public required string Component { get; init; }
+
+    /// <summary>The component's own fields. Flat: no extra "data" level.</summary>
+    public required object Props { get; init; }
+}
+
+/// <summary>What happens on a click. Three kinds. Every client knows all three.</summary>
+public sealed record NmAction
+{
+    /// <summary>"navigate": open a page. "play": start playback. "request": call the API.</summary>
+    public required string Kind { get; init; }
+
+    /// <summary>The page, the title to play, or the API address.</summary>
+    public required string Target { get; init; }
+
+    /// <summary>For "request": GET, QUERY, POST, PUT, PATCH or DELETE.</summary>
+    public string? Method { get; init; }
+
+    /// <summary>For "request": the body.</summary>
+    public object? Body { get; init; }
+
+    /// <summary>The client asks the user this first.</summary>
+    public Text? Confirm { get; init; }
+}
+
+/// <summary>The answer of every write (POST, PUT, PATCH, DELETE). One shape.</summary>
+public sealed record WriteAnswer
+{
+    public string Status { get; init; } = "ok";
+
+    /// <summary>What the client shows the user.</summary>
+    public Text? Message { get; init; }
+
+    /// <summary>What the write did to the data. The server sends the same over the socket to other devices.</summary>
+    public NmChange? Change { get; init; }
+
+    /// <summary>For a form with a wrong value: a text per field name. The client shows it under that field.</summary>
+    public IReadOnlyDictionary<string, Text>? Errors { get; init; }
+}
+
+/// <summary>
+/// What happened to the data. The client acts on it with the smallest step that is correct.
+///
+/// "removed": one thing is gone. The client takes its component out of every slot that shows that data.
+///            No request. Did that leave a slot with nothing? Then that slot loads again, one time.
+///            The answer of that request is taken as it is, also when it is empty. So it cannot loop.
+/// "updated": one thing changed: a like, the progress of one title.
+///            Every slot that shows that thing loads again. The other slots are not touched.
+///            The ids are stable, so the client keeps every card that did not change.
+/// "changed": the data changed in a way the client cannot apply itself.
+///            Every slot with that "changed" rule loads again.
+/// </summary>
+public sealed record NmChange
+{
+    public IReadOnlyList<NmRemoved>? Removed { get; init; }
+
+    /// <summary>The things that changed: ["movie/17473"]. The same value a component has in "shows".</summary>
+    public IReadOnlyList<string>? Updated { get; init; }
+
+    /// <summary>The names of the data: ["UserData"].</summary>
+    public IReadOnlyList<string>? Changed { get; init; }
+
+    /// <summary>The thing does not exist any more: a deleted show. It goes out of every slot.</summary>
+    public static NmChange Gone(string shows) => new() { Removed = [new() { Shows = shows }] };
+
+    /// <summary>The thing is out of one kind of data: out of the user's continue watching. It stays elsewhere.</summary>
+    public static NmChange RemovedFrom<TData>(string shows) =>
+        new() { Removed = [new() { Shows = shows, Data = typeof(TData).Name }] };
+
+    /// <summary>One thing changed: the slots that show it load again.</summary>
+    public static NmChange UpdatedThing(string shows) => new() { Updated = [shows] };
+
+    /// <summary>One kind of data changed: the slots that show it load again.</summary>
+    public static NmChange Of<TData>() => new() { Changed = [typeof(TData).Name] };
+}
+
+/// <summary>
+/// The texts of a server in one language. The app asks once, and fills every text of a component with it.
+/// A key that is not in the table is shown as it is: the key is the English text.
+/// </summary>
+public sealed record NmTranslations
+{
+    /// <summary>"nl". The language the server picked from what the app asked for.</summary>
+    public required string Language { get; init; }
+
+    /// <summary>The key, and its text in this language: "Continue watching" -> "Verder kijken".</summary>
+    public required IReadOnlyDictionary<string, string> Texts { get; init; }
+}
+
+/// <summary>One thing that is gone.</summary>
+public sealed record NmRemoved
+{
+    /// <summary>The thing: "movie/17473". The same value a component has in "shows".</summary>
+    public required string Shows { get; init; }
+
+    /// <summary>
+    /// With a name ("UserData"): only slots with that "changed" rule are touched.
+    /// Without: every slot. The thing does not exist any more.
+    /// </summary>
+    public string? Data { get; init; }
+}

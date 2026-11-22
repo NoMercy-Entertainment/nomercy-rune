@@ -1,0 +1,603 @@
+{
+  "version": 1,
+  "components": {
+    "NMCard": {
+      "fields": {
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "backdrop": {
+          "type": "string"
+        },
+        "colorPalette": {
+          "type": "ColorPalette"
+        },
+        "createdAt": {
+          "type": "dateTime"
+        },
+        "duration": {
+          "type": "integer"
+        },
+        "haveItems": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "link": {
+          "type": "string",
+          "required": true
+        },
+        "logo": {
+          "type": "string"
+        },
+        "mediaId": {
+          "type": "string",
+          "required": true
+        },
+        "mediaType": {
+          "type": "string",
+          "required": true
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "numberOfItems": {
+          "type": "integer"
+        },
+        "overview": {
+          "type": "string"
+        },
+        "percentage": {
+          "type": "number"
+        },
+        "poster": {
+          "type": "string"
+        },
+        "rating": {
+          "type": "ContentRating"
+        },
+        "shows": {
+          "type": "string",
+          "required": true
+        },
+        "subtitle": {
+          "type": "text"
+        },
+        "title": {
+          "type": "string",
+          "required": true
+        },
+        "titleSort": {
+          "type": "string"
+        },
+        "year": {
+          "type": "integer"
+        }
+      }
+    },
+    "NMCarousel": {
+      "fields": {
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "id": {
+          "type": "string"
+        },
+        "items": {
+          "type": "list<component>",
+          "required": true
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "moreLink": {
+          "type": "string"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
+    "NMEmptyState": {
+      "fields": {
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "description": {
+          "type": "text"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
+    "NMForm": {
+      "fields": {
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "fields": {
+          "type": "list<component>",
+          "required": true
+        },
+        "id": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "submit": {
+          "type": "UiAction"
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
+    "NMGrid": {
+      "fields": {
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "id": {
+          "type": "string"
+        },
+        "items": {
+          "type": "list<component>",
+          "required": true
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "next": {
+          "type": "string"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
+    "NMHomeCard": {
+      "fields": {
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "backdrop": {
+          "type": "string"
+        },
+        "colorPalette": {
+          "type": "ColorPalette"
+        },
+        "duration": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string",
+          "required": true
+        },
+        "logo": {
+          "type": "string"
+        },
+        "mediaId": {
+          "type": "string",
+          "required": true
+        },
+        "mediaType": {
+          "type": "string",
+          "required": true
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "overview": {
+          "type": "string"
+        },
+        "poster": {
+          "type": "string"
+        },
+        "posterIsTextless": {
+          "type": "boolean"
+        },
+        "rating": {
+          "type": "ContentRating"
+        },
+        "shows": {
+          "type": "string",
+          "required": true
+        },
+        "title": {
+          "type": "string",
+          "required": true
+        },
+        "videoId": {
+          "type": "string"
+        },
+        "year": {
+          "type": "integer"
+        }
+      }
+    },
+    "NMList": {
+      "fields": {
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "id": {
+          "type": "string"
+        },
+        "items": {
+          "type": "list<component>",
+          "required": true
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "next": {
+          "type": "string"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
+    "NMNavItem": {
+      "fields": {
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "badge": {
+          "type": "integer"
+        },
+        "icon": {
+          "type": "string",
+          "required": true
+        },
+        "id": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string",
+          "required": true
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        }
+      }
+    },
+    "NMTextField": {
+      "fields": {
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "id": {
+          "type": "string"
+        },
+        "isRequired": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "text"
+        },
+        "maxLength": {
+          "type": "integer"
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "name": {
+          "type": "string",
+          "required": true
+        },
+        "shows": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "NMTrackRow": {
+      "fields": {
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "album": {
+          "type": "NamedLink"
+        },
+        "artists": {
+          "type": "list<NamedLink>"
+        },
+        "cover": {
+          "type": "string"
+        },
+        "duration": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "link": {
+          "type": "string",
+          "required": true
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "number": {
+          "type": "integer"
+        },
+        "shows": {
+          "type": "string",
+          "required": true
+        },
+        "title": {
+          "type": "string",
+          "required": true
+        },
+        "trackId": {
+          "type": "string",
+          "required": true
+        }
+      }
+    }
+  },
+  "shapes": {
+    "ColorPalette": {
+      "fields": {
+        "backdrop": {
+          "type": "ImageColors"
+        },
+        "logo": {
+          "type": "ImageColors"
+        },
+        "poster": {
+          "type": "ImageColors"
+        }
+      }
+    },
+    "ContentRating": {
+      "fields": {
+        "country": {
+          "type": "string",
+          "required": true
+        },
+        "image": {
+          "type": "string"
+        },
+        "rating": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "ImageColors": {
+      "fields": {
+        "darkMuted": {
+          "type": "string",
+          "required": true
+        },
+        "darkVibrant": {
+          "type": "string",
+          "required": true
+        },
+        "lightMuted": {
+          "type": "string",
+          "required": true
+        },
+        "lightVibrant": {
+          "type": "string",
+          "required": true
+        },
+        "primary": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "NamedLink": {
+      "fields": {
+        "link": {
+          "type": "string",
+          "required": true
+        },
+        "name": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "NmAction": {
+      "fields": {
+        "body": {
+          "type": "any"
+        },
+        "confirm": {
+          "type": "text"
+        },
+        "kind": {
+          "type": "string",
+          "required": true
+        },
+        "method": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "NmChange": {
+      "fields": {
+        "changed": {
+          "type": "list<string>"
+        },
+        "removed": {
+          "type": "list<NmRemoved>"
+        },
+        "updated": {
+          "type": "list<string>"
+        }
+      }
+    },
+    "NmRemoved": {
+      "fields": {
+        "data": {
+          "type": "string"
+        },
+        "shows": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "NmSlot": {
+      "fields": {
+        "body": {
+          "type": "any"
+        },
+        "components": {
+          "type": "list<component>",
+          "required": true
+        },
+        "key": {
+          "type": "list<string>",
+          "required": true
+        },
+        "link": {
+          "type": "string",
+          "required": true
+        },
+        "plugin": {
+          "type": "string"
+        },
+        "update": {
+          "type": "list<NmUpdate>"
+        }
+      }
+    },
+    "NmTranslations": {
+      "fields": {
+        "language": {
+          "type": "string",
+          "required": true
+        },
+        "texts": {
+          "type": "map<string>",
+          "required": true
+        }
+      }
+    },
+    "NmUpdate": {
+      "fields": {
+        "data": {
+          "type": "string"
+        },
+        "intervalMs": {
+          "type": "integer"
+        },
+        "when": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "PageAnswer": {
+      "fields": {
+        "key": {
+          "type": "list<string>",
+          "required": true
+        },
+        "slots": {
+          "type": "list<NmSlot>",
+          "required": true
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
+    "UiAction": {
+      "fields": {
+        "action": {
+          "type": "NmAction",
+          "required": true
+        },
+        "icon": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "required": true
+        },
+        "isDestructive": {
+          "type": "boolean"
+        },
+        "isPrimary": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
+    "WriteAnswer": {
+      "fields": {
+        "change": {
+          "type": "NmChange"
+        },
+        "errors": {
+          "type": "map<text>"
+        },
+        "message": {
+          "type": "text"
+        },
+        "status": {
+          "type": "string",
+          "required": true
+        }
+      }
+    }
+  }
+}

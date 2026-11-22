@@ -1,0 +1,154 @@
+// -----------------------------------------------------------------------------
+//  Copyright (c) NoMercy Entertainment
+//
+//  Licensed under the Apache License, Version 2.0. See LICENSE for details.
+//
+//  SPDX-License-Identifier: Apache-2.0
+// -----------------------------------------------------------------------------
+
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Routing;
+
+namespace NoMercy.Components;
+
+// The words you put above a controller and its methods.
+
+/// <summary>The controller is a page. The route is also the key of the page.</summary>
+[AttributeUsage(AttributeTargets.Class)]
+public sealed class PageAttribute(string route) : RouteAttribute("api/v{version:apiVersion}/" + route)
+{
+    /// <summary>The route as you wrote it: "home".</summary>
+    public string Route => route;
+
+    /// <summary>The page title. The English text is the translation key.</summary>
+    public string? Title { get; init; }
+}
+
+/// <summary>
+/// The page is in the navigation. The library makes the entry from the page itself:
+/// the title and the link from [Page], the icon and the place from here.
+///   [InNavigation(NavGroups.Browse, Icons.WitchHat, Order = 30)]
+/// </summary>
+[AttributeUsage(AttributeTargets.Class)]
+public sealed class InNavigationAttribute(string group, string icon) : Attribute
+{
+    /// <summary>The part of the navigation: the app names its groups in one list.</summary>
+    public string Group => group;
+
+    public string Icon => icon;
+
+    /// <summary>The place inside the group. Low numbers first.</summary>
+    public int Order { get; init; }
+}
+
+/// <summary>
+/// The page is only offered when it has something to show for this user.
+///   [ShowWhen&lt;HasVideoLibrary&gt;]
+/// The condition is a small class of the app. It gets its services injected.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+public sealed class ShowWhenAttribute<TCondition> : Attribute, IShowWhen
+    where TCondition : IPageCondition
+{
+    public Type Condition => typeof(TCondition);
+}
+
+public interface IShowWhen
+{
+    Type Condition { get; }
+}
+
+public interface IPageCondition
+{
+    Task<bool> Holds();
+}
+
+/// <summary>
+/// The method fills one slot of the page: a place with its own address.
+/// The slot is always in the page, also when it has nothing to show. Then the client draws nothing for it.
+/// The order on the screen is the order in Page(...), in the Index method.
+///
+/// The address, three ways:
+///   [Slot]                       the page route plus the method name:  /home/ContinueWatching
+///   [Slot("continue")]           the page route plus your own part:    /home/continue
+///   [Slot("/libraries/latest")]  your own full address:                /libraries/latest
+/// </summary>
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class SlotAttribute(string? address = null) : Attribute
+{
+    public string? Address => address;
+}
+
+/// <summary>
+/// The page is about what this slot shows: the show on the page of one show.
+/// When the slot has nothing to show, the thing does not exist: the answer is 404 Not Found.
+/// The slots after it do not run.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class NotFoundWhenEmptyAttribute : Attribute;
+
+/// <summary>
+/// Who gets the slot. Without it: everyone.
+///   [ShowFor(Screen.Desktop)]          only these screens
+///   [ShowFor(Permission.Moderator)]    only accounts that may do this
+/// For anyone else the method does not run. Two labels on one slot: both must fit.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = true)]
+public sealed class ShowForAttribute : Attribute
+{
+    public ShowForAttribute(params Screen[] screens) => Screens = screens;
+
+    public ShowForAttribute(params Permission[] permissions) => Permissions = permissions;
+
+    public IReadOnlyList<Screen> Screens { get; } = [];
+    public IReadOnlyList<Permission> Permissions { get; } = [];
+
+    public bool Fits(ClientInfo client) =>
+        (Screens.Count == 0 || Screens.Contains(client.Device.Screen))
+        && (Permissions.Count == 0 || Permissions.Any(client.Account.Can));
+}
+
+public enum When
+{
+    /// <summary>Each time the user comes to the page, also when coming back to it.</summary>
+    PageLoad,
+
+    /// <summary>On a timer, while the page is open.</summary>
+    Interval,
+}
+
+/// <summary>
+/// When this happens, the slot is replaced with a fresh one.
+///   [UpdateOn(When.PageLoad)]        the user comes to the page
+///   [UpdateOn(When.Interval, 5000)]  every 5 seconds
+/// A slot can have more than one.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+public sealed class UpdateOnAttribute(When when, int intervalMs = 0) : Attribute, IUpdateRule
+{
+    public NmUpdate Rule =>
+        when == When.Interval ? new() { When = "interval", IntervalMs = intervalMs } : new() { When = "pageLoad" };
+}
+
+/// <summary>
+/// When this data changes, the slot is replaced with a fresh one.
+///   [UpdateOn&lt;UserData&gt;]
+/// A write says which data it changed: return await Done&lt;UserData&gt;("Item removed");
+/// The data class is the name. Nothing is typed twice.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+public sealed class UpdateOnAttribute<TData> : Attribute, IUpdateRule
+{
+    public NmUpdate Rule => new() { When = "changed", Data = typeof(TData).Name };
+}
+
+public interface IUpdateRule
+{
+    NmUpdate Rule { get; }
+}
+
+/// <summary>
+/// The QUERY verb (RFC 10008): a read that carries a body. For search and filters.
+/// ASP.NET has no attribute for it yet. This one stands on the framework's own base class.
+/// </summary>
+public sealed class HttpQueryAttribute(string template = "") : HttpMethodAttribute([Microsoft.AspNetCore.Http.HttpMethods.Query], template);
