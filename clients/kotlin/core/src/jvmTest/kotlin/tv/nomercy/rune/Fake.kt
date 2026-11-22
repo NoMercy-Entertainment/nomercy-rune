@@ -32,7 +32,8 @@ private val lock: Map<String, LockRow> =
             val cells = line.split('\t')
 
             cells[0] to LockRow(
-                status = cells[1].toInt(),
+                // A row of a file that was never asked (the contract) has "-": the web test reads it as NaN.
+                status = cells[1].toIntOrNull() ?: 0,
                 method = cells[2],
                 url = cells[3].removePrefix(API),
                 client = cells.getOrElse(4) { "" },

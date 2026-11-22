@@ -1,84 +1,84 @@
-id	ability	wire	answer	client-test
-id	a stable id for every component	id	home.desktop.json	web-vue:views.test.ts#id
-shows	the thing a component shows	shows	home.desktop.json	web-core:runtime.test.ts#shows
-actions	buttons on a component	actions	home.desktop.json	web-core:runtime.test.ts#actions
-menu	the menu of a component	menu	home.ContinueWatching.before.json	web-vue:actions.test.ts#menu
-next	the address of the next part of a list	next	library.movies.json	web-core:runtime.test.ts#next
-update.pageLoad	replace a slot each time the page is shown	update.pageLoad	home.ContinueWatching.before.json	web-core:runtime.test.ts#update.pageLoad
-update.interval	replace a slot on a timer	update.interval	abilities.actions.json	web-core:runtime.test.ts#update.interval
-update.changed	replace a slot when its data changes	update.changed	home.ContinueWatching.before.json	web-core:runtime.test.ts#update.changed
-change.removed	one thing is gone from every slot	change.removed	remove-continue.answer.json	web-core:runtime.test.ts#change.removed
-change.updated	one thing changed	change.updated	like.answer.json	web-core:runtime.test.ts#change.updated
-change.changed	a kind of data changed	change.changed	playlist.create.answer.json	web-core:runtime.test.ts#change.changed
-confirm	the client asks the user first	confirm	home.ContinueWatching.before.json	web-core:runtime.test.ts#confirm
-errors	a text for each wrong field	errors	playlist.create.empty-name.answer.json	web-core:runtime.test.ts#errors
-on	what happens on each trigger	on	abilities.interactions.json	web-vue:interactions.test.ts#on
-trigger.press	click, tap or select key	on.press	abilities.interactions.json	web-vue:interactions.test.ts#trigger.press
-trigger.longPress	hold the press	on.longPress	abilities.interactions.json	web-vue:interactions.test.ts#trigger.longPress
-trigger.secondary	right click or menu key	on.secondary	abilities.interactions.json	web-vue:interactions.test.ts#trigger.secondary
-trigger.focus	focus arrives	on.focus	abilities.interactions.json	web-vue:interactions.test.ts#trigger.focus
-trigger.blur	focus leaves	on.blur	abilities.interactions.json	web-vue:interactions.test.ts#trigger.blur
-trigger.hover	pointer rests on it	on.hover	abilities.interactions.json	web-vue:interactions.test.ts#trigger.hover
-trigger.change	the value of a field changes	on.change	abilities.fields.json	web-vue:fields.test.ts#trigger.change
-trigger.submit	a form is sent	on.submit	abilities.fields.json	web-vue:fields.test.ts#trigger.submit
-trigger.visible	it scrolls into view	on.visible	abilities.interactions.json	web-vue:interactions.test.ts#trigger.visible
-trigger.nearEnd	the user scrolls near the end of a list	on.nearEnd	abilities.interactions.json	web-vue:interactions.test.ts#trigger.nearEnd
-trigger.drag	the user drags it	on.drag	abilities.interactions.json	web-vue:interactions.test.ts#trigger.drag
-trigger.drop	the user drops something on it	on.drop	abilities.interactions.json	web-vue:interactions.test.ts#trigger.drop
-trigger.key	a key is pressed	on.key:delete	abilities.interactions.json	web-vue:interactions.test.ts#trigger.key
-trigger.swipe	a swipe in a direction	on.swipe:left	abilities.interactions.json	web-vue:interactions.test.ts#trigger.swipe
-a11y.role	what it is	a11y.role	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.role
-a11y.label	what it is called	a11y.label	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.label
-a11y.description	a longer description	a11y.description	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.description
-a11y.level	heading level	a11y.level	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.level
-a11y.selected	selected state	a11y.selected	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.selected
-a11y.checked	checked state	a11y.checked	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.checked
-a11y.expanded	expanded state	a11y.expanded	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.expanded
-a11y.disabled	disabled state	a11y.disabled	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.disabled
-a11y.busy	busy state	a11y.busy	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.busy
-a11y.current	current item of a set	a11y.current	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.current
-a11y.hidden	left out for a screen reader	a11y.hidden	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.hidden
-a11y.live	a change is read out	a11y.live	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.live
-a11y.labelledBy	named by another component	a11y.labelledBy	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.labelledBy
-focus.focusable	focus can land on it	focus.focusable	abilities.focus.json	web-vue:focus.test.ts#focus.focusable
-focus.group	arrow keys move inside it	focus.group	abilities.focus.json	web-vue:focus.test.ts#focus.group
-focus.entry	focus lands here first	focus.entry	abilities.focus.json	web-vue:focus.test.ts#focus.entry
-focus.trap	focus stays inside	focus.trap	abilities.focus.json	web-vue:focus.test.ts#focus.trap
-focus.restore	focus returns when it closes	focus.restore	abilities.focus.json	web-vue:focus.test.ts#focus.restore
-focus.order	the place in the focus order	focus.order	abilities.focus.json	web-vue:focus.test.ts#focus.order
-field.name	the name of the value	field.name	abilities.fields.json	web-vue:fields.test.ts#field.name
-field.value	the value	field.value	abilities.fields.json	web-vue:fields.test.ts#field.value
-field.required	a value is needed	field.required	abilities.fields.json	web-vue:fields.test.ts#field.required
-field.min	the smallest number	field.min	abilities.fields.json	web-vue:fields.test.ts#field.min
-field.max	the largest number	field.max	abilities.fields.json	web-vue:fields.test.ts#field.max
-field.minDate	the first date, time or dateTime	field.minDate	abilities.fields.json	web-vue:fields.test.ts#field.minDate
-field.maxDate	the last date, time or dateTime	field.maxDate	abilities.fields.json	web-vue:fields.test.ts#field.maxDate
-field.minLength	the shortest text	field.minLength	abilities.fields.json	web-vue:fields.test.ts#field.minLength
-field.maxLength	the longest text	field.maxLength	abilities.fields.json	web-vue:fields.test.ts#field.maxLength
-field.pattern	a pattern the text must fit	field.pattern	abilities.fields.json	web-vue:fields.test.ts#field.pattern
-field.type	the kind of input	field.type	abilities.fields.json	web-vue:fields.test.ts#field.type
-field.step	the size of one step of a number	field.step	abilities.fields.json	web-vue:fields.test.ts#field.step
-field.multiple	the user can give more than one value	field.multiple	abilities.fields.json	web-vue:fields.test.ts#field.multiple
-field.readOnly	the user can see the value and not change it	field.readOnly	abilities.fields.json	web-vue:fields.test.ts#field.readOnly
-field.placeholder	a hint while the field is empty	field.placeholder	abilities.fields.json	web-vue:fields.test.ts#field.placeholder
-field.options	what the user can pick in a choice	field.options	abilities.fields.json	web-vue:fields.test.ts#field.options
-field.accept	the kinds of file a file field takes	field.accept	abilities.fields.json	web-vue:fields.test.ts#field.accept
-field.type.text	one line of text	field.type=text	abilities.fields.json	web-vue:fields.test.ts#field.type.text
-field.type.number	a number	field.type=number	abilities.fields.json	web-vue:fields.test.ts#field.type.number
-field.type.date	a day	field.type=date	abilities.fields.json	web-vue:fields.test.ts#field.type.date
-field.type.time	a time of day	field.type=time	abilities.fields.json	web-vue:fields.test.ts#field.type.time
-field.type.dateTime	a day and a time of day	field.type=dateTime	abilities.fields.json	web-vue:fields.test.ts#field.type.dateTime
-field.type.color	a color	field.type=color	abilities.fields.json	web-vue:fields.test.ts#field.type.color
-field.type.email	an email address	field.type=email	abilities.fields.json	web-vue:fields.test.ts#field.type.email
-field.type.url	a web address	field.type=url	abilities.fields.json	web-vue:fields.test.ts#field.type.url
-field.type.password	a secret the screen does not show	field.type=password	abilities.fields.json	web-vue:fields.test.ts#field.type.password
-field.type.search	words to look for	field.type=search	abilities.fields.json	web-vue:fields.test.ts#field.type.search
-field.type.phone	a phone number	field.type=phone	abilities.fields.json	web-vue:fields.test.ts#field.type.phone
-field.type.toggle	on or off	field.type=toggle	abilities.fields.json	web-vue:fields.test.ts#field.type.toggle
-field.type.choice	one or more of the options	field.type=choice	abilities.fields.json	web-vue:fields.test.ts#field.type.choice
-field.type.file	a file from the device	field.type=file	abilities.fields.json	web-vue:fields.test.ts#field.type.file
-field.type.range	a number on a scale	field.type=range	abilities.fields.json	web-vue:fields.test.ts#field.type.range
-field.type.longText	text of more than one line	field.type=longText	abilities.fields.json	web-vue:fields.test.ts#field.type.longText
-actions.isDisabled	a button that is not available now	actions.isDisabled	abilities.actions.json	web-vue:actions.test.ts#actions.isDisabled
-actions.key	the key that runs a button	actions.key	abilities.actions.json	web-vue:actions.test.ts#actions.key
-accepts	the children a parent takes (the server refuses any other)	accepts	rune-contract.json	web-core:read.test.ts#accepts
+id	ability	wire	answer	client-test	kotlin-test
+id	a stable id for every component	id	home.desktop.json	web-vue:views.test.ts#id	-
+shows	the thing a component shows	shows	home.desktop.json	web-core:runtime.test.ts#shows	kotlin-core:RuntimeTest.kt#shows
+actions	buttons on a component	actions	home.desktop.json	web-core:runtime.test.ts#actions	kotlin-core:RuntimeTest.kt#actions
+menu	the menu of a component	menu	home.ContinueWatching.before.json	web-vue:actions.test.ts#menu	-
+next	the address of the next part of a list	next	library.movies.json	web-core:runtime.test.ts#next	kotlin-core:RuntimeTest.kt#next
+update.pageLoad	replace a slot each time the page is shown	update.pageLoad	home.ContinueWatching.before.json	web-core:runtime.test.ts#update.pageLoad	kotlin-core:RuntimeTest.kt#update.pageLoad
+update.interval	replace a slot on a timer	update.interval	abilities.actions.json	web-core:runtime.test.ts#update.interval	kotlin-core:RuntimeTest.kt#update.interval
+update.changed	replace a slot when its data changes	update.changed	home.ContinueWatching.before.json	web-core:runtime.test.ts#update.changed	kotlin-core:RuntimeTest.kt#update.changed
+change.removed	one thing is gone from every slot	change.removed	remove-continue.answer.json	web-core:runtime.test.ts#change.removed	kotlin-core:RuntimeTest.kt#change.removed
+change.updated	one thing changed	change.updated	like.answer.json	web-core:runtime.test.ts#change.updated	kotlin-core:RuntimeTest.kt#change.updated
+change.changed	a kind of data changed	change.changed	playlist.create.answer.json	web-core:runtime.test.ts#change.changed	kotlin-core:RuntimeTest.kt#change.changed
+confirm	the client asks the user first	confirm	home.ContinueWatching.before.json	web-core:runtime.test.ts#confirm	kotlin-core:RuntimeTest.kt#confirm
+errors	a text for each wrong field	errors	playlist.create.empty-name.answer.json	web-core:runtime.test.ts#errors	kotlin-core:RuntimeTest.kt#errors
+on	what happens on each trigger	on	abilities.interactions.json	web-vue:interactions.test.ts#on	-
+trigger.press	click, tap or select key	on.press	abilities.interactions.json	web-vue:interactions.test.ts#trigger.press	-
+trigger.longPress	hold the press	on.longPress	abilities.interactions.json	web-vue:interactions.test.ts#trigger.longPress	-
+trigger.secondary	right click or menu key	on.secondary	abilities.interactions.json	web-vue:interactions.test.ts#trigger.secondary	-
+trigger.focus	focus arrives	on.focus	abilities.interactions.json	web-vue:interactions.test.ts#trigger.focus	-
+trigger.blur	focus leaves	on.blur	abilities.interactions.json	web-vue:interactions.test.ts#trigger.blur	-
+trigger.hover	pointer rests on it	on.hover	abilities.interactions.json	web-vue:interactions.test.ts#trigger.hover	-
+trigger.change	the value of a field changes	on.change	abilities.fields.json	web-vue:fields.test.ts#trigger.change	-
+trigger.submit	a form is sent	on.submit	abilities.fields.json	web-vue:fields.test.ts#trigger.submit	-
+trigger.visible	it scrolls into view	on.visible	abilities.interactions.json	web-vue:interactions.test.ts#trigger.visible	-
+trigger.nearEnd	the user scrolls near the end of a list	on.nearEnd	abilities.interactions.json	web-vue:interactions.test.ts#trigger.nearEnd	-
+trigger.drag	the user drags it	on.drag	abilities.interactions.json	web-vue:interactions.test.ts#trigger.drag	-
+trigger.drop	the user drops something on it	on.drop	abilities.interactions.json	web-vue:interactions.test.ts#trigger.drop	-
+trigger.key	a key is pressed	on.key:delete	abilities.interactions.json	web-vue:interactions.test.ts#trigger.key	-
+trigger.swipe	a swipe in a direction	on.swipe:left	abilities.interactions.json	web-vue:interactions.test.ts#trigger.swipe	-
+a11y.role	what it is	a11y.role	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.role	-
+a11y.label	what it is called	a11y.label	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.label	-
+a11y.description	a longer description	a11y.description	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.description	-
+a11y.level	heading level	a11y.level	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.level	-
+a11y.selected	selected state	a11y.selected	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.selected	-
+a11y.checked	checked state	a11y.checked	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.checked	-
+a11y.expanded	expanded state	a11y.expanded	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.expanded	-
+a11y.disabled	disabled state	a11y.disabled	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.disabled	-
+a11y.busy	busy state	a11y.busy	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.busy	-
+a11y.current	current item of a set	a11y.current	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.current	-
+a11y.hidden	left out for a screen reader	a11y.hidden	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.hidden	-
+a11y.live	a change is read out	a11y.live	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.live	-
+a11y.labelledBy	named by another component	a11y.labelledBy	abilities.accessibility.json	web-vue:a11y.test.ts#a11y.labelledBy	-
+focus.focusable	focus can land on it	focus.focusable	abilities.focus.json	web-vue:focus.test.ts#focus.focusable	-
+focus.group	arrow keys move inside it	focus.group	abilities.focus.json	web-vue:focus.test.ts#focus.group	-
+focus.entry	focus lands here first	focus.entry	abilities.focus.json	web-vue:focus.test.ts#focus.entry	-
+focus.trap	focus stays inside	focus.trap	abilities.focus.json	web-vue:focus.test.ts#focus.trap	-
+focus.restore	focus returns when it closes	focus.restore	abilities.focus.json	web-vue:focus.test.ts#focus.restore	-
+focus.order	the place in the focus order	focus.order	abilities.focus.json	web-vue:focus.test.ts#focus.order	-
+field.name	the name of the value	field.name	abilities.fields.json	web-vue:fields.test.ts#field.name	-
+field.value	the value	field.value	abilities.fields.json	web-vue:fields.test.ts#field.value	-
+field.required	a value is needed	field.required	abilities.fields.json	web-vue:fields.test.ts#field.required	-
+field.min	the smallest number	field.min	abilities.fields.json	web-vue:fields.test.ts#field.min	-
+field.max	the largest number	field.max	abilities.fields.json	web-vue:fields.test.ts#field.max	-
+field.minDate	the first date, time or dateTime	field.minDate	abilities.fields.json	web-vue:fields.test.ts#field.minDate	-
+field.maxDate	the last date, time or dateTime	field.maxDate	abilities.fields.json	web-vue:fields.test.ts#field.maxDate	-
+field.minLength	the shortest text	field.minLength	abilities.fields.json	web-vue:fields.test.ts#field.minLength	-
+field.maxLength	the longest text	field.maxLength	abilities.fields.json	web-vue:fields.test.ts#field.maxLength	-
+field.pattern	a pattern the text must fit	field.pattern	abilities.fields.json	web-vue:fields.test.ts#field.pattern	-
+field.type	the kind of input	field.type	abilities.fields.json	web-vue:fields.test.ts#field.type	-
+field.step	the size of one step of a number	field.step	abilities.fields.json	web-vue:fields.test.ts#field.step	-
+field.multiple	the user can give more than one value	field.multiple	abilities.fields.json	web-vue:fields.test.ts#field.multiple	-
+field.readOnly	the user can see the value and not change it	field.readOnly	abilities.fields.json	web-vue:fields.test.ts#field.readOnly	-
+field.placeholder	a hint while the field is empty	field.placeholder	abilities.fields.json	web-vue:fields.test.ts#field.placeholder	-
+field.options	what the user can pick in a choice	field.options	abilities.fields.json	web-vue:fields.test.ts#field.options	-
+field.accept	the kinds of file a file field takes	field.accept	abilities.fields.json	web-vue:fields.test.ts#field.accept	-
+field.type.text	one line of text	field.type=text	abilities.fields.json	web-vue:fields.test.ts#field.type.text	-
+field.type.number	a number	field.type=number	abilities.fields.json	web-vue:fields.test.ts#field.type.number	-
+field.type.date	a day	field.type=date	abilities.fields.json	web-vue:fields.test.ts#field.type.date	-
+field.type.time	a time of day	field.type=time	abilities.fields.json	web-vue:fields.test.ts#field.type.time	-
+field.type.dateTime	a day and a time of day	field.type=dateTime	abilities.fields.json	web-vue:fields.test.ts#field.type.dateTime	-
+field.type.color	a color	field.type=color	abilities.fields.json	web-vue:fields.test.ts#field.type.color	-
+field.type.email	an email address	field.type=email	abilities.fields.json	web-vue:fields.test.ts#field.type.email	-
+field.type.url	a web address	field.type=url	abilities.fields.json	web-vue:fields.test.ts#field.type.url	-
+field.type.password	a secret the screen does not show	field.type=password	abilities.fields.json	web-vue:fields.test.ts#field.type.password	-
+field.type.search	words to look for	field.type=search	abilities.fields.json	web-vue:fields.test.ts#field.type.search	-
+field.type.phone	a phone number	field.type=phone	abilities.fields.json	web-vue:fields.test.ts#field.type.phone	-
+field.type.toggle	on or off	field.type=toggle	abilities.fields.json	web-vue:fields.test.ts#field.type.toggle	-
+field.type.choice	one or more of the options	field.type=choice	abilities.fields.json	web-vue:fields.test.ts#field.type.choice	-
+field.type.file	a file from the device	field.type=file	abilities.fields.json	web-vue:fields.test.ts#field.type.file	-
+field.type.range	a number on a scale	field.type=range	abilities.fields.json	web-vue:fields.test.ts#field.type.range	-
+field.type.longText	text of more than one line	field.type=longText	abilities.fields.json	web-vue:fields.test.ts#field.type.longText	-
+actions.isDisabled	a button that is not available now	actions.isDisabled	abilities.actions.json	web-vue:actions.test.ts#actions.isDisabled	-
+actions.key	the key that runs a button	actions.key	abilities.actions.json	web-vue:actions.test.ts#actions.key	-
+accepts	the children a parent takes (the server refuses any other)	accepts	rune-contract.json	web-core:read.test.ts#accepts	kotlin-core:ReadTest.kt#accepts

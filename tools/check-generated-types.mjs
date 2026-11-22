@@ -22,23 +22,28 @@ import { fileURLToPath } from 'node:url';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 // Each set: its contract file and the generated file that is committed for it.
+const KOTLIN = 'clients/kotlin/core/src';
 const SETS = [
-    ['reference/answers/rune-contract.json', 'clients/web/core/test/generated/reference-set.ts'],
+    ['generate-types.mjs', 'reference/answers/rune-contract.json', 'clients/web/core/test/generated/reference-set.ts'],
+    ['generate-kotlin.mjs', 'reference/answers/rune-contract.json', `${KOTLIN}/jvmTest/kotlin/tv/nomercy/rune/generated/ReferenceSet.kt`],
+    // The engine's own shapes: the generator reads them from clients/web/core/src/wire.ts.
+    ['generate-kotlin.mjs', '--wire', `${KOTLIN}/commonMain/kotlin/tv/nomercy/rune/Wire.kt`],
 ];
 
 const folder = mkdtempSync(join(tmpdir(), 'rune-types-'));
 const failures = [];
 
-for (const [index, [contract, committed]] of SETS.entries()) {
-    const fresh = join(folder, `set-${index}.ts`);
-    const made = spawnSync(process.execPath, [join(ROOT, 'tools', 'generate-types.mjs'), join(ROOT, contract), fresh], { encoding: 'utf8' });
+for (const [index, [tool, contract, committed]] of SETS.entries()) {
+    const fresh = join(folder, `set-${index}.${committed.split('.').at(-1)}`);
+    const input = contract === '--wire' ? [contract] : [join(ROOT, contract)];
+    const made = spawnSync(process.execPath, [join(ROOT, 'tools', tool), ...input, fresh], { encoding: 'utf8' });
     if (made.status !== 0) {
         failures.push(`${committed}: the generator failed: ${made.stderr.trim()}`);
         continue;
     }
     // The first line names the contract file, so it must match too: it is the same for both.
     if (readFileSync(fresh, 'utf8') !== readFileSync(join(ROOT, committed), 'utf8')) {
-        failures.push(`${committed}: differs from a fresh run of generate-types.mjs for ${contract}`);
+        failures.push(`${committed}: differs from a fresh run of ${tool} for ${contract}`);
     }
 }
 

@@ -14,6 +14,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import tv.nomercy.rune.generated.NMCard
 import tv.nomercy.rune.generated.NMNavItem
@@ -65,7 +66,7 @@ class TypesTest {
             val keys = (json as? JsonObject)?.keys ?: continue
             val slots = when {
                 "slots" in keys -> readPage(json, contract).value.slots
-                "components" in keys && "shapes" !in keys -> listOf(readSlot(json, contract).value)
+                json["components"] is JsonArray ->listOf(readSlot(json, contract).value)
                 else -> continue
             }
 

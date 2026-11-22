@@ -41,6 +41,7 @@ const STEPS = [
     ['the engine names no component', tool('check-engine-is-generic.mjs', 'server/NoMercy.Rune')],
     ['the generated types are current', tool('check-generated-types.mjs')],
     ['the web client', tool('check-web-client.mjs')],
+    ['the kotlin client', tool('check-kotlin-client.mjs')],
 ];
 
 const failed = [];

@@ -19,6 +19,9 @@
 // 5. a row with a client test ('web-core:<test file>#<ability id>' or 'web-vue:<test file>#<ability id>') names a
 //    test file in clients/web/core/test or clients/web/vue/test that exists and has a test whose name holds the ability id;
 //    a row with '-' in client-test fails: every ability has a client test
+// 6. a row with a kotlin test ('kotlin-core:<test file>#<ability id>') names a file in clients/kotlin/core/src/jvmTest
+//    that has a test whose name holds the ability id with "_" for "." (a Kotlin test name cannot hold a dot);
+//    '-' is allowed until the Compose step, and every row that the web core proves has one
 // Prints the counts and every failure. Exit code 1 on a failure.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -59,8 +62,8 @@ const rows = readFileSync(listFile, 'utf8')
     .filter(line => line.length > 0)
     .slice(1)
     .map(line => {
-        const [id, ability, wire, answer, clientTest] = line.split('\t');
-        return { id, ability, wire, answer, clientTest };
+        const [id, ability, wire, answer, clientTest, kotlinTest] = line.split('\t');
+        return { id, ability, wire, answer, clientTest, kotlinTest };
     });
 
 const cache = new Map();
@@ -121,6 +124,41 @@ for (const row of rows) {
     else withClientTest += 1;
 }
 
+// 6. the Kotlin tests: the same ability ids, with "_" for "." in the test name
+const KOTLIN_TESTS = join(ROOT, 'clients', 'kotlin', 'core', 'src', 'jvmTest', 'kotlin', 'tv', 'nomercy', 'rune');
+const kotlinTitles = new Map();
+const kotlinTitlesOf = file => {
+    if (!kotlinTitles.has(file)) {
+        const path = join(KOTLIN_TESTS, file);
+        const text = existsSync(path) ? readFileSync(path, 'utf8') : null;
+        kotlinTitles.set(file, text === null ? null : [...text.matchAll(/fun `(.*?)`/g)].map(match => match[1]));
+    }
+    return kotlinTitles.get(file);
+};
+let withKotlinTest = 0;
+for (const row of rows) {
+    if (row.kotlinTest === undefined) {
+        failures.push(`${row.id}: the row has no kotlin-test column`);
+        continue;
+    }
+    if (row.kotlinTest === '-') {
+        if (row.clientTest?.startsWith('web-core:')) failures.push(`${row.id}: the web core proves it and the row has no kotlin test`);
+        continue;
+    }
+    const match = /^kotlin-core:([^#]+)#(.+)$/.exec(row.kotlinTest);
+    if (match === null) {
+        failures.push(`${row.id}: the kotlin test '${row.kotlinTest}' is not 'kotlin-core:<test file>#<ability id>'`);
+        continue;
+    }
+    const [, file, id] = match;
+    const titles = kotlinTitlesOf(file);
+    const named = new RegExp(`(?<![\\w.])${id.replaceAll('.', '_')}(?![\\w.])`);
+    if (id !== row.id) failures.push(`${row.id}: the kotlin test names '${id}', not the ability`);
+    else if (titles === null) failures.push(`${row.id}: the test file '${file}' does not exist in clients/kotlin/core/src/jvmTest`);
+    else if (!titles.some(title => named.test(title))) failures.push(`${row.id}: no test in ${file} has '${id.replaceAll('.', '_')}' in its name`);
+    else withKotlinTest += 1;
+}
+
 // 2. everything the contract names has a row
 const wires = new Set(rows.map(row => row.wire));
 const contractFile = join(answers, 'rune-contract.json');
@@ -168,5 +206,5 @@ for (const name of files.sort()) unnamed(readJson(join(answers, name)), name);
 
 for (const failure of failures) console.log('FAIL ' + failure);
 console.log(
-    `abilities: ${rows.length}; with a server test: ${withServerTest}; with a client test: ${withClientTest}; without a client test: ${rows.filter(row => row.clientTest === '-').length}; failures: ${failures.length}`);
+    `abilities: ${rows.length}; with a server test: ${withServerTest}; with a client test: ${withClientTest}; without a client test: ${rows.filter(row => row.clientTest === '-').length}; with a kotlin test: ${withKotlinTest}; failures: ${failures.length}`);
 process.exit(failures.length ? 1 : 0);

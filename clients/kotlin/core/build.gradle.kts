@@ -35,6 +35,11 @@ kotlin {
             api(libs.kotlinx.coroutines.core)
         }
 
+        jvmTest {
+            // runCurrent of the test scheduler is marked experimental.
+            languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi")
+        }
+
         jvmTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
