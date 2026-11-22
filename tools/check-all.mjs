@@ -37,6 +37,7 @@ const STEPS = [
     ['every ability has a test', tool('check-abilities.mjs', ANSWERS)],
     ['no typed addresses in the library', tool('check-no-typed-addresses.mjs', 'server/NoMercy.Rune')],
     ['no typed addresses in the pages', tool('check-no-typed-addresses.mjs', 'reference/pages')],
+    ['no typed addresses in the tests', tool('check-no-typed-addresses.mjs', 'tests')],
     ['the engine names no component', tool('check-engine-is-generic.mjs', 'server/NoMercy.Rune')],
     ['the generated types are current', tool('check-generated-types.mjs')],
     ['the web client', tool('check-web-client.mjs')],

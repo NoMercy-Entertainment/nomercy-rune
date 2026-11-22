@@ -11,6 +11,8 @@ import { isRecord, type JsonRecord, type RuneJson } from './json.ts';
 export interface FieldSpec {
   readonly type: string;
   readonly required?: boolean;
+  // The wire names of the components this field takes as children. Absent: any component.
+  readonly accepts?: readonly string[];
 }
 
 export interface ShapeSpec {
@@ -55,19 +57,24 @@ function readRecord(value: RuneJson | undefined, path: string): JsonRecord {
 
 function readField(value: RuneJson | undefined, path: string) {
   const field = readRecord(value, path);
-  const { type, required } = field;
+  const { type, required, accepts } = field;
 
   if (typeof type !== 'string')
     throw new RuneContractError(`${path}.type`, 'is not a string');
 
-  if (required === undefined)
-    return { type } as const satisfies FieldSpec;
-
-  if (typeof required !== 'boolean') {
+  if (required !== undefined && typeof required !== 'boolean') {
     throw new RuneContractError(`${path}.required`, 'is not a boolean');
   }
 
-  return { type, required } as const satisfies FieldSpec;
+  return {
+    type,
+    ...(required === undefined
+      ? {}
+      : { required }),
+    ...(accepts === undefined
+      ? {}
+      : { accepts: readNames(accepts, `${path}.accepts`) }),
+  } as const satisfies FieldSpec;
 }
 
 function readShape(shape: RuneJson | undefined, path: string) {

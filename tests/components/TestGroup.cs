@@ -20,6 +20,7 @@ public sealed class TestGroup : Component<TestGroup>
 
     public Text? Title { get; private set; }
 
+    [Accepts(typeof(TestTile), typeof(TestInput))]
     public IReadOnlyList<ComponentData> Items { get; private set; } = [];
 
     protected override IEnumerable<ComponentData> Children => Items;

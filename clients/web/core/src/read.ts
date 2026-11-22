@@ -28,7 +28,8 @@ import type {
   WriteAnswer,
 } from './wire.ts';
 
-export type ProblemKind = 'unknownComponent' | 'unknownField' | 'badField';
+// badChild: a component in a place whose parent does not take it (the field's "accepts"). It is kept, and reported.
+export type ProblemKind = 'unknownComponent' | 'unknownField' | 'badField' | 'badChild';
 
 export interface Problem {
   readonly kind: ProblemKind;
@@ -121,7 +122,7 @@ function readFields(value: RuneJson, spec: ShapeSpec, path: string, walk: Walk) 
       continue;
     }
 
-    const part = readKind(item, field.type, `${path}.${name}`, walk);
+    const part = readKind(item, field.type, `${path}.${name}`, walk, field.accepts);
 
     ok &&= part.ok;
     entries.push([name, part.value]);
@@ -137,7 +138,12 @@ function readFields(value: RuneJson, spec: ShapeSpec, path: string, walk: Walk) 
   return { value: Object.fromEntries(entries), ok } as const satisfies Part;
 }
 
-function readComponent(value: RuneJson, path: string, walk: Walk): Part {
+function readComponent(
+  value: RuneJson,
+  path: string,
+  walk: Walk,
+  accepts?: readonly string[],
+): Part {
   const unreadable = (message: string): Part => {
     report(walk, 'badField', path, message);
 
@@ -161,6 +167,12 @@ function readComponent(value: RuneJson, path: string, walk: Walk): Part {
     if (name !== 'component' && name !== 'props') {
       report(walk, 'unknownField', `${path}.${name}`, 'is not part of a component');
     }
+  }
+
+  if (accepts !== undefined && !accepts.includes(component)) {
+    const takes = accepts.join(', ');
+
+    report(walk, 'badChild', path, `component '${component}' is not a child its parent takes (${takes})`);
   }
 
   const spec = walk.contract.components[component];
@@ -198,7 +210,13 @@ const SCALARS = new Map<string, readonly [(value: RuneJson) => boolean, string]>
   ['text', [isTextValue, 'a text (a string, or { key, values })']],
 ]);
 
-function readKind(value: RuneJson, kind: string, path: string, walk: Walk): Part {
+function readKind(
+  value: RuneJson,
+  kind: string,
+  path: string,
+  walk: Walk,
+  accepts?: readonly string[],
+): Part {
   if (kind === 'any')
     return { value: plain(value), ok: true };
 
@@ -211,7 +229,7 @@ function readKind(value: RuneJson, kind: string, path: string, walk: Walk): Part
   }
 
   if (kind === 'component')
-    return readComponent(value, path, walk);
+    return readComponent(value, path, walk, accepts);
 
   const list = /^list<(.+)>$/.exec(kind)?.[1];
 
@@ -219,7 +237,7 @@ function readKind(value: RuneJson, kind: string, path: string, walk: Walk): Part
     if (!isList(value))
       return bad(walk, path, 'is not a list', value);
 
-    const parts = value.map((item, index) => readKind(item, list, `${path}[${index}]`, walk));
+    const parts = value.map((item, index) => readKind(item, list, `${path}[${index}]`, walk, accepts));
 
     return { value: parts.map((part) => part.value), ok: parts.every((part) => part.ok) };
   }
@@ -231,7 +249,7 @@ function readKind(value: RuneJson, kind: string, path: string, walk: Walk): Part
       return bad(walk, path, 'is not a map', value);
 
     const parts = Object.entries(value).map(([name, item]) =>
-      [name, readKind(item, map, `${path}.${name}`, walk)] as const);
+      [name, readKind(item, map, `${path}.${name}`, walk, accepts)] as const);
 
     return {
       value: Object.fromEntries(parts.map(([name, part]) => [name, part.value])),

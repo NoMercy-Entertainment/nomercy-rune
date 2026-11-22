@@ -661,7 +661,7 @@ const SEMANTICS = {
 
 const semanticsOf = new Map<string, FieldSemantics>(Object.entries(SEMANTICS));
 
-export type FieldRuleName = 'required' | 'min' | 'max' | 'minLength' | 'maxLength' | 'pattern' | 'step';
+export type FieldRuleName = 'required' | 'min' | 'max' | 'minDate' | 'maxDate' | 'minLength' | 'maxLength' | 'pattern' | 'step';
 
 export interface FieldError {
   // The rule that failed, or `server` for a text the server gave for this field.
@@ -696,6 +696,14 @@ function fits(pattern: string, text: string): boolean {
   }
 }
 
+// A date, a time and a dateTime are written so that text order is time order. Compare the part both have:
+// "2026-01-15T09:30" is not before "2026-01-15T09:30:00".
+const before = (one: string, other: string): boolean => {
+  const length = Math.min(one.length, other.length);
+
+  return one.slice(0, length) < other.slice(0, length);
+};
+
 const onStep = (value: number, base: number, step: number): boolean => {
   const steps = (value - base) / step;
 
@@ -720,6 +728,14 @@ export function validateField(rule: FieldRule, value: JsonValue): FieldRuleName[
 
   if (number !== undefined && rule.max !== undefined && number > rule.max) {
     failed.push('max');
+  }
+
+  if (text !== undefined && rule.minDate !== undefined && before(text, rule.minDate)) {
+    failed.push('minDate');
+  }
+
+  if (text !== undefined && rule.maxDate !== undefined && before(rule.maxDate, text)) {
+    failed.push('maxDate');
   }
 
   const { step } = rule;
@@ -826,8 +842,8 @@ export function useField(field: MaybeRefOrGetter<FieldRule | undefined>, options
       required: rule.required === true
         ? true
         : undefined,
-      min: rule.min,
-      max: rule.max,
+      min: rule.min ?? rule.minDate,
+      max: rule.max ?? rule.maxDate,
       minlength: rule.minLength,
       maxlength: rule.maxLength,
       pattern: rule.pattern,

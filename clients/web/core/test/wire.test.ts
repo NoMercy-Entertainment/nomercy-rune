@@ -45,8 +45,16 @@ describe('the shared wire shapes match the contract file', () => {
 
   it('the contract describes one component on the wire', () => {
     expect(contract.envelope).toEqual({
-      fields: { component: { type: 'string', required: true }, props: { type: 'object', required: true } },
+      fields: { component: { type: 'string', required: true }, props: { type: 'map<any>', required: true } },
     });
+  });
+
+  it('field.minDate: the first date, time or dateTime is a text on the wire', () => {
+    expect(wireShapes.FieldRule.fields.minDate).toEqual({ type: 'string' });
+  });
+
+  it('field.maxDate: the last date, time or dateTime is a text on the wire', () => {
+    expect(wireShapes.FieldRule.fields.maxDate).toEqual({ type: 'string' });
   });
 
   it('the contract lists every field type', () => {

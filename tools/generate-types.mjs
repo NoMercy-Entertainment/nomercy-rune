@@ -13,6 +13,7 @@
 // One interface for every component and every shape of the set, a union SetComponent
 // and a map ComponentProps from the wire name to the props type. The shapes and the four
 // abilities that every set shares come from the package @nomercy-entertainment/rune.
+// A field with "accepts" gets the union of those components instead of the open SetComponent.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
@@ -39,15 +40,25 @@ export function generateTypes(contract, contractName) {
     const components = sorted(Object.keys(contract.components));
     const imports = new Set(['BaseProps']);
 
-    function typeOf(kind) {
+    // One component of the set, as it is on the wire.
+    const wireOf = name => `{ readonly component: ${JSON.stringify(name)}; readonly props: ${name}Props }`;
+
+    // "accepts" (the components a field takes) replaces the open component type by the union of those components.
+    function typeOf(kind, accepts) {
+        if (kind === 'component' && accepts !== undefined) {
+            return sorted(accepts).map(wireOf).join(' | ');
+        }
         if (kind in SCALARS) {
             if (kind in FROM_PACKAGE) imports.add(FROM_PACKAGE[kind]);
             return SCALARS[kind];
         }
         const list = /^list<(.+)>$/.exec(kind)?.[1];
-        if (list !== undefined) return `readonly ${typeOf(list)}[]`;
+        if (list !== undefined) {
+            const item = typeOf(list, accepts);
+            return `readonly ${accepts === undefined ? item : `(${item})`}[]`;
+        }
         const map = /^map<(.+)>$/.exec(kind)?.[1];
-        if (map !== undefined) return `Readonly<Record<string, ${typeOf(map)}>>`;
+        if (map !== undefined) return `Readonly<Record<string, ${typeOf(map, accepts)}>>`;
         if (engineShapes.includes(kind)) imports.add(kind);
         return kind;
     }
@@ -57,7 +68,7 @@ export function generateTypes(contract, contractName) {
             .filter(name => !skip.includes(name))
             .map(name => {
                 const field = spec.fields[name];
-                return `    readonly ${member(name)}${field.required ? '' : '?'}: ${typeOf(field.type)};`;
+                return `    readonly ${member(name)}${field.required ? '' : '?'}: ${typeOf(field.type, field.accepts)};`;
             });
     }
 
@@ -72,7 +83,7 @@ export function generateTypes(contract, contractName) {
     for (const name of components) body.push(`    readonly ${member(name)}: ${name}Props;`);
     body.push('}', '', 'export type SetComponent =');
     for (const name of components) {
-        body.push(`    | { readonly component: ${JSON.stringify(name)}; readonly props: ${name}Props }`);
+        body.push(`    | ${wireOf(name)}`);
     }
     body.push('');
 

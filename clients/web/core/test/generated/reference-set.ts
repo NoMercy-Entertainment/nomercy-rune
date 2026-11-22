@@ -165,7 +165,7 @@ export interface NMTrackRowProps extends BaseProps {
 export interface TestGroupProps extends BaseProps {
     readonly actions?: readonly UiAction[];
     readonly id?: string;
-    readonly items: readonly SetComponent[];
+    readonly items: readonly ({ readonly component: "TestInput"; readonly props: TestInputProps } | { readonly component: "TestTile"; readonly props: TestTileProps })[];
     readonly menu?: readonly UiAction[];
     readonly shows?: string;
     readonly title?: Text;

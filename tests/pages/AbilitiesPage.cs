@@ -96,6 +96,7 @@ public class AbilitiesPage : PageController
     ];
 
     // One input for every kind of value (FieldTypes), each with the rules that fit it. One of them cannot be changed.
+    // TestGroup takes a tile and an input only (its [Accepts]); this slot and the list of the first one are the allowed case.
     [Slot("fields")]
     [UpdateOn<TestData>]
     public IComponent[] Fields() =>
@@ -118,9 +119,21 @@ public class AbilitiesPage : PageController
                     )
                     .WithOn(Triggers.Change, Open()),
                 Input("Count").AsField("count", 3, field => field with { Type = FieldTypes.Number, Min = 1, Max = 10, Step = 0.5 }),
-                Input("Day").AsField("day", "2026-01-15", field => field with { Type = FieldTypes.Date }),
-                Input("Time").AsField("time", "09:30", field => field with { Type = FieldTypes.Time }),
-                Input("Created").AsField("created", "2026-01-15T09:30:00", field => field with { Type = FieldTypes.DateTime, ReadOnly = true }),
+                Input("Day")
+                    .AsField("day", "2026-01-15", field => field with { Type = FieldTypes.Date, MinDate = "2026-01-01", MaxDate = "2026-12-31" }),
+                Input("Time").AsField("time", "09:30", field => field with { Type = FieldTypes.Time, MinDate = "08:00", MaxDate = "18:00" }),
+                Input("Created")
+                    .AsField(
+                        "created",
+                        "2026-01-15T09:30:00",
+                        field => field with
+                        {
+                            Type = FieldTypes.DateTime,
+                            ReadOnly = true,
+                            MinDate = "2026-01-01T00:00:00",
+                            MaxDate = "2026-12-31T23:59:00",
+                        }
+                    ),
                 Input("Color").AsField("color", "#336699", field => field with { Type = FieldTypes.Color }),
                 Input("Email").AsField("email", "name@example.com", field => field with { Type = FieldTypes.Email }),
                 Input("Website").AsField("website", "https://example.com/", field => field with { Type = FieldTypes.Url }),

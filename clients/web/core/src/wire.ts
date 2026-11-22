@@ -57,8 +57,10 @@ export const wireShapes = {
     fields: {
       accept: { type: 'string' },
       max: { type: 'number' },
+      maxDate: { type: 'string' },
       maxLength: { type: 'integer' },
       min: { type: 'number' },
+      minDate: { type: 'string' },
       minLength: { type: 'integer' },
       multiple: { type: 'boolean' },
       name: { type: 'string', required: true },

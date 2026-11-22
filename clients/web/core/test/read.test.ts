@@ -130,6 +130,37 @@ describe('readSlot', () => {
     expect(result.value.components.map(usableOf)).toEqual([true, true]);
   });
 
+  it('accepts: the contract names the children a parent takes', () => {
+    expect(contract.components.TestGroup?.fields.items?.accepts).toEqual(['TestInput', 'TestTile']);
+    expect(contract.components.NMGrid?.fields.items?.accepts).toBeUndefined();
+  });
+
+  it('accepts: a child the parent does not take is reported as badChild with its path, kept, and the parent stays usable', () => {
+    const input = { component: 'TestInput', props: { title: 'Name' } };
+    const group = { component: 'TestGroup', props: { items: [input, navItem] } };
+    const result = readSlot(slotOf(group, emptyState), contract);
+
+    expect(result.problems).toEqual([
+      {
+        kind: 'badChild',
+        path: '$.components[0].props.items[1]',
+        message: expect.stringContaining('NMNavItem'),
+      },
+    ]);
+
+    const [parent, other] = result.value.components;
+    const kept = parent?.props.items;
+
+    expect(Array.isArray(kept) && kept.length).toBe(2);
+    expect([usableOf(parent), usableOf(other)]).toEqual([true, true]);
+  });
+
+  it('accepts: a child the parent takes gives no problem', () => {
+    const input = { component: 'TestInput', props: { title: 'Name' } };
+
+    expect(readSlot(slotOf({ component: 'TestGroup', props: { items: [input] } }), contract).problems).toEqual([]);
+  });
+
   it('marks a bad child unusable and keeps the parent usable', () => {
     const grid = { component: 'NMGrid', props: { items: [{ component: 'NMNavItem', props: {} }] } };
     const result = readSlot(slotOf(grid), contract);

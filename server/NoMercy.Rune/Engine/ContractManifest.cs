@@ -7,7 +7,6 @@
 // -----------------------------------------------------------------------------
 
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using Newtonsoft.Json;
 
 namespace NoMercy.Rune.Engine;
@@ -27,6 +26,8 @@ namespace NoMercy.Rune.Engine;
 //   list<X>     a list of X
 //   map<X>      values of X by name
 //   a name      another shape in this file: UiAction, ContentRating
+//
+// A field that holds components can have "accepts": the wire names of the components it takes (from [Accepts]).
 
 public static class ContractManifest
 {
@@ -42,8 +43,7 @@ public static class ContractManifest
             if (type.IsAbstract || !typeof(IComponent).IsAssignableFrom(type))
                 continue;
 
-            string name = ((IComponent)RuntimeHelpers.GetUninitializedObject(type)).Type;
-            components[name] = new { fields = FieldsOf(type, shapes) };
+            components[AcceptsAttribute.WireNameOf(type)] = new { fields = FieldsOf(type, shapes) };
         }
 
         // The answers themselves: a page, a slot, the answer of a write, the texts.
@@ -87,7 +87,7 @@ public static class ContractManifest
             fields = new SortedDictionary<string, object>(StringComparer.Ordinal)
             {
                 ["component"] = new { type = "string", required = true },
-                ["props"] = new { type = "object", required = true },
+                ["props"] = new { type = "map<any>", required = true },
             },
         };
 
@@ -149,9 +149,12 @@ public static class ContractManifest
                 && Nullability.Create(property).ReadState == NullabilityState.NotNull;
 
             string wireName = char.ToLowerInvariant(property.Name[0]) + property.Name[1..];
-            fields[wireName] = required
-                ? new { type = NameOf(property.PropertyType, shapes), required = true }
-                : new { type = NameOf(property.PropertyType, shapes) };
+            Dictionary<string, object> field = new() { ["type"] = NameOf(property.PropertyType, shapes) };
+            if (required)
+                field["required"] = true;
+            if (property.GetCustomAttribute<AcceptsAttribute>() is { } accepts)
+                field["accepts"] = accepts.WireNames;
+            fields[wireName] = field;
         }
 
         return fields;

@@ -104,6 +104,37 @@ describe('the value of a component', () => {
     expect(errorsOf('count')).toBe('max');
   });
 
+  it('field.minDate: the attribute min is set and an earlier day, time or dateTime is an error', async () => {
+    await mountFields();
+
+    expect(named('day').getAttribute('min')).toBe('2026-01-01');
+    expect(named('time').getAttribute('min')).toBe('08:00');
+
+    await fillAndLeave('day', '2025-12-31');
+
+    expect(errorsOf('day')).toBe('minDate');
+
+    await fillAndLeave('day', '2026-02-01');
+
+    expect(errorsOf('day')).toBe('');
+    expect(validateField({ name: 'time', minDate: '08:00' }, '07:59')).toEqual(['minDate']);
+    expect(validateField({ name: 'at', minDate: '2026-01-15T09:30' }, '2026-01-15T09:30:00')).toEqual([]);
+    expect(validateField({ name: 'at', minDate: '2026-01-15T09:30:00' }, '2026-01-15T09:29')).toEqual(['minDate']);
+  });
+
+  it('field.maxDate: the attribute max is set and a later day, time or dateTime is an error', async () => {
+    await mountFields();
+
+    expect(named('day').getAttribute('max')).toBe('2026-12-31');
+    expect(named('time').getAttribute('max')).toBe('18:00');
+
+    await fillAndLeave('day', '2027-01-01');
+
+    expect(errorsOf('day')).toBe('maxDate');
+    expect(validateField({ name: 'time', maxDate: '18:00' }, '18:01')).toEqual(['maxDate']);
+    expect(validateField({ name: 'time', maxDate: '18:00' }, '18:00')).toEqual([]);
+  });
+
   it('field.minLength: the attribute is set and a shorter text is an error', async () => {
     await mountFields();
 

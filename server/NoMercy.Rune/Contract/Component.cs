@@ -7,6 +7,7 @@
 // -----------------------------------------------------------------------------
 
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using Newtonsoft.Json;
 
 namespace NoMercy.Rune;
@@ -165,7 +166,7 @@ public abstract class Component<TSelf> : IComponent, IHasId
         With(() =>
         {
             FieldRule field = new() { Name = name, Value = value };
-            Field = rules is null ? field : rules(field);
+            Field = rules is null ? field : rules(field).Checked();
         });
 
     // ---- 3. THE DEFAULTS a component can give ----
@@ -186,6 +187,9 @@ public abstract class Component<TSelf> : IComponent, IHasId
 
     // ---- Behind the scenes ----
 
+    // The properties marked [Accepts]: read once for each component class.
+    private static readonly (PropertyInfo Property, IReadOnlyList<string> Names)[] Accepting = AcceptsAttribute.RulesOf(typeof(TSelf));
+
     private IComponent? _whenEmpty;
     private bool _leftOut;
     private string? _name;
@@ -205,6 +209,8 @@ public abstract class Component<TSelf> : IComponent, IHasId
     /// <summary>The component on the wire: its name, and itself as the props.</summary>
     public ComponentData? Build()
     {
+        RefuseChildrenItDoesNotTake();
+
         if (_leftOut)
             return null;
 
@@ -219,6 +225,25 @@ public abstract class Component<TSelf> : IComponent, IHasId
             A11y = (A11y ?? new()) with { Label = label };
 
         return new() { Component = Type, Props = this };
+    }
+
+    // A child that a property marked [Accepts] does not list fails here, for every page: the wrong page never ships.
+    private void RefuseChildrenItDoesNotTake()
+    {
+        foreach ((PropertyInfo property, IReadOnlyList<string> names) in Accepting)
+        {
+            foreach (ComponentData child in AcceptsAttribute.ChildrenOf(property, this))
+            {
+                if (!names.Contains(child.Component))
+                {
+                    string field = char.ToLowerInvariant(property.Name[0]) + property.Name[1..];
+
+                    throw new InvalidOperationException(
+                        $"\"{Type}\" does not take \"{child.Component}\" in \"{field}\". It takes: {string.Join(", ", names)}."
+                    );
+                }
+            }
+        }
     }
 
     private static IReadOnlyList<UiAction>? NullWhenEmpty(IEnumerable<UiAction> actions) =>

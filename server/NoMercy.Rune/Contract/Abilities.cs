@@ -104,12 +104,32 @@ public sealed record FieldRule
 
     public double? Max { get; init; }
 
+    /// <summary>For a date, a time or a dateTime: the first one allowed ("2026-01-31", "13:45", "2026-01-31T13:45:00").</summary>
+    public string? MinDate { get; init; }
+
+    /// <summary>For a date, a time or a dateTime: the last one allowed.</summary>
+    public string? MaxDate { get; init; }
+
     public int? MinLength { get; init; }
 
     public int? MaxLength { get; init; }
 
     /// <summary>A pattern the client checks the text against. The server checks it again.</summary>
     public string? Pattern { get; init; }
+
+    /// <summary>The rules of a field must fit its type: MinDate and MaxDate for dates, Min and Max for the rest.</summary>
+    internal FieldRule Checked()
+    {
+        bool isDate = Type is FieldTypes.Date or FieldTypes.Time or FieldTypes.DateTime;
+
+        if (!isDate && (MinDate is not null || MaxDate is not null))
+            throw new InvalidOperationException($"Field \"{Name}\": minDate and maxDate are for a date, a time or a dateTime, and its type is \"{Type}\".");
+
+        if (isDate && (Min is not null || Max is not null))
+            throw new InvalidOperationException($"Field \"{Name}\": min and max are for numbers. A {Type} takes minDate and maxDate.");
+
+        return this;
+    }
 }
 
 /// <summary>One thing the user can pick in a choice.</summary>

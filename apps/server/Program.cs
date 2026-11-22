@@ -228,6 +228,13 @@ await Save("abilities.json", HttpMethod.Get, "/api/v1/abilities");
 foreach (string slot in new[] { "interactions", "accessibility", "focus", "fields", "actions" })
     await Save($"abilities.{slot}.json", HttpMethod.Get, $"/api/v1/abilities/{slot}");
 
+// What the engine must refuse. One that is not refused stops the run with an error.
+List<(bool Ok, string Line)> refusals = [.. Rune.Tests.Refusals.Run()];
+foreach ((bool _, string line) in refusals)
+    Console.WriteLine("check: " + line);
+if (refusals.Any(refusal => !refusal.Ok))
+    Environment.Exit(1);
+
 await Save("openapi.json", HttpMethod.Get, "/swagger/v1/swagger.json");
 
 // The contract as one file, made from the C# types. The Kotlin and TypeScript libraries are made from it.

@@ -51,6 +51,8 @@ field.value	the value	field.value	abilities.fields.json	web-vue:fields.test.ts#f
 field.required	a value is needed	field.required	abilities.fields.json	web-vue:fields.test.ts#field.required
 field.min	the smallest number	field.min	abilities.fields.json	web-vue:fields.test.ts#field.min
 field.max	the largest number	field.max	abilities.fields.json	web-vue:fields.test.ts#field.max
+field.minDate	the first date, time or dateTime	field.minDate	abilities.fields.json	web-vue:fields.test.ts#field.minDate
+field.maxDate	the last date, time or dateTime	field.maxDate	abilities.fields.json	web-vue:fields.test.ts#field.maxDate
 field.minLength	the shortest text	field.minLength	abilities.fields.json	web-vue:fields.test.ts#field.minLength
 field.maxLength	the longest text	field.maxLength	abilities.fields.json	web-vue:fields.test.ts#field.maxLength
 field.pattern	a pattern the text must fit	field.pattern	abilities.fields.json	web-vue:fields.test.ts#field.pattern
@@ -79,3 +81,4 @@ field.type.range	a number on a scale	field.type=range	abilities.fields.json	web-
 field.type.longText	text of more than one line	field.type=longText	abilities.fields.json	web-vue:fields.test.ts#field.type.longText
 actions.isDisabled	a button that is not available now	actions.isDisabled	abilities.actions.json	-
 actions.key	the key that runs a button	actions.key	abilities.actions.json	-
+accepts	the children a parent takes (the server refuses any other)	accepts	rune-contract.json	web-core:read.test.ts#accepts

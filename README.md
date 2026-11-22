@@ -32,7 +32,7 @@ You need the .NET 10 SDK and Node 22 or newer.
 node tools/check-all.mjs
 ```
 
-It runs 13 checks in a few seconds. The most important one is the reference check.
+It runs 14 checks in a few seconds. The most important one is the reference check.
 It builds the dev server, asks every reference page again, and compares each answer byte for byte with the frozen answer.
 
 - You changed how the code reads, and not what it does: every check passes.
@@ -53,6 +53,14 @@ tell a screen reader what it is (`a11y`), take part in focus (`focus`), hold a v
 Each one is optional and is left out of the answer when it is not set.
 
 A `field` has a type (`FieldTypes`: text, number, date, color and so on) and its rules, so a design kit draws the right input on every platform.
+
+A date, a time or a dateTime has `MinDate` and `MaxDate` (`2026-01-31`, `13:45`, `2026-01-31T13:45:00`), and a number has `Min` and `Max`.
+The server refuses the wrong pair when the page is built: `MinDate` on a number, or `Min` on a date.
+
+A parent names the children it takes with `[Accepts(typeof(A), typeof(B))]` on the property that holds them.
+No attribute means any component. Any other child throws when the page is built, with the parent, the property and the child in the text.
+The contract file lists the wire names as `"accepts"`. The type generator makes a union of them.
+A client reads a wrong child as the problem `badChild` and keeps it: the server is the gate, a client only reports.
 
 The list is `abilities.tsv`: one row for each ability, with the wire path and the answer that shows it.
 The answers come from `tests/pages/AbilitiesPage.cs`, built with plain components from `tests/components/`.
