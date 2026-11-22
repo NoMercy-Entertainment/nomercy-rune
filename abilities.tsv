@@ -1,17 +1,17 @@
 id	ability	wire	answer	client-test
 id	a stable id for every component	id	home.desktop.json	-
 shows	the thing a component shows	shows	home.desktop.json	-
-actions	buttons on a component	actions	home.desktop.json	-
+actions	buttons on a component	actions	home.desktop.json	web-core:runtime.test.ts#actions
 menu	the menu of a component	menu	home.ContinueWatching.before.json	-
-next	the address of the next part of a list	next	library.movies.json	-
-update.pageLoad	replace a slot each time the page is shown	update.pageLoad	home.ContinueWatching.before.json	-
-update.interval	replace a slot on a timer	update.interval	abilities.actions.json	-
-update.changed	replace a slot when its data changes	update.changed	home.ContinueWatching.before.json	-
-change.removed	one thing is gone from every slot	change.removed	remove-continue.answer.json	-
-change.updated	one thing changed	change.updated	like.answer.json	-
-change.changed	a kind of data changed	change.changed	playlist.create.answer.json	-
-confirm	the client asks the user first	confirm	home.ContinueWatching.before.json	-
-errors	a text for each wrong field	errors	playlist.create.empty-name.answer.json	-
+next	the address of the next part of a list	next	library.movies.json	web-core:runtime.test.ts#next
+update.pageLoad	replace a slot each time the page is shown	update.pageLoad	home.ContinueWatching.before.json	web-core:runtime.test.ts#update.pageLoad
+update.interval	replace a slot on a timer	update.interval	abilities.actions.json	web-core:runtime.test.ts#update.interval
+update.changed	replace a slot when its data changes	update.changed	home.ContinueWatching.before.json	web-core:runtime.test.ts#update.changed
+change.removed	one thing is gone from every slot	change.removed	remove-continue.answer.json	web-core:runtime.test.ts#change.removed
+change.updated	one thing changed	change.updated	like.answer.json	web-core:runtime.test.ts#change.updated
+change.changed	a kind of data changed	change.changed	playlist.create.answer.json	web-core:runtime.test.ts#change.changed
+confirm	the client asks the user first	confirm	home.ContinueWatching.before.json	web-core:runtime.test.ts#confirm
+errors	a text for each wrong field	errors	playlist.create.empty-name.answer.json	web-core:runtime.test.ts#errors
 on	what happens on each trigger	on	abilities.interactions.json	-
 trigger.press	click, tap or select key	on.press	abilities.interactions.json	-
 trigger.longPress	hold the press	on.longPress	abilities.interactions.json	-

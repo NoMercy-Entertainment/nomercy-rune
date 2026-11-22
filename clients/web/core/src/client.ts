@@ -1,0 +1,458 @@
+// -----------------------------------------------------------------------------
+//  Copyright (c) NoMercy Entertainment
+//
+//  Licensed under the Apache License, Version 2.0. See LICENSE for details.
+//
+//  SPDX-License-Identifier: Apache-2.0
+// -----------------------------------------------------------------------------
+
+import type { Contract } from './contract.ts';
+import { parseRune, type JsonValue, type RuneJson } from './json.ts';
+import { RuneReadError, readWriteAnswer, type ReadComponent } from './read.ts';
+import { createPageStore, type PageStore } from './store.ts';
+import type { ActionData, Change, Text } from './wire.ts';
+
+export interface TransportRequest {
+  readonly method: string;
+  // Relative to the server's base address: the transport joins them.
+  readonly url: string;
+  readonly body: JsonValue | undefined;
+  readonly headers: Readonly<Record<string, string>>;
+}
+
+export interface TransportResponse {
+  readonly status: number;
+  readonly json: RuneJson;
+}
+
+export type Transport = (request: TransportRequest) => Promise<TransportResponse>;
+
+// The time comes in from the caller: this package starts no timer of its own.
+export interface Clock<Handle> {
+  setInterval: (handler: () => void, ms: number) => Handle;
+  clearInterval: (handle: Handle) => void;
+}
+
+export interface Device {
+  readonly screen: string;
+  readonly input: string;
+  readonly abilities?: readonly string[];
+}
+
+export interface FetchResponse {
+  readonly status: number;
+  text: () => Promise<string>;
+}
+
+export type FetchFunction = (url: string, init: {
+  method: string;
+  headers: Record<string, string>;
+  body?: string;
+}) => Promise<FetchResponse>;
+
+export type ActionContext = Readonly<Record<string, JsonValue>>;
+
+export type NavigateHandler = (target: string, context: ActionContext) => void;
+export type ActionHandler = (action: ActionData, context: ActionContext) => void | Promise<void>;
+export type ConfirmHandler = (text: Text, action: ActionData) => boolean | Promise<boolean>;
+
+export interface RunResult {
+  // The server's status ("ok", "error"), or "failed", "canceled" or "unhandled" when no answer was used.
+  readonly status: string;
+  readonly message?: Text;
+  // A text for each wrong field, by field name.
+  readonly errors?: Readonly<Record<string, Text>>;
+}
+
+export interface ClientOptions<Handle> {
+  readonly transport: Transport;
+  readonly contract: Contract;
+  readonly clock: Clock<Handle>;
+  readonly device?: Device;
+}
+
+export interface RuneClient {
+  readonly store: PageStore;
+  open: (link: string) => Promise<void>;
+  shown: () => Promise<void>;
+  close: () => void;
+  run: (action: ActionData, context?: ActionContext) => Promise<RunResult>;
+  loadNext: (component: ReadComponent) => Promise<void>;
+  // A change that did not come from run: from a socket, for example.
+  applyChange: (change: Change) => Promise<void>;
+  onNavigate: (handler: NavigateHandler) => void;
+  onAction: (kind: string, handler: ActionHandler) => void;
+  onConfirm: (handler: ConfirmHandler) => void;
+}
+
+// The form the server reads (ClientInfo.cs:85-86): "screen=tv; input=dpad; abilities=hdr,picture_in_picture".
+export function deviceHeader(device: Device): string {
+  const fields = [`screen=${device.screen}`, `input=${device.input}`];
+
+  if (device.abilities !== undefined && device.abilities.length > 0) {
+    fields.push(`abilities=${device.abilities.join(',')}`);
+  }
+
+  return fields.join('; ');
+}
+
+export function fetchTransport(fetchFunction: FetchFunction, baseUrl: string): Transport {
+  return async (request) => {
+    const { method, url, body } = request;
+    const headers = body === undefined
+      ? { ...request.headers }
+      : { ...request.headers, 'content-type': 'application/json' };
+    const response = await fetchFunction(`${baseUrl}${url}`, body === undefined
+      ? { method, headers }
+      : {
+          method,
+          headers,
+          body: JSON.stringify(body),
+        });
+    const text = await response.text();
+
+    return { status: response.status, json: text === ''
+      ? null
+      : parseRune(text) };
+  };
+}
+
+type Outcome =
+  | {
+    readonly ok: true;
+    readonly status: number;
+    readonly json: RuneJson;
+  } |
+  { readonly ok: false; readonly message: string };
+
+interface Ticket {
+  readonly epoch: number;
+  readonly address: string;
+  readonly seq: number;
+}
+
+const isSuccess = (status: number): boolean => status >= 200 && status < 300;
+
+export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
+  const { transport, contract, clock, device } = options;
+  const store = createPageStore(contract);
+  const headers: Readonly<Record<string, string>> = device === undefined
+    ? {}
+    : { 'Rune-Device': deviceHeader(device) };
+
+  // A new open or a close ends every load that is still on its way: its answer is dropped.
+  let epoch = 0;
+  const sequence = new Map<string, number>();
+  const pendingNext = new Set<string>();
+  let intervals: Handle[] = [];
+  let navigate: NavigateHandler | undefined;
+  let confirm: ConfirmHandler | undefined;
+  const handlers = new Map<string, ActionHandler>();
+
+  const begin = (address: string) => {
+    const seq = (sequence.get(address) ?? 0) + 1;
+
+    sequence.set(address, seq);
+
+    return {
+      epoch,
+      address,
+      seq,
+    } as const satisfies Ticket;
+  };
+
+  // Only the newest load of an address, started in the current epoch, may land.
+  const isCurrent = (ticket: Ticket): boolean =>
+    ticket.epoch === epoch && sequence.get(ticket.address) === ticket.seq;
+
+  async function send(method: string, url: string, body?: JsonValue): Promise<Outcome> {
+    try {
+      const response = await transport({
+        method,
+        url,
+        body,
+        headers,
+      });
+
+      if (response.status >= 500)
+        return { ok: false, message: `the server answered ${response.status}` };
+
+      return {
+        ok: true,
+        status: response.status,
+        json: response.json,
+      };
+    } catch (error) {
+      return { ok: false, message: error instanceof Error
+        ? error.message
+        : 'the request failed' };
+    }
+  }
+
+  const failure = (outcome: Outcome): string | undefined => {
+    if (!outcome.ok)
+      return outcome.message;
+
+    return isSuccess(outcome.status)
+      ? undefined
+      : `the server answered ${outcome.status}`;
+  };
+
+  const slotOf = (link: string) =>
+    store.getSnapshot().page?.slots.find((slot) => slot.link === link);
+
+  async function loadSlot(link: string): Promise<void> {
+    const body = slotOf(link)?.body;
+    const ticket = begin(link);
+
+    const retry = (): void => {
+      void loadSlot(link);
+    };
+
+    // A slot that was asked with a body is asked again with the QUERY verb (Contract.cs:43-44).
+    const outcome = await send(body === undefined
+      ? 'GET'
+      : 'QUERY', link, body);
+
+    if (!isCurrent(ticket)) return;
+
+    const problem = failure(outcome);
+
+    if (problem !== undefined || !outcome.ok) {
+      store.markSlotFailed(link, problem ?? 'the request failed', retry);
+
+      return;
+    }
+
+    try {
+      store.replaceSlot(outcome.json);
+    } catch (error) {
+      if (!(error instanceof RuneReadError))
+        throw error;
+
+      store.markSlotFailed(link, error.message, retry);
+    }
+  }
+
+  const reloadAll = async (links: readonly string[]): Promise<void> => {
+    await Promise.all(links.map(loadSlot));
+  };
+
+  const stopIntervals = (): void => {
+    for (const handle of intervals) {
+      clock.clearInterval(handle);
+    }
+
+    intervals = [];
+  };
+
+  function startIntervals(): void {
+    for (const slot of store.getSnapshot().page?.slots ?? []) {
+      for (const rule of slot.update ?? []) {
+        if (rule.when !== 'interval' || rule.intervalMs === undefined || rule.intervalMs <= 0) continue;
+
+        intervals.push(clock.setInterval(() => {
+          void loadSlot(slot.link);
+        }, rule.intervalMs));
+      }
+    }
+  }
+
+  async function open(link: string): Promise<void> {
+    epoch += 1;
+    stopIntervals();
+
+    const ticket = begin(link);
+
+    const retry = (): void => {
+      void open(link);
+    };
+
+    const outcome = await send('GET', link);
+
+    if (!isCurrent(ticket)) return;
+
+    const problem = failure(outcome);
+
+    if (problem !== undefined || !outcome.ok) {
+      store.markPageFailed(problem ?? 'the request failed', retry);
+
+      return;
+    }
+
+    try {
+      store.setPage(outcome.json);
+    } catch (error) {
+      if (!(error instanceof RuneReadError))
+        throw error;
+
+      store.markPageFailed(error.message, retry);
+
+      return;
+    }
+
+    startIntervals();
+  }
+
+  async function shown(): Promise<void> {
+    const slots = store.getSnapshot().page?.slots ?? [];
+
+    const loading = slots.filter((slot) => slot.update?.some((rule) => rule.when === 'pageLoad'));
+
+    await reloadAll(loading.map((slot) => slot.link));
+  }
+
+  function close(): void {
+    epoch += 1;
+    stopIntervals();
+  }
+
+  async function applyChange(change: Change): Promise<void> {
+    await reloadAll(store.applyChange(change).slotsToReload);
+  }
+
+  async function sendRequest(action: ActionData): Promise<RunResult> {
+    const outcome = await send(action.method ?? 'GET', action.target, action.body);
+
+    if (!outcome.ok)
+      return { status: 'failed', message: outcome.message };
+
+    try {
+      const answer = readWriteAnswer(outcome.json, contract);
+
+      for (const problem of answer.problems) {
+        store.addProblem({ ...problem, path: `${action.target}:${problem.path}` });
+      }
+
+      const { status, message, errors, change } = answer.value;
+      const result = {
+        status,
+        ...(message === undefined
+          ? {}
+          : { message }),
+        ...(errors === undefined
+          ? {}
+          : { errors }),
+      } as const satisfies RunResult;
+
+      // A write with wrong fields did not happen: its change is not applied.
+      if (errors !== undefined && Object.keys(errors).length > 0)
+        return result;
+
+      if (change !== undefined) {
+        await applyChange(change);
+      }
+
+      return result;
+    } catch (error) {
+      if (!(error instanceof RuneReadError))
+        throw error;
+
+      return { status: 'failed', message: error.message };
+    }
+  }
+
+  async function run(action: ActionData, context: ActionContext = {}): Promise<RunResult> {
+    if (action.confirm !== undefined) {
+      if (confirm === undefined) {
+        store.addProblem({
+          kind: 'noConfirmHandler',
+          path: action.target,
+          message: `the action '${action.kind}' asks for a confirm and no confirm handler is set`,
+        });
+
+        return { status: 'unhandled' };
+      }
+
+      if (!(await confirm(action.confirm, action)))
+        return { status: 'canceled' };
+    }
+
+    if (action.kind === 'request')
+      return sendRequest(action);
+
+    if (action.kind === 'navigate' && navigate !== undefined) {
+      navigate(action.target, context);
+
+      return { status: 'ok' };
+    }
+
+    const handler = handlers.get(action.kind);
+
+    if (handler === undefined) {
+      store.addProblem({
+        kind: 'unknownAction',
+        path: action.target,
+        message: `no handler for the action kind '${action.kind}'`,
+      });
+
+      return { status: 'unhandled' };
+    }
+
+    await handler(action, context);
+
+    return { status: 'ok' };
+  }
+
+  async function loadNext(component: ReadComponent): Promise<void> {
+    const { next, id } = component.props;
+
+    if (typeof next !== 'string' || typeof id !== 'string' || pendingNext.has(id)) return;
+
+    const link = store.slotLinkOf(id);
+
+    if (link === undefined) return;
+
+    // A slot that is loaded again while this runs makes this answer old: it would add the first part twice.
+    const slotSeq = sequence.get(link);
+    const ticket = begin(next);
+
+    const retry = (): void => {
+      void loadNext(component);
+    };
+
+    pendingNext.add(id);
+
+    const outcome = await send('GET', next);
+
+    pendingNext.delete(id);
+
+    if (!isCurrent(ticket) || sequence.get(link) !== slotSeq) return;
+
+    const problem = failure(outcome);
+
+    if (problem !== undefined || !outcome.ok) {
+      store.markSlotFailed(link, problem ?? 'the request failed', retry);
+
+      return;
+    }
+
+    try {
+      store.appendNext(id, outcome.json);
+    } catch (error) {
+      if (!(error instanceof RuneReadError))
+        throw error;
+
+      store.markSlotFailed(link, error.message, retry);
+    }
+  }
+
+  return {
+    store,
+    open,
+    shown,
+    close,
+    run,
+    loadNext,
+    applyChange,
+    onNavigate(handler) {
+      navigate = handler;
+    },
+    onAction(kind, handler) {
+      handlers.set(kind, handler);
+    },
+    onConfirm(handler) {
+      confirm = handler;
+    },
+  } as const satisfies RuneClient;
+}

@@ -1,0 +1,588 @@
+// -----------------------------------------------------------------------------
+//  Copyright (c) NoMercy Entertainment
+//
+//  Licensed under the Apache License, Version 2.0. See LICENSE for details.
+//
+//  SPDX-License-Identifier: Apache-2.0
+// -----------------------------------------------------------------------------
+
+import { describe, expect, it } from 'vitest';
+import {
+  createRuneClient,
+  createPageStore,
+  deviceHeader,
+  fetchTransport,
+  readSlot,
+  type ActionData,
+  type FetchFunction,
+  type ReadComponent,
+  type ReadSlot,
+  type RuneClient,
+  type RuneJson,
+} from '../src/index.ts';
+import { isList, isRecord } from '../src/json.ts';
+import { createFakeClock, createFakeServer, lockRow } from './fake.ts';
+import { readAnswerFile, referenceContract } from './support.ts';
+
+const contract = referenceContract();
+
+const CONTINUE = 'home.ContinueWatching.before.json';
+const GENRES = 'home.scanning.Genres.after-scan.json';
+const HERO = 'home.Hero.no-title.json';
+const LINK_CONTINUE = '/home/continue';
+
+// Lets every promise that is waiting on the fake server finish.
+const settle = async (): Promise<void> => {
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, 0);
+  });
+};
+
+function pageOf(...files: string[]): RuneJson {
+  return { key: ['test'], slots: files.map(readAnswerFile) };
+}
+
+function isActionData(node: RuneJson): node is ActionData {
+  return isRecord(node) && typeof node.kind === 'string' && typeof node.target === 'string';
+}
+
+function findActions(node: RuneJson): ActionData[] {
+  if (isList(node))
+    return node.flatMap(findActions);
+
+  if (!isRecord(node))
+    return [];
+
+  const own = isActionData(node)
+    ? [node]
+    : [];
+
+  return own.concat(Object.values(node).flatMap(findActions));
+}
+
+// An action as a saved answer holds it, found by its target (and the id in its body).
+function actionIn(file: string, target: string, id?: string): ActionData {
+  const found = findActions(readAnswerFile(file)).find((action) =>
+    action.target === target && (id === undefined || JSON.stringify(action.body).includes(`"${id}"`)));
+
+  if (found === undefined)
+    throw new Error(`${file} has no action for ${target}`);
+
+  return found;
+}
+
+function setup(page: RuneJson) {
+  const server = createFakeServer();
+  const clock = createFakeClock();
+  const client = createRuneClient({
+    transport: server.transport,
+    contract,
+    clock,
+  });
+
+  server.serveJson('GET', '/test', 200, page);
+
+  return {
+    server,
+    clock,
+    client,
+  };
+}
+
+// A page made of saved slot answers.
+async function openPage(...files: string[]) {
+  const world = setup(pageOf(...files));
+
+  await world.client.open('/test');
+
+  return world;
+}
+
+// A page that is a saved page answer.
+async function openSaved(file: string) {
+  const world = setup(readAnswerFile(file));
+
+  await world.client.open('/test');
+
+  return world;
+}
+
+const slotsOf = (client: RuneClient): readonly ReadSlot[] =>
+  client.store.getSnapshot().page?.slots ?? [];
+
+function slotAt(client: RuneClient, link: string): ReadSlot {
+  const slot = slotsOf(client).find((item) => item.link === link);
+
+  if (slot === undefined)
+    throw new Error(`no slot ${link}`);
+
+  return slot;
+}
+
+// What reading a saved slot answer gives: the content a reload of it must leave in the page.
+const savedSlot = (file: string): ReadSlot => readSlot(readAnswerFile(file), contract).value;
+
+const itemCount = (component: ReadComponent | undefined): number => {
+  const items = component?.props.items;
+
+  return isList(items)
+    ? items.length
+    : 0;
+};
+
+const problemKinds = (client: RuneClient): string[] =>
+  client.store.getSnapshot().problems.map((problem) => problem.kind);
+
+describe('the abilities the runtime proves', () => {
+  it('update.pageLoad: shown() loads again the slots with a pageLoad rule, and no other', async () => {
+    const { server, client } = await openPage(CONTINUE, HERO, GENRES);
+
+    server.serve('home.ContinueWatching.after.json', 'home.scanning.Hero.after-scan.json');
+    await client.shown();
+
+    expect(server.urls()).toEqual(['/test', LINK_CONTINUE, '/home/Hero']);
+    expect(slotAt(client, LINK_CONTINUE).components).toEqual(savedSlot('home.ContinueWatching.after.json').components);
+  });
+
+  it('update.interval: the timer starts on open, runs on the passed-in clock, and stops on close', async () => {
+    const { server, clock, client } = await openPage('abilities.actions.json');
+
+    server.serve('abilities.actions.json');
+
+    expect(clock.active()).toBe(1);
+
+    clock.advance(4999);
+    await settle();
+
+    expect(server.urls()).toEqual(['/test']);
+
+    clock.advance(1);
+    await settle();
+
+    expect(server.urls()).toEqual(['/test', '/abilities/actions']);
+
+    client.close();
+
+    expect(clock.active()).toBe(0);
+
+    clock.advance(20000);
+    await settle();
+
+    expect(server.urls()).toHaveLength(2);
+  });
+
+  it('update.changed: a change loads again the slots that listen to that data, and no other', async () => {
+    const { server, client } = await openPage(CONTINUE, GENRES);
+
+    server.serve('home.ContinueWatching.after.json');
+
+    await client.applyChange({ changed: ['Nothing'] });
+
+    expect(server.urls()).toEqual(['/test']);
+
+    await client.applyChange({ changed: ['UserData'] });
+
+    expect(server.urls()).toEqual(['/test', LINK_CONTINUE]);
+  });
+
+  it('change.removed: a thing leaves the slots with that data, with no request', async () => {
+    const { server, client } = await openPage(CONTINUE, GENRES);
+    const remove = actionIn(CONTINUE, '/userData/continue', '17473');
+
+    server.serve('remove-continue.answer.json');
+    client.onConfirm(() => true);
+
+    const result = await client.run(remove);
+    const items = slotAt(client, LINK_CONTINUE).components[0]?.props.items;
+
+    expect(result.status).toBe('ok');
+    expect(server.urls()).toEqual(['/test', '/userData/continue']);
+    expect(JSON.stringify(items)).not.toContain('movie/17473');
+    expect(JSON.stringify(items)).toContain('tv/37136');
+  });
+
+  it('change.removed: the last thing of a slot makes the slot load again, one time', async () => {
+    const { server, client } = await openPage(CONTINUE);
+
+    server.serve('remove-continue.answer.json', 'remove-continue.last.answer.json', 'home.ContinueWatching.empty.json');
+    client.onConfirm(() => true);
+
+    await client.run(actionIn(CONTINUE, '/userData/continue', '17473'));
+    await client.run(actionIn(CONTINUE, '/userData/continue', '37136'));
+
+    expect(server.urls().filter((url) => url === LINK_CONTINUE)).toHaveLength(1);
+    expect(slotAt(client, LINK_CONTINUE).components).toEqual([]);
+  });
+
+  it('change.removed: a name in "data" leaves the slots that do not listen to it alone', () => {
+    const store = createPageStore(contract);
+
+    store.setPage(pageOf(CONTINUE, GENRES));
+
+    const before = store.getSnapshot().page;
+    const result = store.applyChange({ removed: [{ shows: 'movie/17473', data: 'Library' }] });
+
+    expect(result.slotsToReload).toEqual([]);
+    expect(store.getSnapshot().page).toBe(before);
+  });
+
+  it('change.updated: the slots that show the thing load again, the others do not', async () => {
+    const { server, client } = await openPage(CONTINUE, GENRES);
+
+    server.serve('like.answer.json', 'home.ContinueWatching.after-like.json');
+
+    const like = actionIn(CONTINUE, '/tv/37136/like');
+    const result = await client.run(like);
+
+    expect(result.status).toBe('ok');
+    expect(server.urls()).toEqual(['/test', '/tv/37136/like', LINK_CONTINUE]);
+
+    expect(slotAt(client, LINK_CONTINUE).components)
+      .toEqual(savedSlot('home.ContinueWatching.after-like.json').components);
+  });
+
+  it('change.changed: a write that changed a kind of data loads again the slots that listen to it', async () => {
+    const { server, client } = await openSaved('playlist.new.json');
+    const create = actionIn('playlist.new.json', '/music/playlists');
+
+    server.serve('playlist.create.answer.json');
+    server.serveJson('GET', '/music/playlists/new/Details', 200, findSlot('playlist.new.json'));
+
+    const result = await client.run(create);
+
+    expect(result.status).toBe('ok');
+    expect(server.urls()).toEqual(['/test', '/music/playlists', '/music/playlists/new/Details']);
+  });
+
+  it('next: a list asks its next address, adds the items, and ends when there is no next', async () => {
+    const { server, client } = await openSaved('library.movies.json');
+
+    server.serve('library.movies.Titles.next.json');
+
+    const first = slotsOf(client)[0]?.components[0];
+    const second = savedSlot('library.movies.Titles.next.json').components[0];
+
+    expect(first?.props.next).toBe(lockRow('library.movies.Titles.next.json').url);
+
+    if (first === undefined)
+      throw new Error('no list');
+
+    await client.loadNext(first);
+
+    const joined = slotsOf(client)[0]?.components[0];
+
+    expect(itemCount(joined)).toBe(itemCount(first) + itemCount(second));
+    expect(joined?.props.next).toBeUndefined();
+
+    if (joined === undefined)
+      throw new Error('no list');
+
+    await client.loadNext(joined);
+
+    expect(server.urls()).toEqual(['/test', lockRow('library.movies.Titles.next.json').url]);
+  });
+
+  it('next: an answer that comes after the slot was loaded again is dropped', async () => {
+    const { server, client } = await openSaved('library.movies.json');
+    const list = slotsOf(client)[0]?.components[0];
+    const release = server.hold('library.movies.Titles.next.json');
+
+    server.serveJson('GET', '/libraries/01HMOVIES/Titles', 200, findSlot('library.movies.json'));
+
+    if (list === undefined)
+      throw new Error('no list');
+
+    const pending = client.loadNext(list);
+
+    await client.applyChange({ changed: ['Library'] });
+    release();
+    await pending;
+
+    expect(itemCount(slotsOf(client)[0]?.components[0])).toBe(itemCount(list));
+  });
+
+  it('confirm: the action runs only when the confirm handler says yes', async () => {
+    const { server, client } = await openPage(CONTINUE);
+    const remove = actionIn(CONTINUE, '/userData/continue', '17473');
+    const asked: string[] = [];
+
+    server.serve('remove-continue.answer.json');
+
+    client.onConfirm((text) => {
+      asked.push(JSON.stringify(text));
+
+      return false;
+    });
+
+    expect((await client.run(remove)).status).toBe('canceled');
+    expect(server.urls()).toEqual(['/test']);
+    expect(asked).toEqual([JSON.stringify(remove.confirm)]);
+
+    client.onConfirm(() => true);
+
+    expect((await client.run(remove)).status).toBe('ok');
+    expect(server.urls()).toEqual(['/test', '/userData/continue']);
+  });
+
+  it('errors: a wrong field comes back by its name and the change is not applied', async () => {
+    const { server, client } = await openSaved('playlist.new.json');
+    const create = actionIn('playlist.new.json', '/music/playlists');
+
+    server.serve('playlist.create.empty-name.answer.json');
+
+    const result = await client.run(create);
+
+    expect(result.status).toBe('error');
+    expect(result.errors).toEqual({ name: { key: 'Give the playlist a name' } });
+    expect(server.urls()).toEqual(['/test', '/music/playlists']);
+  });
+
+  it('actions: navigate, request and an app kind each run by the handler for their kind', async () => {
+    const { server, client } = await openPage(CONTINUE);
+    const calls: string[] = [];
+    const play = actionIn(CONTINUE, '/tv/37136');
+
+    client.onNavigate((target, context) => {
+      calls.push(`navigate ${target} ${JSON.stringify(context)}`);
+    });
+
+    client.onAction('play', (action) => {
+      calls.push(`${action.kind} ${action.target}`);
+    });
+
+    server.serve('like.answer.json');
+
+    expect((await client.run({ kind: 'navigate', target: '/tv/37136' }, { from: 'card' })).status).toBe('ok');
+    expect((await client.run(play)).status).toBe('ok');
+    expect((await client.run(actionIn(CONTINUE, '/tv/37136/like'))).status).toBe('ok');
+    expect(calls).toEqual(['navigate /tv/37136 {"from":"card"}', 'play /tv/37136']);
+    expect(server.requests.at(1)?.method).toBe('POST');
+    expect(server.requests.at(1)?.body).toEqual({ value: true });
+  });
+});
+
+describe('the failure model', () => {
+  it('failure (a): a transport that rejects fails the slot, keeps the content, and retry() recovers it', async () => {
+    const { server, clock, client } = await openPage(CONTINUE);
+    const kept = slotAt(client, LINK_CONTINUE);
+
+    server.rejectAll('GET', LINK_CONTINUE, 'offline');
+    server.serve('home.ContinueWatching.after.json');
+    await client.shown();
+
+    const state = client.store.getSnapshot().slots[LINK_CONTINUE];
+
+    expect(state?.status).toBe('failed');
+    expect(slotAt(client, LINK_CONTINUE)).toBe(kept);
+
+    if (state?.status !== 'failed')
+      throw new Error('not failed');
+
+    state.retry();
+    await settle();
+
+    expect(client.store.getSnapshot().slots[LINK_CONTINUE]?.status).toBe('ready');
+    expect(clock.active()).toBe(0);
+  });
+
+  it('failure (a): a status of 500 or more fails the slot, and a failed page keeps its old content', async () => {
+    const { server, client } = await openPage(CONTINUE);
+
+    server.serveJson('GET', LINK_CONTINUE, 503, { status: 'error' });
+    await client.shown();
+
+    expect(client.store.getSnapshot().slots[LINK_CONTINUE]?.status).toBe('failed');
+
+    server.serveJson('GET', '/test', 500, { status: 'error' });
+    await client.open('/test');
+
+    const snapshot = client.store.getSnapshot();
+
+    expect(snapshot.state.status).toBe('failed');
+    expect(snapshot.page?.slots).toHaveLength(1);
+  });
+
+  it('failure (a): nothing throws out of an interval when the transport rejects', async () => {
+    const { server, clock, client } = await openPage('abilities.actions.json');
+
+    server.rejectAll('GET', '/abilities/actions', 'offline');
+    server.requests.length = 0;
+    clock.advance(5000);
+    await settle();
+
+    expect(server.urls()).toEqual(['/abilities/actions']);
+    expect(client.store.getSnapshot().slots['/abilities/actions']?.status).toBe('failed');
+  });
+
+  it('failure (b): a slower earlier answer that comes after a later one is dropped', async () => {
+    const { server, client } = await openPage(CONTINUE);
+    const release = server.hold(CONTINUE);
+
+    server.serve('home.ContinueWatching.after.json');
+
+    const slow = client.shown();
+    const fast = client.shown();
+
+    await fast;
+    release();
+    await slow;
+
+    expect(slotAt(client, LINK_CONTINUE).components).toEqual(savedSlot('home.ContinueWatching.after.json').components);
+  });
+
+  it('failure (c): an action kind with no handler gives the problem unknownAction and does not throw', async () => {
+    const { client } = await openPage(CONTINUE);
+    const result = await client.run({ kind: 'play', target: '/tv/37136' });
+
+    expect(result.status).toBe('unhandled');
+    expect(problemKinds(client)).toContain('unknownAction');
+  });
+
+  it('failure (d): a confirm with no confirm handler does not run the action and gives noConfirmHandler', async () => {
+    const { server, client } = await openPage(CONTINUE);
+    const result = await client.run(actionIn(CONTINUE, '/userData/continue', '17473'));
+
+    expect(result.status).toBe('unhandled');
+    expect(server.urls()).toEqual(['/test']);
+    expect(problemKinds(client)).toContain('noConfirmHandler');
+  });
+
+  it('failure (e): close() while a load is pending drops the answer', async () => {
+    const { server, client } = await openPage(CONTINUE);
+    const kept = slotAt(client, LINK_CONTINUE);
+    const release = server.hold('home.ContinueWatching.after.json');
+    const pending = client.shown();
+
+    client.close();
+    release();
+    await pending;
+
+    expect(slotAt(client, LINK_CONTINUE)).toBe(kept);
+    expect(client.store.getSnapshot().slots[LINK_CONTINUE]?.status).toBe('ready');
+
+    const second = setup(pageOf(CONTINUE));
+    const releasePage = second.server.hold('home.desktop.json');
+    const opening = second.client.open('/home');
+
+    second.client.close();
+    releasePage();
+    await opening;
+
+    expect(second.client.store.getSnapshot().page).toBeUndefined();
+  });
+
+  it('failure (f): a write answer with errors changes nothing; a change is applied once', async () => {
+    const { server, client } = await openSaved('playlist.new.json');
+    const create = actionIn('playlist.new.json', '/music/playlists');
+
+    server.serveJson('POST', '/music/playlists', 422, {
+      status: 'error',
+      errors: { name: 'Give the playlist a name' },
+      change: { changed: ['Playlist'] },
+    });
+
+    server.serveJson('GET', '/music/playlists/new/Details', 200, findSlot('playlist.new.json'));
+
+    const failed = await client.run(create);
+
+    expect(failed.errors).toEqual({ name: 'Give the playlist a name' });
+    expect(server.urls()).toEqual(['/test', '/music/playlists']);
+
+    server.serveJson('POST', '/music/playlists', 200, { status: 'ok', change: { changed: ['Playlist'] } });
+    await client.run(create);
+
+    expect(server.urls().filter((url) => url === '/music/playlists/new/Details')).toHaveLength(1);
+  });
+
+  it('failure (g): a 404 for a slot fails that slot and the rest of the page stays', async () => {
+    const { server, client } = await openPage(CONTINUE, HERO);
+    const hero = slotAt(client, '/home/Hero');
+
+    server.serveJson('GET', LINK_CONTINUE, 404, { status: 'error' });
+    await client.applyChange({ changed: ['UserData'] });
+
+    expect(client.store.getSnapshot().slots[LINK_CONTINUE]?.status).toBe('failed');
+    expect(client.store.getSnapshot().slots['/home/Hero']?.status).toBe('ready');
+    expect(slotAt(client, '/home/Hero')).toBe(hero);
+  });
+});
+
+describe('the pieces the runtime is made of', () => {
+  it('the header Rune-Device is sent in the form the saved answers were asked with', async () => {
+    expect(deviceHeader({ screen: 'tv', input: 'dpad' })).toBe(lockRow('home.tv.json').client);
+
+    expect(deviceHeader({
+      screen: 'tv',
+      input: 'dpad',
+      abilities: ['hdr', 'picture_in_picture'],
+    }))
+      .toBe('screen=tv; input=dpad; abilities=hdr,picture_in_picture');
+
+    const server = createFakeServer();
+    const client = createRuneClient({
+      transport: server.transport,
+      contract,
+      clock: createFakeClock(),
+      device: { screen: 'tv', input: 'dpad' },
+    });
+
+    server.serveJson('GET', '/test', 200, pageOf(CONTINUE));
+    await client.open('/test');
+
+    expect(server.requests[0]?.headers['Rune-Device']).toBe('screen=tv; input=dpad');
+  });
+
+  it('fetchTransport joins the base address, sends the body as JSON, and reads the answer', async () => {
+    const seen: string[] = [];
+
+    const fetchFunction: FetchFunction = async (url, init) => {
+      seen.push(`${init.method} ${url} ${init.body ?? '-'} ${init.headers['Rune-Device'] ?? '-'}`);
+
+      return { status: 200, text: async () => '{"status":"ok","n":1.5}' };
+    };
+
+    const transport = fetchTransport(fetchFunction, 'https://rune.test/api/v1');
+    const answer = await transport({
+      method: 'POST',
+      url: '/tv/1/like',
+      body: { value: true },
+      headers: { 'Rune-Device': 'screen=tv' },
+    });
+
+    expect(seen).toEqual(['POST https://rune.test/api/v1/tv/1/like {"value":true} screen=tv']);
+    expect(answer.status).toBe(200);
+    expect(isRecord(answer.json) && answer.json.status).toBe('ok');
+  });
+
+  it('a snapshot is new after every change, and an unsubscribed listener hears no more', () => {
+    const store = createPageStore(contract);
+    const heard: number[] = [];
+    const stop = store.subscribe((snapshot) => {
+      heard.push(snapshot.page?.slots.length ?? -1);
+    });
+    const empty = store.getSnapshot();
+
+    store.setPage(pageOf(CONTINUE, GENRES));
+    stop();
+    store.setPage(pageOf(CONTINUE));
+
+    expect(heard).toEqual([2]);
+    expect(store.getSnapshot()).not.toBe(empty);
+    expect(empty.page).toBeUndefined();
+  });
+});
+
+function findSlot(file: string): RuneJson {
+  const json = readAnswerFile(file);
+  const slots = isRecord(json)
+    ? json.slots
+    : undefined;
+  const first = isList(slots)
+    ? slots[0]
+    : undefined;
+
+  if (first === undefined)
+    throw new Error(`${file} has no slot`);
+
+  return first;
+}

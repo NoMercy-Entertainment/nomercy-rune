@@ -6,7 +6,9 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
+export * from './client.ts';
 export * from './contract.ts';
+export * from './store.ts';
 export * from './read.ts';
 export * from './wire.ts';
 export { Fraction, parseRune, type JsonValue, type RuneJson } from './json.ts';

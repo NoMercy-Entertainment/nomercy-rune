@@ -70,6 +70,16 @@ node tools/generate-types.mjs <contract.json> <out.ts>
 cd clients/web/core && npm ci && npm run check && npm test
 ```
 
+The behavior under every view lives once, in plain TypeScript with no DOM and no framework:
+
+- `createPageStore(contract)` holds one page as an immutable snapshot (`page`, `slots`, `problems`).
+  `setPage`, `replaceSlot`, `appendNext` and `applyChange` make a new snapshot. `applyChange` returns the slots to load again.
+- `createRuneClient({ transport, contract, clock, device })` opens a page, runs the update rules,
+  runs an action (`navigate`, `request`, or a kind the app adds), asks the user first when an action has `confirm`, and loads the next part of a list.
+- Time and network are passed in: the `transport` and the `clock` are arguments. The package starts no timer and sends no request itself.
+- A slow answer that comes after a later one is dropped. A failed load keeps the old content and gives a `retry()`.
+- Each ability this proves has a test named with its id in `clients/web/core/test/runtime.test.ts`; `abilities.tsv` points to it.
+
 ## Look at the pages
 
 ```
