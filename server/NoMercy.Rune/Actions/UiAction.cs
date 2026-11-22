@@ -8,7 +8,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 // One thing the user can do: a button on a component, or an item in its menu.
 // It is a title, an icon and an action. You build it with UiActions (below) and change what differs.

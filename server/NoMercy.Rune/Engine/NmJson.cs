@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
-namespace NoMercy.Components.Engine;
+namespace NoMercy.Rune.Engine;
 
 // BEHIND THE SCENES. How an answer of this system becomes JSON.
 //

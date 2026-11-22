@@ -15,7 +15,7 @@ using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace NoMercy.Components.Engine;
+namespace NoMercy.Rune.Engine;
 
 // BEHIND THE SCENES. You never open this file to write a page.
 //
@@ -29,7 +29,7 @@ namespace NoMercy.Components.Engine;
 /// <summary>One line in the server startup turns the system on.</summary>
 public static class ComponentsSetup
 {
-    public static IMvcBuilder AddNoMercyComponents(this IMvcBuilder mvc)
+    public static IMvcBuilder AddRune(this IMvcBuilder mvc)
     {
         mvc.Services.AddHttpContextAccessor();
         mvc.Services.AddScoped<ClientInfoReader>();

@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 // THE NAVIGATION COMES FROM THE PAGES THEMSELVES.
 //

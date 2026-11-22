@@ -10,7 +10,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 // NOBODY TYPES AN ADDRESS. An address is written once: in the route label of the place it leads to.
 // Everything else asks that place for its address.

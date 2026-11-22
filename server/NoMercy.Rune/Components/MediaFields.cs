@@ -6,7 +6,7 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 // Small values that more than one media component shows: the age rating and the colors of the artwork.
 // Raw values only. The client turns them into what the user sees.

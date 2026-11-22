@@ -10,9 +10,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
-using NoMercy.Components.Engine;
+using NoMercy.Rune.Engine;
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 /// <summary>
 /// The base class of every controller that works with components.

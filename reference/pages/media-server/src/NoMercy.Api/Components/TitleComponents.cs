@@ -7,7 +7,7 @@
 // -----------------------------------------------------------------------------
 
 using System.Diagnostics.CodeAnalysis;
-using NoMercy.Components;
+using NoMercy.Rune;
 using NoMercy.Database.Models;
 
 namespace NoMercy.Api.Components;

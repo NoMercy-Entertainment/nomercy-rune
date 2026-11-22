@@ -6,7 +6,7 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 // EVERYTHING ABOUT THE MEDIA CARD (NMCard) IS IN THIS FILE.
 //

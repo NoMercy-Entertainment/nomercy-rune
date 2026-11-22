@@ -6,7 +6,7 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 // EVERYTHING ABOUT THE HOME CARD (NMHomeCard) IS IN THIS FILE.
 // The featured title on top of a page. Desktop: a wide banner. Phone: a tall card.

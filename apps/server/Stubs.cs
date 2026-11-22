@@ -58,10 +58,10 @@ namespace NoMercy.Database.Models
         string? Poster,
         string? Backdrop,
         double? Percentage = null,
-        NoMercy.Components.ContentRating? Rating = null,
+        NoMercy.Rune.ContentRating? Rating = null,
         string? Logo = null,
         bool PosterIsTextless = false,
-        NoMercy.Components.ColorPalette? Colors = null,
+        NoMercy.Rune.ColorPalette? Colors = null,
         DateTime? CreatedAt = null,
         string? TitleSort = null,
         int? HaveItems = null,
@@ -79,7 +79,7 @@ namespace NoMercy.Data.Repositories
     // Stands for the real HomeRepository. Plain arguments, no ClientInfo.
     public sealed class HomeRepository
     {
-        private static readonly NoMercy.Components.ImageColors Purple = new("#6b3fa0", "#b48ee0", "#3a1d66", "#9d8fb3", "#2b2238");
+        private static readonly NoMercy.Rune.ImageColors Purple = new("#6b3fa0", "#b48ee0", "#3a1d66", "#9d8fb3", "#2b2238");
 
         private static readonly MediaTitle NoGameNoLife = new(
             37136, "tv", "No Game No Life", "Two siblings are sent to a world of games.", 2014, 1420, "/poster-ngnl.jpg", "/backdrop-ngnl.jpg", 42.5,
@@ -252,7 +252,7 @@ namespace NoMercy.Data.Repositories
     // Stands for the list of installed plugins and the pages they give.
     public sealed class PluginPageRepository
     {
-        public NoMercy.Components.ComponentPage? Find(string pluginId, string route) =>
+        public NoMercy.Rune.ComponentPage? Find(string pluginId, string route) =>
             (pluginId, route) == (RadioPluginId, "stations") ? new ExamplePlugin.RadioStationsPage() : null;
 
         // A made-up id: what the server holds for the install of the radio plugin. Not a name.

@@ -9,7 +9,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Newtonsoft.Json;
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 // What every component has. You read this file once.
 // After that, one component is one file: Card.cs, HomeCard.cs, Carousel.cs.

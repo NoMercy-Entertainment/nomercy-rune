@@ -6,7 +6,7 @@
 #  SPDX-License-Identifier: Apache-2.0
 # -----------------------------------------------------------------------------
 
-"""No address is typed in example 3. An address is written once, in a route label:
+"""No address is typed by hand. An address is written once, in a route label:
 [Page("...")], [Route("...")], [Slot("...")], [HttpGet("...")] and the other verb labels.
 Everything else asks that place: PageLink.Of<T>(), ApiLink.To<T>(), ApiLink.Call<T>(), LinkTo<T>().
 

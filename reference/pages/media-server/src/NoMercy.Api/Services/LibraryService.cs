@@ -6,7 +6,7 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-using NoMercy.Components;
+using NoMercy.Rune;
 using NoMercy.Data.Repositories;
 using NoMercy.Database.Models;
 

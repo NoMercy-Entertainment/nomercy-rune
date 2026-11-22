@@ -9,7 +9,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NoMercy.Api.Services;
-using NoMercy.Components;
+using NoMercy.Rune;
 using NoMercy.Database.Models;
 
 namespace NoMercy.Api.Controllers.V1.Media;

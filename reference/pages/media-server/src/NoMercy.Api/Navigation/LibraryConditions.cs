@@ -7,7 +7,7 @@
 // -----------------------------------------------------------------------------
 
 using NoMercy.Api.Services;
-using NoMercy.Components;
+using NoMercy.Rune;
 using NoMercy.Database.Models;
 
 namespace NoMercy.Api.Navigation;

@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using NoMercy.Api.Components;
 using NoMercy.Api.Navigation;
 using NoMercy.Api.Services;
-using NoMercy.Components;
+using NoMercy.Rune;
 using NoMercy.Database.Models;
 
 namespace NoMercy.Api.Controllers.V1;

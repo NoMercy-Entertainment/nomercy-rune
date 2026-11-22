@@ -10,7 +10,7 @@ using NoMercy.Api.Controllers.V1;
 using NoMercy.Api.Controllers.V1.Dashboard;
 using NoMercy.Api.Controllers.V1.Media;
 using NoMercy.Api.Controllers.V1.Music;
-using NoMercy.Components;
+using NoMercy.Rune;
 using NoMercy.Database.Models;
 
 namespace NoMercy.Api.Components;

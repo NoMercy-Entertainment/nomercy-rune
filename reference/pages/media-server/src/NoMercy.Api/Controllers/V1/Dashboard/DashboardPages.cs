@@ -8,7 +8,7 @@
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NoMercy.Components;
+using NoMercy.Rune;
 
 namespace NoMercy.Api.Controllers.V1.Dashboard;
 

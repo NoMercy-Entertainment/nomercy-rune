@@ -6,7 +6,7 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-namespace NoMercy.Components.Engine;
+namespace NoMercy.Rune.Engine;
 
 // BEHIND THE SCENES. You never open this file to write a page.
 //

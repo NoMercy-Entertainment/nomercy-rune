@@ -8,7 +8,7 @@
 
 using Newtonsoft.Json;
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 // THE CONTRACT for text the user reads.
 //

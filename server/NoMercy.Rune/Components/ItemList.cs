@@ -8,7 +8,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 // WHAT A GRID AND A LIST SHARE: a title, the items, and the way a long list comes in parts.
 //

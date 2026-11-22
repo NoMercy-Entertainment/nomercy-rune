@@ -9,7 +9,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 // ClientInfo: everything the server knows about the app that asks.
 // It is built once per request, from the request only. It holds no data from the database.

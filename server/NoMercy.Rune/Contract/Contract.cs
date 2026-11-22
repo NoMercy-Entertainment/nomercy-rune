@@ -6,7 +6,7 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 // THE CONTRACT. What goes over the wire, for every page, every component, every client.
 // Real answers of the server are in contract/*.json.

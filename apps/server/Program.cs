@@ -24,8 +24,8 @@ using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NoMercy.Api.Services;
-using NoMercy.Components;
-using NoMercy.Components.Engine;
+using NoMercy.Rune;
+using NoMercy.Rune.Engine;
 using NoMercy.Data.Repositories;
 
 // Two ways to run:
@@ -53,7 +53,7 @@ builder.Logging.SetMinimumLevel(LogLevel.Warning);
 builder.Services
     .AddControllers()
     .AddNewtonsoftJson(json => json.SerializerSettings.NullValueHandling = NullValueHandling.Ignore)
-    .AddNoMercyComponents();
+    .AddRune();
 
 // Stand-ins for what the media server already has.
 builder.Services.Configure<RouteOptions>(routes => routes.ConstraintMap["apiVersion"] = typeof(AnyVersion));
@@ -91,8 +91,8 @@ app.UseSwagger();
 app.UseSwaggerUI(ui =>
 {
     ui.RoutePrefix = string.Empty;
-    ui.DocumentTitle = "Component system, example 3";
-    ui.SwaggerEndpoint("/swagger/v1/swagger.json", "Example 3");
+    ui.DocumentTitle = "Rune dev server";
+    ui.SwaggerEndpoint("/swagger/v1/swagger.json", "Rune dev server");
     ui.EnableTryItOutByDefault();
 });
 

@@ -11,9 +11,9 @@
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NoMercy.Components;
+using NoMercy.Rune;
 
-namespace SduiExample.NavProbe;
+namespace Rune.DevServer.NavProbe;
 
 [Page("probe/moderators", Title = "Moderators only")]
 [InNavigation("probe", Icons.Info)]

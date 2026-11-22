@@ -8,8 +8,8 @@
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NoMercy.Components;
-using NoMercy.Components.Engine;
+using NoMercy.Rune;
+using NoMercy.Rune.Engine;
 using NoMercy.Data.Repositories;
 
 namespace NoMercy.Api.Controllers.V1;

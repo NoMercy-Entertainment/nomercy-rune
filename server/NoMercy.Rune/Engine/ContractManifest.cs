@@ -10,7 +10,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Newtonsoft.Json;
 
-namespace NoMercy.Components.Engine;
+namespace NoMercy.Rune.Engine;
 
 // BEHIND THE SCENES. The contract as one file, made from the C# types of this library.
 //

@@ -6,7 +6,7 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 // EVERYTHING ABOUT THE TRACK ROW (NMTrackRow) IS IN THIS FILE.
 // One song in a list: its number, its name, who made it, how long it is.

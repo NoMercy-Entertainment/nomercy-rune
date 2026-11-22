@@ -9,7 +9,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
 
-namespace NoMercy.Components;
+namespace NoMercy.Rune;
 
 // The words you put above a controller and its methods.
 
