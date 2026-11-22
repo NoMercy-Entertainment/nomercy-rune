@@ -134,11 +134,12 @@ public abstract class Component<TSelf> : IComponent, IHasId
     /// <summary>What it is: WithRole(Roles.Button).</summary>
     public TSelf WithRole(string role) => WithA11y(a11y => a11y with { Role = role });
 
-    /// <summary>What it is called. Without it, a component that can be acted on uses its DefaultLabel.</summary>
-    public TSelf WithLabel([ConstantExpected] string key, object? values = null) =>
+    /// <summary>What a screen reader calls it. Without it, a component that can be acted on uses its DefaultLabel.</summary>
+    public TSelf WithA11yLabel([ConstantExpected] string key, object? values = null) =>
         WithA11y(a11y => a11y with { Label = new(key, values) });
 
-    public TSelf WithDescription([ConstantExpected] string key, object? values = null) =>
+    /// <summary>What a screen reader says after the label.</summary>
+    public TSelf WithA11yDescription([ConstantExpected] string key, object? values = null) =>
         WithA11y(a11y => a11y with { Description = new(key, values) });
 
     /// <summary>Change the rest of the accessibility facts: WithA11y(a => a with { Selected = true }).</summary>

@@ -59,8 +59,8 @@ public class AbilitiesPage : PageController
     [
         Tile("item/1", "First tile")
             .WithRole(Roles.Button)
-            .WithLabel("Add library")
-            .WithDescription("Ask the server owner to add a library.")
+            .WithA11yLabel("Add library")
+            .WithA11yDescription("Ask the server owner to add a library.")
             .WithA11y(a11y => a11y with { Selected = true })
             .WithOn(Triggers.Press, Open()),
         Tile("item/2", "Second tile").WithId("heading").WithRole(Roles.Heading).WithA11y(a11y => a11y with { Level = 2 }),
