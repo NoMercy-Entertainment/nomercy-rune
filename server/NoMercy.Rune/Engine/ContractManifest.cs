@@ -50,10 +50,47 @@ public static class ContractManifest
         foreach (Type answer in new[] { typeof(PageAnswer), typeof(PageSlot), typeof(ComponentData), typeof(WriteAnswer), typeof(Translations) })
             NameOf(answer, shapes);
 
+        // What every component can have, named once: the shapes, the triggers and the roles.
+        object @base = new
+        {
+            props = new SortedDictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["on"] = $"map<{NameOf(typeof(ActionData), shapes)}>",
+                ["a11y"] = NameOf(typeof(Accessibility), shapes),
+                ["focus"] = NameOf(typeof(FocusRule), shapes),
+                ["field"] = NameOf(typeof(FieldRule), shapes),
+            },
+            shapes = new SortedDictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["Accessibility"] = new { fields = FieldsOf(typeof(Accessibility), shapes) },
+                ["FocusRule"] = new { fields = FieldsOf(typeof(FocusRule), shapes) },
+                ["FieldRule"] = new { fields = FieldsOf(typeof(FieldRule), shapes) },
+            },
+            triggers = TextsOf(typeof(Triggers)),
+            roles = TextsOf(typeof(Roles)),
+        };
+
         return JsonConvert.SerializeObject(
-            new { version = 1, components, shapes = new SortedDictionary<string, object>(shapes, StringComparer.Ordinal) },
+            new { version = 1, @base, components, shapes = new SortedDictionary<string, object>(shapes, StringComparer.Ordinal) },
             Formatting.Indented
         );
+    }
+
+    // The texts of a static class: every const, and every method that makes one from a word: "key:<name>".
+    private static List<string> TextsOf(Type holder)
+    {
+        List<string> texts = [];
+
+        foreach (FieldInfo constant in holder.GetFields(BindingFlags.Public | BindingFlags.Static).Where(field => field.IsLiteral))
+            texts.Add((string)constant.GetRawConstantValue()!);
+
+        foreach (MethodInfo method in holder.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+        {
+            if (method.GetParameters() is [{ ParameterType: var kind } word] && kind == typeof(string) && method.ReturnType == typeof(string))
+                texts.Add((string)method.Invoke(null, [$"<{word.Name}>"])!);
+        }
+
+        return texts;
     }
 
     private static readonly NullabilityInfoContext Nullability = new();

@@ -1,0 +1,445 @@
+{
+  "key": [
+    "abilities"
+  ],
+  "slots": [
+    {
+      "key": [
+        "abilities",
+        "interactions"
+      ],
+      "link": "/abilities/interactions",
+      "update": [
+        {
+          "when": "changed",
+          "data": "TestData"
+        }
+      ],
+      "components": [
+        {
+          "component": "TestTile",
+          "props": {
+            "title": "First tile",
+            "shows": "item/1",
+            "id": "/abilities/interactions#TestTile:item/1",
+            "on": {
+              "press": {
+                "kind": "navigate",
+                "target": "/abilities"
+              },
+              "longPress": {
+                "kind": "navigate",
+                "target": "/abilities"
+              },
+              "secondary": {
+                "kind": "navigate",
+                "target": "/abilities"
+              },
+              "key:delete": {
+                "kind": "request",
+                "target": "/abilities/items/1",
+                "method": "DELETE"
+              },
+              "swipe:left": {
+                "kind": "request",
+                "target": "/abilities/items/1",
+                "method": "DELETE"
+              },
+              "hover": {
+                "kind": "navigate",
+                "target": "/abilities"
+              },
+              "visible": {
+                "kind": "navigate",
+                "target": "/abilities"
+              },
+              "focus": {
+                "kind": "navigate",
+                "target": "/abilities"
+              },
+              "blur": {
+                "kind": "navigate",
+                "target": "/abilities"
+              },
+              "drag": {
+                "kind": "navigate",
+                "target": "/abilities"
+              },
+              "drop": {
+                "kind": "navigate",
+                "target": "/abilities"
+              }
+            },
+            "a11y": {
+              "label": "First tile"
+            }
+          }
+        },
+        {
+          "component": "TestGroup",
+          "props": {
+            "title": "First list",
+            "items": [
+              {
+                "component": "TestTile",
+                "props": {
+                  "title": "Second tile",
+                  "shows": "item/2",
+                  "id": "/abilities/interactions#TestGroup/TestTile:item/2"
+                }
+              },
+              {
+                "component": "TestTile",
+                "props": {
+                  "title": "Third tile",
+                  "shows": "item/3",
+                  "id": "/abilities/interactions#TestGroup/TestTile:item/3"
+                }
+              }
+            ],
+            "id": "/abilities/interactions#TestGroup",
+            "on": {
+              "nearEnd": {
+                "kind": "navigate",
+                "target": "/abilities"
+              }
+            },
+            "a11y": {
+              "label": "First list"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "abilities",
+        "accessibility"
+      ],
+      "link": "/abilities/accessibility",
+      "update": [
+        {
+          "when": "changed",
+          "data": "TestData"
+        }
+      ],
+      "components": [
+        {
+          "component": "TestTile",
+          "props": {
+            "title": "First tile",
+            "shows": "item/1",
+            "id": "/abilities/accessibility#TestTile:item/1",
+            "on": {
+              "press": {
+                "kind": "navigate",
+                "target": "/abilities"
+              }
+            },
+            "a11y": {
+              "role": "button",
+              "label": {
+                "key": "Add library"
+              },
+              "description": {
+                "key": "Ask the server owner to add a library."
+              },
+              "selected": true
+            }
+          }
+        },
+        {
+          "component": "TestTile",
+          "props": {
+            "title": "Second tile",
+            "shows": "item/2",
+            "id": "/abilities/accessibility#heading",
+            "a11y": {
+              "role": "heading",
+              "level": 2
+            }
+          }
+        },
+        {
+          "component": "TestTile",
+          "props": {
+            "title": "Third tile",
+            "shows": "item/3",
+            "id": "/abilities/accessibility#TestTile:item/3",
+            "a11y": {
+              "role": "status",
+              "live": "polite"
+            }
+          }
+        },
+        {
+          "component": "TestTile",
+          "props": {
+            "title": "Fourth tile",
+            "shows": "item/4",
+            "id": "/abilities/accessibility#TestTile:item/4",
+            "a11y": {
+              "role": "link",
+              "labelledBy": "heading"
+            }
+          }
+        },
+        {
+          "component": "TestTile",
+          "props": {
+            "title": "Fifth tile",
+            "shows": "item/5",
+            "id": "/abilities/accessibility#TestTile:item/5",
+            "a11y": {
+              "checked": true,
+              "expanded": false,
+              "disabled": true,
+              "busy": true,
+              "current": true,
+              "hidden": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "abilities",
+        "focus"
+      ],
+      "link": "/abilities/focus",
+      "update": [
+        {
+          "when": "changed",
+          "data": "TestData"
+        }
+      ],
+      "components": [
+        {
+          "component": "TestGroup",
+          "props": {
+            "title": "Focus group",
+            "items": [
+              {
+                "component": "TestTile",
+                "props": {
+                  "title": "First tile",
+                  "shows": "item/1",
+                  "id": "/abilities/focus#TestGroup/TestTile:item/1",
+                  "a11y": {
+                    "label": "First tile"
+                  },
+                  "focus": {
+                    "focusable": true,
+                    "entry": true
+                  }
+                }
+              },
+              {
+                "component": "TestTile",
+                "props": {
+                  "title": "Second tile",
+                  "shows": "item/2",
+                  "id": "/abilities/focus#TestGroup/TestTile:item/2",
+                  "a11y": {
+                    "label": "Second tile"
+                  },
+                  "focus": {
+                    "focusable": true,
+                    "order": 2
+                  }
+                }
+              },
+              {
+                "component": "TestTile",
+                "props": {
+                  "title": "Third tile",
+                  "shows": "item/3",
+                  "id": "/abilities/focus#TestGroup/TestTile:item/3",
+                  "a11y": {
+                    "label": "Third tile"
+                  },
+                  "focus": {
+                    "focusable": true
+                  }
+                }
+              }
+            ],
+            "id": "/abilities/focus#TestGroup",
+            "focus": {
+              "group": true
+            }
+          }
+        },
+        {
+          "component": "TestGroup",
+          "props": {
+            "title": "Dialog",
+            "items": [
+              {
+                "component": "TestTile",
+                "props": {
+                  "title": "Fourth tile",
+                  "shows": "item/4",
+                  "id": "/abilities/focus#TestGroup~2/TestTile:item/4",
+                  "a11y": {
+                    "label": "Fourth tile"
+                  },
+                  "focus": {
+                    "focusable": true
+                  }
+                }
+              }
+            ],
+            "id": "/abilities/focus#TestGroup~2",
+            "a11y": {
+              "role": "dialog"
+            },
+            "focus": {
+              "trap": true,
+              "restore": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "abilities",
+        "fields"
+      ],
+      "link": "/abilities/fields",
+      "update": [
+        {
+          "when": "changed",
+          "data": "TestData"
+        }
+      ],
+      "components": [
+        {
+          "component": "TestGroup",
+          "props": {
+            "title": "Fields",
+            "items": [
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Name",
+                  "id": "/abilities/fields#TestGroup/TestInput",
+                  "on": {
+                    "change": {
+                      "kind": "navigate",
+                      "target": "/abilities"
+                    }
+                  },
+                  "a11y": {
+                    "label": "Name"
+                  },
+                  "field": {
+                    "name": "name",
+                    "value": "Road",
+                    "required": true,
+                    "minLength": 2,
+                    "maxLength": 20,
+                    "pattern": "^[A-Za-z ]+$"
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Count",
+                  "id": "/abilities/fields#TestGroup/TestInput~2",
+                  "field": {
+                    "name": "count",
+                    "value": 3,
+                    "min": 1.0,
+                    "max": 10.0
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Enabled",
+                  "id": "/abilities/fields#TestGroup/TestInput~3",
+                  "a11y": {
+                    "role": "checkbox",
+                    "checked": true
+                  },
+                  "field": {
+                    "name": "enabled",
+                    "value": true
+                  }
+                }
+              }
+            ],
+            "id": "/abilities/fields#TestGroup",
+            "on": {
+              "submit": {
+                "kind": "navigate",
+                "target": "/abilities"
+              }
+            },
+            "a11y": {
+              "label": "Fields"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "abilities",
+        "actions"
+      ],
+      "link": "/abilities/actions",
+      "update": [
+        {
+          "when": "changed",
+          "data": "TestData"
+        },
+        {
+          "when": "interval",
+          "intervalMs": 5000
+        }
+      ],
+      "components": [
+        {
+          "component": "TestTile",
+          "props": {
+            "title": "First tile",
+            "shows": "item/1",
+            "id": "/abilities/actions#TestTile:item/1",
+            "actions": [
+              {
+                "id": "open",
+                "title": {
+                  "key": "More info"
+                },
+                "action": {
+                  "kind": "navigate",
+                  "target": "/abilities"
+                },
+                "isDisabled": true
+              },
+              {
+                "id": "delete",
+                "title": {
+                  "key": "Remove from favorites"
+                },
+                "isDestructive": true,
+                "action": {
+                  "kind": "request",
+                  "target": "/abilities/items/1",
+                  "method": "DELETE"
+                },
+                "key": "delete"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

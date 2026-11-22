@@ -1,4 +1,10 @@
 file	status	method	path	client	sha256
+abilities.accessibility.json	200	GET	/api/v1/abilities/accessibility		b999b40b25e198ce970e755cb823fcc3479d73f1ac15c6c18cec98f14fa88a73
+abilities.actions.json	200	GET	/api/v1/abilities/actions		270a1a0739d41a3ece3cecec712b11fb4a5b0eda22941f899999f9f1b3a4911d
+abilities.fields.json	200	GET	/api/v1/abilities/fields		3b90625b874a5ff9614b8646d82a6cdd0524710aad1db44feb431e723fb8ce0c
+abilities.focus.json	200	GET	/api/v1/abilities/focus		7f963e290e847026f0e6e8f1ab027f705ff59692f51eca707fb1d89bb05566ba
+abilities.interactions.json	200	GET	/api/v1/abilities/interactions		37ea0c482c4f79a30f57fbbd709c62b47cd1410bddea18c228a856d69564217e
+abilities.json	200	GET	/api/v1/abilities		ab6ae95fa69485362b7a5c69e90372ca2858157555140925419741c140a0e60c
 album.json	200	GET	/api/v1/music/albums/album-1		33cae912a8a7eb1b462f0203360cf094bd31d786fc4e2e2fd02fce7c002bc6ed
 album.unknown-id.json	404	GET	/api/v1/music/albums/nope		b6825d167c94081576894af1c54b616916cb04d7d684ab514b31cabbc7a48bca
 delete-title.answer.json	200	DELETE	/api/v1/titles/movie/17473		2f84ae4d0babf4ec30574c06fb190e7825b3134d0cad9c16e10bfb382c6e9cfb
@@ -25,7 +31,7 @@ library.movies.Titles.next.json	200	GET	/api/v1/libraries/01HMOVIES/Titles?after
 library.movies.json	200	GET	/api/v1/libraries/01HMOVIES		e330faa54407a7024211b76fd2ef0262e3d1ea511d49c5c59f6236383d872dbe
 library.movies.tv.json	200	GET	/api/v1/libraries/01HMOVIES	screen=tv; input=dpad	66c842fa4c6101903f46caf478546f1993018ddfc22d68383d404dbefd373313
 like.answer.json	200	POST	/api/v1/tv/37136/like		ee268de9024a78d01763099d7129c8cbe866055040d453ecf39ed1e52d20d520
-openapi.json	200	GET	/swagger/v1/swagger.json		22f625361181f28f119360090df312c2f8f2812f91e811157de54b5f04e687fd
+openapi.json	200	GET	/swagger/v1/swagger.json		fffd7bfa94eccbf601eac41e258e6c398e1088894ad0873af988ffa36b78d52f
 playlist.create.answer.json	200	POST	/api/v1/music/playlists		fa482d8e23f1bb9acd4b7533077a16b77131272f71f61ac8dd8f1d08d92e1f92
 playlist.create.empty-name.answer.json	422	POST	/api/v1/music/playlists		787042b486b1bac2b7986f68014d60a41c90d788cb88f9b2fbc826881ac7b19f
 playlist.new.json	200	GET	/api/v1/music/playlists/new		f3d382a50deff5b8e7717753e3a175d5b723950ab31405a93ed0ddf3112c55ce
@@ -35,7 +41,7 @@ plugin.radiostation.stations.manager.json	200	GET	/api/v1/plugins/01K00000000000
 plugin.unknown.json	404	GET	/api/v1/plugins/nope/stations		b6825d167c94081576894af1c54b616916cb04d7d684ab514b31cabbc7a48bca
 remove-continue.answer.json	200	DELETE	/api/v1/userData/continue		26da8aaa5ead7d18c1db313dcb79e08589368151c6bc431748c757110ad41a8a
 remove-continue.last.answer.json	200	DELETE	/api/v1/userData/continue		b066d57769a55e302bf46bcde2e668da153904133b2c22fb9024705bbdcd7ebf
-rune-contract.json	-	-	-		eb0c860425e978cbc7f918a7937b3cc0fb63ea0db7344d903f10c87719d4aa43
+rune-contract.json	-	-	-		d33f82d679c2f1670f66cee58c3b42823c8e9c84c8370033253a05f706a3196e
 search.hits.Results.json	200	QUERY	/api/v1/search/Results		2a3a25e61ec0b572590f116de1572b5844e28727626c8cc88902d50d8162cdc1
 search.hits.json	200	QUERY	/api/v1/search		43efdb9ef0fc6ed40f9278a93264f86d1004feb0acc62afa3ca213f745d9c0a4
 search.no-hits.json	200	QUERY	/api/v1/search		252b9e798466f99f2f6a49734b5cfb57d1c6cc63a1754fc83f4221c4ce049fd6

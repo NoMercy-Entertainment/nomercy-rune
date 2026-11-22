@@ -1,0 +1,91 @@
+{
+  "key": [
+    "abilities",
+    "accessibility"
+  ],
+  "link": "/abilities/accessibility",
+  "update": [
+    {
+      "when": "changed",
+      "data": "TestData"
+    }
+  ],
+  "components": [
+    {
+      "component": "TestTile",
+      "props": {
+        "title": "First tile",
+        "shows": "item/1",
+        "id": "/abilities/accessibility#TestTile:item/1",
+        "on": {
+          "press": {
+            "kind": "navigate",
+            "target": "/abilities"
+          }
+        },
+        "a11y": {
+          "role": "button",
+          "label": {
+            "key": "Add library"
+          },
+          "description": {
+            "key": "Ask the server owner to add a library."
+          },
+          "selected": true
+        }
+      }
+    },
+    {
+      "component": "TestTile",
+      "props": {
+        "title": "Second tile",
+        "shows": "item/2",
+        "id": "/abilities/accessibility#heading",
+        "a11y": {
+          "role": "heading",
+          "level": 2
+        }
+      }
+    },
+    {
+      "component": "TestTile",
+      "props": {
+        "title": "Third tile",
+        "shows": "item/3",
+        "id": "/abilities/accessibility#TestTile:item/3",
+        "a11y": {
+          "role": "status",
+          "live": "polite"
+        }
+      }
+    },
+    {
+      "component": "TestTile",
+      "props": {
+        "title": "Fourth tile",
+        "shows": "item/4",
+        "id": "/abilities/accessibility#TestTile:item/4",
+        "a11y": {
+          "role": "link",
+          "labelledBy": "heading"
+        }
+      }
+    },
+    {
+      "component": "TestTile",
+      "props": {
+        "title": "Fifth tile",
+        "shows": "item/5",
+        "id": "/abilities/accessibility#TestTile:item/5",
+        "a11y": {
+          "checked": true,
+          "expanded": false,
+          "disabled": true,
+          "busy": true,
+          "current": true,
+          "hidden": true
+        }
+      }
+    }
+  ]
+}

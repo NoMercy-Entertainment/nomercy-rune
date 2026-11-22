@@ -1,0 +1,120 @@
+// -----------------------------------------------------------------------------
+//  Copyright (c) NoMercy Entertainment
+//
+//  Licensed under the Apache License, Version 2.0. See LICENSE for details.
+//
+//  SPDX-License-Identifier: Apache-2.0
+// -----------------------------------------------------------------------------
+
+// Every ability of the engine has a row in abilities.tsv and a saved answer that shows it on the wire.
+//
+// Usage: node check-abilities.mjs [answers folder] [abilities.tsv]
+//
+// 1. every row: its answer file exists and holds the wire path (a11y.label) somewhere in it
+// 2. every trigger, and every member of Accessibility, FocusRule and FieldRule that the contract file names
+//    in its "base" entry, has a row
+// 3. no id twice
+// 4. a component that has "on" or focus.focusable true has a11y.label: a screen reader must be able to name it
+// Prints the counts and every failure. Exit code 1 on a failure.
+
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const answers = process.argv[2] ?? join(ROOT, 'reference', 'answers');
+const listFile = process.argv[3] ?? join(ROOT, 'abilities.tsv');
+const failures = [];
+
+const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const readJson = file => JSON.parse(readFileSync(file, 'utf8'));
+
+// Is the path in this value, at any depth? A list is searched item by item.
+// "update.changed" is special: an update rule is { when: "changed" }, so the last part is a value.
+function holds(node, parts) {
+    if (Array.isArray(node)) return node.some(item => holds(item, parts));
+    if (!isObject(node)) return false;
+    const [first, ...rest] = parts;
+    if (first in node) {
+        if (rest.length === 0) return true;
+        if (first === 'update' && rest.length === 1) return (node.update ?? []).some(rule => rule.when === rest[0]);
+        if (holds(node[first], rest)) return true;
+    }
+    return Object.values(node).some(value => holds(value, parts));
+}
+
+const rows = readFileSync(listFile, 'utf8')
+    .split(/\r?\n/)
+    .filter(line => line.length > 0)
+    .slice(1)
+    .map(line => {
+        const [id, ability, wire, answer, clientTest] = line.split('\t');
+        return { id, ability, wire, answer, clientTest };
+    });
+
+const cache = new Map();
+const read = name => {
+    if (!cache.has(name)) cache.set(name, existsSync(join(answers, name)) ? readJson(join(answers, name)) : null);
+    return cache.get(name);
+};
+
+// 3. no id twice
+const seen = new Set();
+for (const row of rows) {
+    if (seen.has(row.id)) failures.push(`the id '${row.id}' is in the list twice`);
+    seen.add(row.id);
+}
+
+// 1. the row is shown by its answer
+let withServerTest = 0;
+for (const row of rows) {
+    const answer = read(row.answer ?? '');
+    if (answer === null) failures.push(`${row.id}: the answer file '${row.answer}' does not exist`);
+    else if (!holds(answer, row.wire.split('.'))) failures.push(`${row.id}: '${row.wire}' is not in ${row.answer}`);
+    else withServerTest += 1;
+}
+
+// 2. everything the contract names has a row
+const wires = new Set(rows.map(row => row.wire));
+const contractFile = join(answers, 'rune-contract.json');
+if (!existsSync(contractFile)) {
+    failures.push(`no contract file: ${contractFile}`);
+} else {
+    const base = readJson(contractFile).base;
+    for (const [prop, shape] of Object.entries(base.props)) {
+        if (prop === 'on') {
+            if (!wires.has('on')) failures.push("'on' has no row in the list");
+            continue;
+        }
+        for (const member of Object.keys(base.shapes[shape].fields)) {
+            if (!wires.has(`${prop}.${member}`)) failures.push(`${prop}.${member} (${shape}) has no row in the list`);
+        }
+    }
+    // "key:<name>" is covered by a row whose wire starts with "on.key:"
+    for (const trigger of base.triggers) {
+        const prefix = `on.${trigger.split('<')[0]}`;
+        const covered = trigger.includes('<') ? [...wires].some(wire => wire.startsWith(prefix)) : wires.has(prefix);
+        if (!covered) failures.push(`the trigger '${trigger}' has no row in the list`);
+    }
+}
+
+// 4. a component the user can act on has a name
+function unnamed(node, file) {
+    if (Array.isArray(node)) {
+        for (const item of node) unnamed(item, file);
+    } else if (isObject(node)) {
+        const props = 'component' in node ? node.props : null;
+        if (isObject(props) && (props.on !== undefined || props.focus?.focusable === true) && props.a11y?.label === undefined) {
+            failures.push(`${file}: ${props.id} can be acted on and has no a11y.label`);
+        }
+        for (const value of Object.values(node)) unnamed(value, file);
+    }
+}
+
+const files = readdirSync(answers).filter(name => name.endsWith('.json') && !name.startsWith('openapi') && !name.startsWith('rune-contract'));
+for (const name of files.sort()) unnamed(readJson(join(answers, name)), name);
+
+for (const failure of failures) console.log('FAIL ' + failure);
+console.log(
+    `abilities: ${rows.length}; with a server test: ${withServerTest}; without a client test: ${rows.filter(row => row.clientTest === '-').length}; failures: ${failures.length}`);
+process.exit(failures.length ? 1 : 0);

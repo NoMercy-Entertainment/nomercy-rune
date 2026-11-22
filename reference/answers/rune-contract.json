@@ -1,8 +1,156 @@
 {
   "version": 1,
+  "base": {
+    "props": {
+      "a11y": "Accessibility",
+      "field": "FieldRule",
+      "focus": "FocusRule",
+      "on": "map<ActionData>"
+    },
+    "shapes": {
+      "Accessibility": {
+        "fields": {
+          "busy": {
+            "type": "boolean"
+          },
+          "checked": {
+            "type": "boolean"
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "text"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "expanded": {
+            "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "text"
+          },
+          "labelledBy": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer"
+          },
+          "live": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "selected": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FieldRule": {
+        "fields": {
+          "max": {
+            "type": "number"
+          },
+          "maxLength": {
+            "type": "integer"
+          },
+          "min": {
+            "type": "number"
+          },
+          "minLength": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "required": true
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "value": {
+            "type": "any"
+          }
+        }
+      },
+      "FocusRule": {
+        "fields": {
+          "entry": {
+            "type": "boolean"
+          },
+          "focusable": {
+            "type": "boolean"
+          },
+          "group": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "restore": {
+            "type": "boolean"
+          },
+          "trap": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "triggers": [
+      "press",
+      "longPress",
+      "secondary",
+      "focus",
+      "blur",
+      "hover",
+      "change",
+      "submit",
+      "visible",
+      "nearEnd",
+      "drag",
+      "drop",
+      "key:<name>",
+      "swipe:<direction>"
+    ],
+    "roles": [
+      "button",
+      "link",
+      "heading",
+      "image",
+      "list",
+      "listItem",
+      "grid",
+      "row",
+      "dialog",
+      "menu",
+      "menuItem",
+      "tab",
+      "tabList",
+      "tabPanel",
+      "checkbox",
+      "switch",
+      "slider",
+      "textBox",
+      "search",
+      "navigation",
+      "status",
+      "alert",
+      "progress"
+    ]
+  },
   "components": {
     "NMCard": {
       "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
         "actions": {
           "type": "list<UiAction>"
         },
@@ -17,6 +165,12 @@
         },
         "duration": {
           "type": "integer"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
         },
         "haveItems": {
           "type": "integer"
@@ -47,6 +201,9 @@
         },
         "numberOfItems": {
           "type": "integer"
+        },
+        "on": {
+          "type": "map<ActionData>"
         },
         "overview": {
           "type": "string"
@@ -81,8 +238,17 @@
     },
     "NMCarousel": {
       "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
         "actions": {
           "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
         },
         "id": {
           "type": "string"
@@ -97,6 +263,9 @@
         "moreLink": {
           "type": "string"
         },
+        "on": {
+          "type": "map<ActionData>"
+        },
         "shows": {
           "type": "string"
         },
@@ -107,11 +276,20 @@
     },
     "NMEmptyState": {
       "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
         "actions": {
           "type": "list<UiAction>"
         },
         "description": {
           "type": "text"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
         },
         "icon": {
           "type": "string"
@@ -121,6 +299,9 @@
         },
         "menu": {
           "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
         },
         "shows": {
           "type": "string"
@@ -132,18 +313,30 @@
     },
     "NMForm": {
       "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
         "actions": {
           "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
         },
         "fields": {
           "type": "list<component>",
           "required": true
+        },
+        "focus": {
+          "type": "FocusRule"
         },
         "id": {
           "type": "string"
         },
         "menu": {
           "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
         },
         "shows": {
           "type": "string"
@@ -158,8 +351,17 @@
     },
     "NMGrid": {
       "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
         "actions": {
           "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
         },
         "id": {
           "type": "string"
@@ -174,6 +376,9 @@
         "next": {
           "type": "string"
         },
+        "on": {
+          "type": "map<ActionData>"
+        },
         "shows": {
           "type": "string"
         },
@@ -184,6 +389,9 @@
     },
     "NMHomeCard": {
       "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
         "actions": {
           "type": "list<UiAction>"
         },
@@ -195,6 +403,12 @@
         },
         "duration": {
           "type": "integer"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
         },
         "id": {
           "type": "string"
@@ -216,6 +430,9 @@
         },
         "menu": {
           "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
         },
         "overview": {
           "type": "string"
@@ -247,8 +464,17 @@
     },
     "NMList": {
       "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
         "actions": {
           "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
         },
         "id": {
           "type": "string"
@@ -263,6 +489,9 @@
         "next": {
           "type": "string"
         },
+        "on": {
+          "type": "map<ActionData>"
+        },
         "shows": {
           "type": "string"
         },
@@ -273,11 +502,20 @@
     },
     "NMNavItem": {
       "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
         "actions": {
           "type": "list<UiAction>"
         },
         "badge": {
           "type": "integer"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
         },
         "icon": {
           "type": "string",
@@ -293,6 +531,9 @@
         "menu": {
           "type": "list<UiAction>"
         },
+        "on": {
+          "type": "map<ActionData>"
+        },
         "shows": {
           "type": "string"
         },
@@ -304,8 +545,17 @@
     },
     "NMTextField": {
       "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
         "actions": {
           "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
         },
         "id": {
           "type": "string"
@@ -326,6 +576,9 @@
           "type": "string",
           "required": true
         },
+        "on": {
+          "type": "map<ActionData>"
+        },
         "shows": {
           "type": "string"
         },
@@ -336,6 +589,9 @@
     },
     "NMTrackRow": {
       "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
         "actions": {
           "type": "list<UiAction>"
         },
@@ -350,6 +606,12 @@
         },
         "duration": {
           "type": "integer"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
         },
         "id": {
           "type": "string"
@@ -367,6 +629,9 @@
         "number": {
           "type": "integer"
         },
+        "on": {
+          "type": "map<ActionData>"
+        },
         "shows": {
           "type": "string",
           "required": true
@@ -380,9 +645,151 @@
           "required": true
         }
       }
+    },
+    "TestGroup": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "items": {
+          "type": "list<component>",
+          "required": true
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
+    "TestInput": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        }
+      }
+    },
+    "TestTile": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        }
+      }
     }
   },
   "shapes": {
+    "Accessibility": {
+      "fields": {
+        "busy": {
+          "type": "boolean"
+        },
+        "checked": {
+          "type": "boolean"
+        },
+        "current": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "text"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "expanded": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "text"
+        },
+        "labelledBy": {
+          "type": "string"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "live": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "selected": {
+          "type": "boolean"
+        }
+      }
+    },
     "ActionData": {
       "fields": {
         "body": {
@@ -442,6 +849,57 @@
         "rating": {
           "type": "string",
           "required": true
+        }
+      }
+    },
+    "FieldRule": {
+      "fields": {
+        "max": {
+          "type": "number"
+        },
+        "maxLength": {
+          "type": "integer"
+        },
+        "min": {
+          "type": "number"
+        },
+        "minLength": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string",
+          "required": true
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": "any"
+        }
+      }
+    },
+    "FocusRule": {
+      "fields": {
+        "entry": {
+          "type": "boolean"
+        },
+        "focusable": {
+          "type": "boolean"
+        },
+        "group": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "restore": {
+          "type": "boolean"
+        },
+        "trap": {
+          "type": "boolean"
         }
       }
     },
@@ -560,8 +1018,14 @@
         "isDestructive": {
           "type": "boolean"
         },
+        "isDisabled": {
+          "type": "boolean"
+        },
         "isPrimary": {
           "type": "boolean"
+        },
+        "key": {
+          "type": "string"
         },
         "title": {
           "type": "text"

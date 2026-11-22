@@ -73,7 +73,8 @@ public sealed class TextField(string name) : Component<TextField>
 
     // 2. THE OPTIONS
 
-    public TextField WithLabel([ConstantExpected] string key, object? values = null) => With(() => Label = new(key, values));
+    // The visible label of the field. It hides the base WithLabel, which names the component for a screen reader.
+    public new TextField WithLabel([ConstantExpected] string key, object? values = null) => With(() => Label = new(key, values));
 
     public TextField WithValue(string? value) => With(() => Value = value);
 

@@ -31,7 +31,8 @@ public class EmptyState : Component<EmptyState>
     public EmptyState WithTitle([ConstantExpected] string key, object? values = null) =>
         With(() => Title = new(key, values));
 
-    public EmptyState WithDescription([ConstantExpected] string key, object? values = null) =>
+    // The message below the title. It hides the base WithDescription, which describes the component for a screen reader.
+    public new EmptyState WithDescription([ConstantExpected] string key, object? values = null) =>
         With(() => Description = new(key, values));
 
     public EmptyState WithIcon([ConstantExpected] string icon) => With(() => Icon = icon);

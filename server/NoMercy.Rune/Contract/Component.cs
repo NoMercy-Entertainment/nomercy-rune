@@ -87,6 +87,18 @@ public abstract class Component<TSelf> : IComponent, IHasId
     /// <summary>The menu. Web: right click. Phone: long press. TV: the menu key.</summary>
     public IReadOnlyList<UiAction>? Menu { get; private set; }
 
+    /// <summary>What happens on each trigger: "press", "longPress", "key:delete". The keys are in Triggers.</summary>
+    public IReadOnlyDictionary<string, ActionData>? On { get; private set; }
+
+    /// <summary>What a screen reader and the platform's accessibility tools need to know.</summary>
+    public Accessibility? A11y { get; private set; }
+
+    /// <summary>Where focus goes.</summary>
+    public FocusRule? Focus { get; private set; }
+
+    /// <summary>The value this component holds, when the user can change it.</summary>
+    public FieldRule? Field { get; private set; }
+
     // ---- 2. THE OPTIONS every component has ----
 
     /// <summary>
@@ -113,6 +125,48 @@ public abstract class Component<TSelf> : IComponent, IHasId
     /// <summary>When this component has nothing to show, show this in its place.</summary>
     public TSelf WhenEmpty(IComponent instead) => With(() => _whenEmpty = instead);
 
+    /// <summary>What happens on a trigger: WithOn(Triggers.Press, action). The action's own kind and target are used.</summary>
+    public TSelf WithOn(string trigger, UiAction action) => WithOn(trigger, action.Action);
+
+    public TSelf WithOn(string trigger, ActionData action) =>
+        With(() => On = new Dictionary<string, ActionData>(On ?? new Dictionary<string, ActionData>()) { [trigger] = action });
+
+    /// <summary>What it is: WithRole(Roles.Button).</summary>
+    public TSelf WithRole(string role) => WithA11y(a11y => a11y with { Role = role });
+
+    /// <summary>What it is called. Without it, a component that can be acted on uses its DefaultLabel.</summary>
+    public TSelf WithLabel([ConstantExpected] string key, object? values = null) =>
+        WithA11y(a11y => a11y with { Label = new(key, values) });
+
+    public TSelf WithDescription([ConstantExpected] string key, object? values = null) =>
+        WithA11y(a11y => a11y with { Description = new(key, values) });
+
+    /// <summary>Change the rest of the accessibility facts: WithA11y(a => a with { Selected = true }).</summary>
+    public TSelf WithA11y(Func<Accessibility, Accessibility> change) => With(() => A11y = change(A11y ?? new()));
+
+    /// <summary>Focus can land on this component.</summary>
+    public TSelf Focusable() => WithFocus(focus => focus with { Focusable = true });
+
+    /// <summary>The arrow keys move inside this component.</summary>
+    public TSelf AsFocusGroup() => WithFocus(focus => focus with { Group = true });
+
+    /// <summary>Focus lands here first.</summary>
+    public TSelf AsFocusEntry() => WithFocus(focus => focus with { Entry = true });
+
+    /// <summary>Focus stays inside this component. Add Restore with WithFocus to send it back when this closes.</summary>
+    public TSelf TrapsFocus() => WithFocus(focus => focus with { Trap = true });
+
+    /// <summary>Change the rest of the focus rule: WithFocus(f => f with { Order = 2 }).</summary>
+    public TSelf WithFocus(Func<FocusRule, FocusRule> change) => With(() => Focus = change(Focus ?? new()));
+
+    /// <summary>This component holds a value the user can change. The rules are optional.</summary>
+    public TSelf AsField(string name, object? value = null, Func<FieldRule, FieldRule>? rules = null) =>
+        With(() =>
+        {
+            FieldRule field = new() { Name = name, Value = value };
+            Field = rules is null ? field : rules(field);
+        });
+
     // ---- 3. THE DEFAULTS a component can give ----
 
     /// <summary>The buttons a component has when the page says nothing.</summary>
@@ -120,6 +174,10 @@ public abstract class Component<TSelf> : IComponent, IHasId
 
     /// <summary>The menu a component has when the page says nothing.</summary>
     protected virtual IEnumerable<UiAction> DefaultMenu() => [];
+
+    /// <summary>The label a component that can be acted on gets when none is set: its title.</summary>
+    [JsonIgnore]
+    protected virtual Text? DefaultLabel => null;
 
     /// <summary>True when there is nothing to show: a carousel without items.</summary>
     [JsonIgnore]
@@ -154,6 +212,11 @@ public abstract class Component<TSelf> : IComponent, IHasId
 
         Actions ??= NullWhenEmpty(DefaultActions());
         Menu ??= NullWhenEmpty(DefaultMenu());
+
+        // A component the user can act on must have a name for a screen reader.
+        if ((On is not null || Focus?.Focusable == true) && A11y?.Label is null && DefaultLabel is { } label)
+            A11y = (A11y ?? new()) with { Label = label };
+
         return new() { Component = Type, Props = this };
     }
 

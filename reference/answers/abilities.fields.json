@@ -1,0 +1,85 @@
+{
+  "key": [
+    "abilities",
+    "fields"
+  ],
+  "link": "/abilities/fields",
+  "update": [
+    {
+      "when": "changed",
+      "data": "TestData"
+    }
+  ],
+  "components": [
+    {
+      "component": "TestGroup",
+      "props": {
+        "title": "Fields",
+        "items": [
+          {
+            "component": "TestInput",
+            "props": {
+              "title": "Name",
+              "id": "/abilities/fields#TestGroup/TestInput",
+              "on": {
+                "change": {
+                  "kind": "navigate",
+                  "target": "/abilities"
+                }
+              },
+              "a11y": {
+                "label": "Name"
+              },
+              "field": {
+                "name": "name",
+                "value": "Road",
+                "required": true,
+                "minLength": 2,
+                "maxLength": 20,
+                "pattern": "^[A-Za-z ]+$"
+              }
+            }
+          },
+          {
+            "component": "TestInput",
+            "props": {
+              "title": "Count",
+              "id": "/abilities/fields#TestGroup/TestInput~2",
+              "field": {
+                "name": "count",
+                "value": 3,
+                "min": 1.0,
+                "max": 10.0
+              }
+            }
+          },
+          {
+            "component": "TestInput",
+            "props": {
+              "title": "Enabled",
+              "id": "/abilities/fields#TestGroup/TestInput~3",
+              "a11y": {
+                "role": "checkbox",
+                "checked": true
+              },
+              "field": {
+                "name": "enabled",
+                "value": true
+              }
+            }
+          }
+        ],
+        "id": "/abilities/fields#TestGroup",
+        "on": {
+          "submit": {
+            "kind": "navigate",
+            "target": "/abilities"
+          }
+        },
+        "a11y": {
+          "label": "Fields"
+        }
+      }
+    }
+  ]
+}

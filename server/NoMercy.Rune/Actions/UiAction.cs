@@ -29,6 +29,12 @@ public sealed record UiAction
 
     public required ActionData Action { get; init; }
 
+    /// <summary>Drawn, and read out, as not available now. The client does not run it.</summary>
+    public bool? IsDisabled { get; init; }
+
+    /// <summary>The key that runs it: "delete".</summary>
+    public string? Key { get; init; }
+
     public UiAction WithTitle([ConstantExpected] string key, object? values = null) =>
         this with { Title = new(key, values) };
 
@@ -38,6 +44,11 @@ public sealed record UiAction
     public UiAction Primary() => this with { IsPrimary = true };
 
     public UiAction Destructive() => this with { IsDestructive = true };
+
+    public UiAction Disabled() => this with { IsDisabled = true };
+
+    /// <summary>The key that runs this action: WithKey("delete").</summary>
+    public UiAction WithKey(string key) => this with { Key = key };
 
     /// <summary>The client asks the user first.</summary>
     public UiAction WithConfirm([ConstantExpected] string key, object? values = null) =>

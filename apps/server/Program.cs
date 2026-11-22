@@ -223,6 +223,11 @@ await Save("plugin.unknown.json", HttpMethod.Get, "/api/v1/plugins/nope/stations
 await Save("setup.translations.nl.json", HttpMethod.Get, "/api/v1/setup/translations", language: "nl-NL");
 await Save("setup.translations.en.json", HttpMethod.Get, "/api/v1/setup/translations");
 
+// The abilities of every component, on plain test components: the page, and each slot asked alone.
+await Save("abilities.json", HttpMethod.Get, "/api/v1/abilities");
+foreach (string slot in new[] { "interactions", "accessibility", "focus", "fields", "actions" })
+    await Save($"abilities.{slot}.json", HttpMethod.Get, $"/api/v1/abilities/{slot}");
+
 await Save("openapi.json", HttpMethod.Get, "/swagger/v1/swagger.json");
 
 // The contract as one file, made from the C# types. The Kotlin and TypeScript libraries are made from it.

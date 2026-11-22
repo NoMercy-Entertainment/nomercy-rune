@@ -44,6 +44,22 @@ const { components, shapes } = manifest;
 const failures = [];
 const checked = { components: 0, fields: 0 };
 
+function fail(where, what) {
+    failures.push(`${where}: ${what}`);
+}
+
+// The base of every component (on, a11y, focus, field) is named once, in "base". Each component has it, of that type.
+if (!manifest.base?.props) {
+    fail('contract', 'has no "base" entry');
+} else {
+    for (const [name, component] of Object.entries(components)) {
+        for (const [prop, kind] of Object.entries(manifest.base.props)) {
+            const has = component.fields[prop]?.type;
+            if (has !== kind) fail(`component ${name}`, `base prop '${prop}' is ${has ?? 'missing'}, the base says ${kind}`);
+        }
+    }
+}
+
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Fraction);
 const hasOnly = (value, names) => Object.keys(value).every(name => names.includes(name));
 
@@ -52,10 +68,6 @@ function typeName(value) {
     if (Array.isArray(value)) return 'a list';
     if (value instanceof Fraction) return 'a number';
     return `a ${typeof value}`;
-}
-
-function fail(where, what) {
-    failures.push(`${where}: ${what}`);
 }
 
 function checkFields(value, fields, where) {

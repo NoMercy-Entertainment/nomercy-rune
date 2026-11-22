@@ -16,8 +16,10 @@ Status: in development. Nothing is published yet.
 | `server/NoMercy.Rune/` | The library (the engine). It builds alone and knows no component. |
 | `reference/components/` | The NoMercy components (`NoMercy.Components`), written on top of the engine. |
 | `reference/pages/` | The reference pages: what a server author and a plugin author write. |
-| `reference/answers/` | What the server sends for each reference page. 53 answers, frozen in `reference/reference.lock.tsv`. |
-| `apps/server/` | The dev server. It runs the reference pages with fake data. |
+| `reference/answers/` | What the server sends for each reference page. 59 answers, frozen in `reference/reference.lock.tsv`. |
+| `tests/` | Plain test components and the abilities page. They prove each ability on a component that is not NoMercy. |
+| `abilities.tsv` | The list of every ability, and the answer that shows it. |
+| `apps/server/` | The dev server. It runs the reference and test pages with fake data. |
 | `tools/` | The checks. Node only (`.mjs`), no packages to install. |
 
 ## Check your change
@@ -28,7 +30,7 @@ You need the .NET 10 SDK and Node 22 or newer.
 node tools/check-all.mjs
 ```
 
-It runs 10 checks in a few seconds. The most important one is the reference check.
+It runs 11 checks in a few seconds. The most important one is the reference check.
 It builds the dev server, asks every reference page again, and compares each answer byte for byte with the frozen answer.
 
 - You changed how the code reads, and not what it does: every check passes.
@@ -41,6 +43,18 @@ node tools/check-reference.mjs --freeze
 ```
 
 Then look at the diff of `reference/answers/` before you commit. That diff is the change in behaviour.
+
+## Abilities
+
+An ability is something every component can do, on top of what it shows: take a trigger (`on`),
+tell a screen reader what it is (`a11y`), take part in focus (`focus`), hold a value (`field`).
+Each one is optional and is left out of the answer when it is not set.
+
+The list is `abilities.tsv`: one row for each ability, with the wire path and the answer that shows it.
+The answers come from `tests/pages/AbilitiesPage.cs`, built with plain components from `tests/components/`.
+`tools/check-abilities.mjs` reads the list and the contract file.
+
+The rule: a new ability needs a row and a test.
 
 ## Look at the pages
 

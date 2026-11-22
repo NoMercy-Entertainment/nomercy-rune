@@ -32,6 +32,7 @@ const STEPS = [
     ['text keys', tool('check-text-keys.mjs', ANSWERS, `${ANSWERS}/setup.translations.nl.json`)],
     ['action ids', tool('check-action-ids.mjs', ANSWERS)],
     ['the contract', tool('check-contract.mjs', ANSWERS)],
+    ['every ability has a test', tool('check-abilities.mjs', ANSWERS)],
     ['no typed addresses in the library', tool('check-no-typed-addresses.mjs', 'server/NoMercy.Rune')],
     ['no typed addresses in the pages', tool('check-no-typed-addresses.mjs', 'reference/pages')],
     ['the engine names no component', tool('check-engine-is-generic.mjs', 'server/NoMercy.Rune')],

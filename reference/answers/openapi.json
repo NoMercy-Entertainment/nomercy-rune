@@ -5,6 +5,219 @@
     "version": "1.0"
   },
   "paths": {
+    "/api/v1/abilities": {
+      "get": {
+        "tags": [
+          "AbilitiesPage"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageAnswer"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageAnswer"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/abilities/items/{id}": {
+      "delete": {
+        "tags": [
+          "AbilitiesPage"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteAnswer"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteAnswer"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/abilities/interactions": {
+      "get": {
+        "tags": [
+          "AbilitiesPage"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/abilities/accessibility": {
+      "get": {
+        "tags": [
+          "AbilitiesPage"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/abilities/focus": {
+      "get": {
+        "tags": [
+          "AbilitiesPage"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/abilities/fields": {
+      "get": {
+        "tags": [
+          "AbilitiesPage"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/abilities/actions": {
+      "get": {
+        "tags": [
+          "AbilitiesPage"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageSlot"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/music/albums/{id}": {
       "get": {
         "tags": [
@@ -2240,6 +2453,9 @@
     }
   },
   "tags": [
+    {
+      "name": "AbilitiesPage"
+    },
     {
       "name": "Album"
     },

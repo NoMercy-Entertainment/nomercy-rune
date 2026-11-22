@@ -1,0 +1,101 @@
+{
+  "key": [
+    "abilities",
+    "focus"
+  ],
+  "link": "/abilities/focus",
+  "update": [
+    {
+      "when": "changed",
+      "data": "TestData"
+    }
+  ],
+  "components": [
+    {
+      "component": "TestGroup",
+      "props": {
+        "title": "Focus group",
+        "items": [
+          {
+            "component": "TestTile",
+            "props": {
+              "title": "First tile",
+              "shows": "item/1",
+              "id": "/abilities/focus#TestGroup/TestTile:item/1",
+              "a11y": {
+                "label": "First tile"
+              },
+              "focus": {
+                "focusable": true,
+                "entry": true
+              }
+            }
+          },
+          {
+            "component": "TestTile",
+            "props": {
+              "title": "Second tile",
+              "shows": "item/2",
+              "id": "/abilities/focus#TestGroup/TestTile:item/2",
+              "a11y": {
+                "label": "Second tile"
+              },
+              "focus": {
+                "focusable": true,
+                "order": 2
+              }
+            }
+          },
+          {
+            "component": "TestTile",
+            "props": {
+              "title": "Third tile",
+              "shows": "item/3",
+              "id": "/abilities/focus#TestGroup/TestTile:item/3",
+              "a11y": {
+                "label": "Third tile"
+              },
+              "focus": {
+                "focusable": true
+              }
+            }
+          }
+        ],
+        "id": "/abilities/focus#TestGroup",
+        "focus": {
+          "group": true
+        }
+      }
+    },
+    {
+      "component": "TestGroup",
+      "props": {
+        "title": "Dialog",
+        "items": [
+          {
+            "component": "TestTile",
+            "props": {
+              "title": "Fourth tile",
+              "shows": "item/4",
+              "id": "/abilities/focus#TestGroup~2/TestTile:item/4",
+              "a11y": {
+                "label": "Fourth tile"
+              },
+              "focus": {
+                "focusable": true
+              }
+            }
+          }
+        ],
+        "id": "/abilities/focus#TestGroup~2",
+        "a11y": {
+          "role": "dialog"
+        },
+        "focus": {
+          "trap": true,
+          "restore": true
+        }
+      }
+    }
+  ]
+}

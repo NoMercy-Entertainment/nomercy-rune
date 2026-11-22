@@ -33,6 +33,8 @@
     <Compile Include="../../reference/components/**/*.cs" />
     <!-- The reference pages: what a server author and a plugin author write. -->
     <Compile Include="../../reference/pages/**/*.cs" />
+    <!-- Plain test components and pages that prove every ability of the engine. -->
+    <Compile Include="../../tests/**/*.cs" />
   </ItemGroup>
 
 </Project>
