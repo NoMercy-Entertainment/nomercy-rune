@@ -176,22 +176,33 @@ describe('readPage and readWriteAnswer', () => {
   });
 });
 
+const emptyShape = { fields: {} };
+const minimalContract = {
+  version: 1,
+  engineShapes: [],
+  envelope: emptyShape,
+  base: {
+    props: {},
+    shapes: {},
+    fieldTypes: [],
+  },
+  components: {},
+  shapes: {
+    PageAnswer: emptyShape,
+    PageSlot: emptyShape,
+    WriteAnswer: emptyShape,
+  },
+};
+
 describe('readContract', () => {
   it('reads the reference contract file', () => {
     expect(Object.keys(contract.components)).toContain('NMCard');
   });
 
   it('throws a RuneContractError with the path on a wrong form', () => {
-    const empty = { fields: {} };
     const contractWith = (type: string): RuneJson => ({
-      version: 1,
-      base: { props: {}, shapes: {} },
+      ...minimalContract,
       components: { Box: { fields: { title: { type } } } },
-      shapes: {
-        PageAnswer: empty,
-        PageSlot: empty,
-        WriteAnswer: empty,
-      },
     });
 
     expect(readContract(contractWith('string')).version).toBe(1);
@@ -199,5 +210,24 @@ describe('readContract', () => {
     expect(() => readContract({ version: 'one' })).toThrow('$.version');
     expect(() => readContract(contractWith('Nope'))).toThrow('$.components.Box.fields.title.type');
     expect(() => readContract(contractWith('list<Nope>'))).toThrow(RuneContractError);
+  });
+
+  it('names the path when the lists the generator needs are missing', () => {
+    const { version, envelope, base, components, shapes } = minimalContract;
+    const noEngineShapes = {
+      version,
+      envelope,
+      base,
+      components,
+      shapes,
+    };
+    const noFieldTypes = {
+      ...minimalContract,
+      base: { props: {}, shapes: {} },
+    };
+
+    expect(() => readContract(noEngineShapes)).toThrow('$.engineShapes');
+    expect(() => readContract(noFieldTypes)).toThrow('$.base.fieldTypes');
+    expect(contract.engineShapes).toContain('FieldRule');
   });
 });

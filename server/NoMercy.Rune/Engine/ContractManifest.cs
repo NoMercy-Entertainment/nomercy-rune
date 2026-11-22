@@ -68,12 +68,49 @@ public static class ContractManifest
             },
             triggers = TextsOf(typeof(Triggers)),
             roles = TextsOf(typeof(Roles)),
+            fieldTypes = TextsOf(typeof(FieldTypes)),
+        };
+
+        // A text is one string or { key, values } on the wire (TextConverter), so its shape is written by hand.
+        shapes["Text"] = new
+        {
+            fields = new SortedDictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["key"] = new { type = "string", required = true },
+                ["values"] = new { type = "any" },
+            },
+        };
+
+        // One component on the wire, as ComponentData writes it.
+        object envelope = new
+        {
+            fields = new SortedDictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["component"] = new { type = "string", required = true },
+                ["props"] = new { type = "object", required = true },
+            },
         };
 
         return JsonConvert.SerializeObject(
-            new { version = 1, @base, components, shapes = new SortedDictionary<string, object>(shapes, StringComparer.Ordinal) },
+            new
+            {
+                version = 1,
+                engineShapes = EngineShapes(shapes),
+                envelope,
+                @base,
+                components,
+                shapes = new SortedDictionary<string, object>(shapes, StringComparer.Ordinal),
+            },
             Formatting.Indented
         );
+    }
+
+    // The shapes of this library: the ones whose type is declared in this assembly. A client keeps no list of its own.
+    private static List<string> EngineShapes(Dictionary<string, object> shapes)
+    {
+        HashSet<string> declared = typeof(ContractManifest).Assembly.GetTypes().Select(type => type.Name).ToHashSet();
+
+        return [.. shapes.Keys.Where(declared.Contains).Order(StringComparer.Ordinal)];
     }
 
     // The texts of a static class: every const, and every method that makes one from a word: "key:<name>".

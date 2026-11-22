@@ -46,15 +46,29 @@ export const wireShapes = {
       updated: { type: 'list<string>' },
     },
   },
+  FieldOption: {
+    fields: {
+      disabled: { type: 'boolean' },
+      label: { type: 'text', required: true },
+      value: { type: 'string', required: true },
+    },
+  },
   FieldRule: {
     fields: {
+      accept: { type: 'string' },
       max: { type: 'number' },
       maxLength: { type: 'integer' },
       min: { type: 'number' },
       minLength: { type: 'integer' },
+      multiple: { type: 'boolean' },
       name: { type: 'string', required: true },
+      options: { type: 'list<FieldOption>' },
       pattern: { type: 'string' },
+      placeholder: { type: 'text' },
+      readOnly: { type: 'boolean' },
       required: { type: 'boolean' },
+      step: { type: 'number' },
+      type: { type: 'string' },
       value: { type: 'any' },
     },
   },
@@ -178,6 +192,7 @@ export type WireTypes = {
 export type Accessibility = WireTypes['Accessibility'];
 export type ActionData = WireTypes['ActionData'];
 export type Change = WireTypes['Change'];
+export type FieldOption = WireTypes['FieldOption'];
 export type FieldRule = WireTypes['FieldRule'];
 export type FocusRule = WireTypes['FocusRule'];
 export type PageAnswer = WireTypes['PageAnswer'];

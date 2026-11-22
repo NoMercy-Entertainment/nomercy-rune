@@ -19,9 +19,14 @@ export interface ShapeSpec {
 
 export interface Contract {
   readonly version: number;
+  // The shapes the engine itself owns: a set's generated types import these.
+  readonly engineShapes: readonly string[];
+  // One component on the wire: { component, props }.
+  readonly envelope: ShapeSpec;
   readonly base: {
     readonly props: Readonly<Record<string, string>>;
     readonly shapes: Readonly<Record<string, ShapeSpec>>;
+    readonly fieldTypes: readonly string[];
   };
   readonly components: Readonly<Record<string, ShapeSpec>>;
   readonly shapes: Readonly<Record<string, ShapeSpec>>;
@@ -65,16 +70,31 @@ function readField(value: RuneJson | undefined, path: string) {
   return { type, required } as const satisfies FieldSpec;
 }
 
+function readShape(shape: RuneJson | undefined, path: string) {
+  const fields = readRecord(readRecord(shape, path).fields, `${path}.fields`);
+  const specs = Object.entries(fields).map(([field, spec]) =>
+    [field, readField(spec, `${path}.fields.${field}`)]);
+
+  return { fields: Object.fromEntries(specs) } as const satisfies ShapeSpec;
+}
+
 function readShapes(value: RuneJson | undefined, path: string): Record<string, ShapeSpec> {
   const shapes = readRecord(value, path);
 
-  return Object.fromEntries(Object.entries(shapes).map(([name, shape]) => {
-    const fields = readRecord(readRecord(shape, `${path}.${name}`).fields, `${path}.${name}.fields`);
-    const specs = Object.entries(fields).map(([field, spec]) =>
-      [field, readField(spec, `${path}.${name}.fields.${field}`)]);
+  return Object.fromEntries(Object.entries(shapes).map(([name, shape]) =>
+    [name, readShape(shape, `${path}.${name}`)]));
+}
 
-    return [name, { fields: Object.fromEntries(specs) }];
-  }));
+function readNames(value: RuneJson | undefined, path: string): string[] {
+  if (!Array.isArray(value))
+    throw new RuneContractError(path, 'is not a list');
+
+  return value.map((name, index) => {
+    if (typeof name !== 'string')
+      throw new RuneContractError(`${path}[${index}]`, 'is not a string');
+
+    return name;
+  });
 }
 
 function checkKind(kind: string, shapes: Readonly<Record<string, ShapeSpec>>, path: string): void {
@@ -120,7 +140,13 @@ export function readContract(json: RuneJson): Contract {
   });
   const contract = {
     version,
-    base: { props: Object.fromEntries(props), shapes: readShapes(base.shapes, '$.base.shapes') },
+    engineShapes: readNames(root.engineShapes, '$.engineShapes'),
+    envelope: readShape(root.envelope, '$.envelope'),
+    base: {
+      props: Object.fromEntries(props),
+      shapes: readShapes(base.shapes, '$.base.shapes'),
+      fieldTypes: readNames(base.fieldTypes, '$.base.fieldTypes'),
+    },
     components: readShapes(root.components, '$.components'),
     shapes: readShapes(root.shapes, '$.shapes'),
   } as const satisfies Contract;

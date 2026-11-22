@@ -36,7 +36,10 @@ const folder = process.argv[2];
 const second = process.argv[3];
 let failures = 0;
 let total = 0;
-const files = readdirSync(folder).filter(name => name.endsWith('.json') && name !== 'openapi.json').sort();
+// The contract file describes components; it holds none (its envelope has fields named component and props).
+const files = readdirSync(folder)
+    .filter(name => name.endsWith('.json') && name !== 'openapi.json' && !name.startsWith('rune-contract'))
+    .sort();
 
 for (const name of files) {
     const found = [];

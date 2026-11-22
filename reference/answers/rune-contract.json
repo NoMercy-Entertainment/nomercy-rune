@@ -1,5 +1,33 @@
 {
   "version": 1,
+  "engineShapes": [
+    "Accessibility",
+    "ActionData",
+    "Change",
+    "FieldOption",
+    "FieldRule",
+    "FocusRule",
+    "PageAnswer",
+    "PageSlot",
+    "Removed",
+    "Text",
+    "Translations",
+    "UiAction",
+    "UpdateRule",
+    "WriteAnswer"
+  ],
+  "envelope": {
+    "fields": {
+      "component": {
+        "type": "string",
+        "required": true
+      },
+      "props": {
+        "type": "object",
+        "required": true
+      }
+    }
+  },
   "base": {
     "props": {
       "a11y": "Accessibility",
@@ -53,6 +81,9 @@
       },
       "FieldRule": {
         "fields": {
+          "accept": {
+            "type": "string"
+          },
           "max": {
             "type": "number"
           },
@@ -65,15 +96,33 @@
           "minLength": {
             "type": "integer"
           },
+          "multiple": {
+            "type": "boolean"
+          },
           "name": {
             "type": "string",
             "required": true
           },
+          "options": {
+            "type": "list<FieldOption>"
+          },
           "pattern": {
             "type": "string"
           },
+          "placeholder": {
+            "type": "text"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
           "required": {
             "type": "boolean"
+          },
+          "step": {
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
           },
           "value": {
             "type": "any"
@@ -143,6 +192,24 @@
       "status",
       "alert",
       "progress"
+    ],
+    "fieldTypes": [
+      "text",
+      "number",
+      "date",
+      "time",
+      "dateTime",
+      "color",
+      "email",
+      "url",
+      "password",
+      "search",
+      "phone",
+      "toggle",
+      "choice",
+      "file",
+      "range",
+      "longText"
     ]
   },
   "components": {
@@ -852,8 +919,26 @@
         }
       }
     },
+    "FieldOption": {
+      "fields": {
+        "disabled": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "value": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
     "FieldRule": {
       "fields": {
+        "accept": {
+          "type": "string"
+        },
         "max": {
           "type": "number"
         },
@@ -866,15 +951,33 @@
         "minLength": {
           "type": "integer"
         },
+        "multiple": {
+          "type": "boolean"
+        },
         "name": {
           "type": "string",
           "required": true
         },
+        "options": {
+          "type": "list<FieldOption>"
+        },
         "pattern": {
           "type": "string"
         },
+        "placeholder": {
+          "type": "text"
+        },
+        "readOnly": {
+          "type": "boolean"
+        },
         "required": {
           "type": "boolean"
+        },
+        "step": {
+          "type": "number"
+        },
+        "type": {
+          "type": "string"
         },
         "value": {
           "type": "any"
@@ -987,6 +1090,17 @@
         "shows": {
           "type": "string",
           "required": true
+        }
+      }
+    },
+    "Text": {
+      "fields": {
+        "key": {
+          "type": "string",
+          "required": true
+        },
+        "values": {
+          "type": "any"
         }
       }
     },

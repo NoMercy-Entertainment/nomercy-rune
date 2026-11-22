@@ -77,6 +77,27 @@ public sealed record FieldRule
 
     public object? Value { get; init; }
 
+    /// <summary>The kind of input: "date". Use a value of FieldTypes, or your own.</summary>
+    public string? Type { get; init; }
+
+    /// <summary>For a number or a range: the size of one step.</summary>
+    public double? Step { get; init; }
+
+    /// <summary>The user can give more than one value: a choice of many.</summary>
+    public bool? Multiple { get; init; }
+
+    /// <summary>The user can see the value and cannot change it.</summary>
+    public bool? ReadOnly { get; init; }
+
+    /// <summary>A hint shown while the field is empty.</summary>
+    public Text? Placeholder { get; init; }
+
+    /// <summary>For a choice: what the user can pick.</summary>
+    public IReadOnlyList<FieldOption>? Options { get; init; }
+
+    /// <summary>For a file: the kinds it takes, "image/*".</summary>
+    public string? Accept { get; init; }
+
     public bool? Required { get; init; }
 
     public double? Min { get; init; }
@@ -89,6 +110,69 @@ public sealed record FieldRule
 
     /// <summary>A pattern the client checks the text against. The server checks it again.</summary>
     public string? Pattern { get; init; }
+}
+
+/// <summary>One thing the user can pick in a choice.</summary>
+public sealed record FieldOption
+{
+    /// <summary>What the field holds when this is picked.</summary>
+    public required string Value { get; init; }
+
+    public required Text Label { get; init; }
+
+    public bool? Disabled { get; init; }
+}
+
+/// <summary>What kind of value a field holds. A client draws the input that fits. An app may use its own text.</summary>
+public static class FieldTypes
+{
+    /// <summary>One line of text.</summary>
+    public const string Text = "text";
+
+    /// <summary>A number.</summary>
+    public const string Number = "number";
+
+    /// <summary>A day, written as year-month-day.</summary>
+    public const string Date = "date";
+
+    /// <summary>A time of day.</summary>
+    public const string Time = "time";
+
+    /// <summary>A day and a time of day.</summary>
+    public const string DateTime = "dateTime";
+
+    /// <summary>A color.</summary>
+    public const string Color = "color";
+
+    /// <summary>An email address.</summary>
+    public const string Email = "email";
+
+    /// <summary>A web address.</summary>
+    public const string Url = "url";
+
+    /// <summary>A secret the screen does not show.</summary>
+    public const string Password = "password";
+
+    /// <summary>Words to look for.</summary>
+    public const string Search = "search";
+
+    /// <summary>A phone number.</summary>
+    public const string Phone = "phone";
+
+    /// <summary>On or off.</summary>
+    public const string Toggle = "toggle";
+
+    /// <summary>One or more of the options.</summary>
+    public const string Choice = "choice";
+
+    /// <summary>A file from the device.</summary>
+    public const string File = "file";
+
+    /// <summary>A number picked on a scale between a minimum and a maximum.</summary>
+    public const string Range = "range";
+
+    /// <summary>Text of more than one line.</summary>
+    public const string LongText = "longText";
 }
 
 /// <summary>What the user does to a component. A key of "on". An app may use its own text.</summary>

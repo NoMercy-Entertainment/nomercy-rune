@@ -51,6 +51,8 @@ An ability is something every component can do, on top of what it shows: take a 
 tell a screen reader what it is (`a11y`), take part in focus (`focus`), hold a value (`field`).
 Each one is optional and is left out of the answer when it is not set.
 
+A `field` has a type (`FieldTypes`: text, number, date, color and so on) and its rules, so a design kit draws the right input on every platform.
+
 The list is `abilities.tsv`: one row for each ability, with the wire path and the answer that shows it.
 The answers come from `tests/pages/AbilitiesPage.cs`, built with plain components from `tests/components/`.
 `tools/check-abilities.mjs` reads the list and the contract file.

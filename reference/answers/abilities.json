@@ -338,6 +338,8 @@
                   "field": {
                     "name": "name",
                     "value": "Road",
+                    "type": "text",
+                    "placeholder": "Name of the road",
                     "required": true,
                     "minLength": 2,
                     "maxLength": 20,
@@ -353,6 +355,8 @@
                   "field": {
                     "name": "count",
                     "value": 3,
+                    "type": "number",
+                    "step": 0.5,
                     "min": 1.0,
                     "max": 10.0
                   }
@@ -361,15 +365,193 @@
               {
                 "component": "TestInput",
                 "props": {
-                  "title": "Enabled",
+                  "title": "Day",
                   "id": "/abilities/fields#TestGroup/TestInput~3",
+                  "field": {
+                    "name": "day",
+                    "value": "2026-01-15",
+                    "type": "date"
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Time",
+                  "id": "/abilities/fields#TestGroup/TestInput~4",
+                  "field": {
+                    "name": "time",
+                    "value": "09:30",
+                    "type": "time"
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Created",
+                  "id": "/abilities/fields#TestGroup/TestInput~5",
+                  "field": {
+                    "name": "created",
+                    "value": "2026-01-15T09:30:00",
+                    "type": "dateTime",
+                    "readOnly": true
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Color",
+                  "id": "/abilities/fields#TestGroup/TestInput~6",
+                  "field": {
+                    "name": "color",
+                    "value": "#336699",
+                    "type": "color"
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Email",
+                  "id": "/abilities/fields#TestGroup/TestInput~7",
+                  "field": {
+                    "name": "email",
+                    "value": "name@example.com",
+                    "type": "email"
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Website",
+                  "id": "/abilities/fields#TestGroup/TestInput~8",
+                  "field": {
+                    "name": "website",
+                    "value": "https://example.com/",
+                    "type": "url"
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Secret",
+                  "id": "/abilities/fields#TestGroup/TestInput~9",
+                  "field": {
+                    "name": "secret",
+                    "type": "password"
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Find",
+                  "id": "/abilities/fields#TestGroup/TestInput~10",
+                  "field": {
+                    "name": "find",
+                    "value": "road",
+                    "type": "search"
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Phone",
+                  "id": "/abilities/fields#TestGroup/TestInput~11",
+                  "field": {
+                    "name": "phone",
+                    "value": "+1 555 0100",
+                    "type": "phone"
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Enabled",
+                  "id": "/abilities/fields#TestGroup/TestInput~12",
                   "a11y": {
                     "role": "checkbox",
                     "checked": true
                   },
                   "field": {
                     "name": "enabled",
-                    "value": true
+                    "value": true,
+                    "type": "toggle"
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Pick",
+                  "id": "/abilities/fields#TestGroup/TestInput~13",
+                  "field": {
+                    "name": "pick",
+                    "value": [
+                      "a"
+                    ],
+                    "type": "choice",
+                    "multiple": true,
+                    "options": [
+                      {
+                        "value": "a",
+                        "label": "First choice"
+                      },
+                      {
+                        "value": "b",
+                        "label": "Second choice"
+                      },
+                      {
+                        "value": "c",
+                        "label": "Third choice",
+                        "disabled": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Upload",
+                  "id": "/abilities/fields#TestGroup/TestInput~14",
+                  "field": {
+                    "name": "upload",
+                    "type": "file",
+                    "accept": "image/*"
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Volume",
+                  "id": "/abilities/fields#TestGroup/TestInput~15",
+                  "field": {
+                    "name": "volume",
+                    "value": 5,
+                    "type": "range",
+                    "step": 1.0,
+                    "min": 0.0,
+                    "max": 10.0
+                  }
+                }
+              },
+              {
+                "component": "TestInput",
+                "props": {
+                  "title": "Notes",
+                  "id": "/abilities/fields#TestGroup/TestInput~16",
+                  "field": {
+                    "name": "notes",
+                    "value": "First line",
+                    "type": "longText"
                   }
                 }
               }

@@ -10,9 +10,10 @@
 //
 // Usage: node check-abilities.mjs [answers folder] [abilities.tsv]
 //
-// 1. every row: its answer file exists and holds the wire path (a11y.label) somewhere in it
-// 2. every trigger, and every member of Accessibility, FocusRule and FieldRule that the contract file names
-//    in its "base" entry, has a row
+// 1. every row: its answer file exists and holds the wire path (a11y.label) somewhere in it,
+//    with the value after "=" when there is one (field.type=date)
+// 2. every trigger, every field type, and every member of Accessibility, FocusRule and FieldRule that the contract
+//    file names in its "base" entry, has a row
 // 3. no id twice
 // 4. a component that has "on" or focus.focusable true has a11y.label: a screen reader must be able to name it
 // Prints the counts and every failure. Exit code 1 on a failure.
@@ -31,16 +32,23 @@ const readJson = file => JSON.parse(readFileSync(file, 'utf8'));
 
 // Is the path in this value, at any depth? A list is searched item by item.
 // "update.changed" is special: an update rule is { when: "changed" }, so the last part is a value.
-function holds(node, parts) {
-    if (Array.isArray(node)) return node.some(item => holds(item, parts));
+// "field.type=date" is a path with a value: the path must be there with exactly that value.
+function holds(node, parts, expected) {
+    if (Array.isArray(node)) return node.some(item => holds(item, parts, expected));
     if (!isObject(node)) return false;
     const [first, ...rest] = parts;
     if (first in node) {
-        if (rest.length === 0) return true;
+        if (rest.length === 0 && (expected === undefined || node[first] === expected)) return true;
         if (first === 'update' && rest.length === 1) return (node.update ?? []).some(rule => rule.when === rest[0]);
-        if (holds(node[first], rest)) return true;
+        if (rest.length > 0 && holds(node[first], rest, expected)) return true;
     }
-    return Object.values(node).some(value => holds(value, parts));
+    return Object.values(node).some(value => holds(value, parts, expected));
+}
+
+// The wire of a row: a path, and after "=" the value that path must have.
+function splitWire(wire) {
+    const at = wire.indexOf('=');
+    return at < 0 ? [wire.split('.'), undefined] : [wire.slice(0, at).split('.'), wire.slice(at + 1)];
 }
 
 const rows = readFileSync(listFile, 'utf8')
@@ -70,7 +78,7 @@ let withServerTest = 0;
 for (const row of rows) {
     const answer = read(row.answer ?? '');
     if (answer === null) failures.push(`${row.id}: the answer file '${row.answer}' does not exist`);
-    else if (!holds(answer, row.wire.split('.'))) failures.push(`${row.id}: '${row.wire}' is not in ${row.answer}`);
+    else if (!holds(answer, ...splitWire(row.wire))) failures.push(`${row.id}: '${row.wire}' is not in ${row.answer}`);
     else withServerTest += 1;
 }
 
@@ -95,6 +103,11 @@ if (!existsSync(contractFile)) {
         const prefix = `on.${trigger.split('<')[0]}`;
         const covered = trigger.includes('<') ? [...wires].some(wire => wire.startsWith(prefix)) : wires.has(prefix);
         if (!covered) failures.push(`the trigger '${trigger}' has no row in the list`);
+    }
+    // every field type has a row with the wire "field.type=<type>"
+    if (!Array.isArray(base.fieldTypes)) failures.push('the contract file has no base.fieldTypes');
+    for (const type of base.fieldTypes ?? []) {
+        if (!wires.has(`field.type=${type}`)) failures.push(`the field type '${type}' has no row in the list`);
     }
 }
 

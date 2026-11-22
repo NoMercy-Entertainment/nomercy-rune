@@ -6,10 +6,9 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { baseProps, wireShapes } from '../src/index.ts';
-import { REPO, referenceContract } from './support.ts';
+import { referenceContract } from './support.ts';
 
 const contract = referenceContract();
 const baseShapeNames = Object.keys(contract.base.shapes);
@@ -34,13 +33,24 @@ describe('the shared wire shapes match the contract file', () => {
     expect(baseProps).toEqual(contract.base.props);
   });
 
-  it('the shapes the generator imports are exactly the shapes the package holds', async () => {
-    const url = pathToFileURL(`${REPO}tools/generate-types.mjs`).href;
-    const generator: unknown = await import(url);
-    const names = typeof generator === 'object' && generator !== null && 'ENGINE_SHAPES' in generator
-      ? generator.ENGINE_SHAPES
-      : undefined;
+  it('Text: its fields are the ones the contract describes', () => {
+    expect(contract.shapes.Text).toEqual({
+      fields: { key: { type: 'string', required: true }, values: { type: 'any' } },
+    });
+  });
 
-    expect(names).toEqual(Object.keys(wireShapes).sort());
+  it('the shapes the contract names as the engine\'s are exactly the shapes the package holds', () => {
+    expect(contract.engineShapes).toEqual([...Object.keys(wireShapes), 'Text'].sort());
+  });
+
+  it('the contract describes one component on the wire', () => {
+    expect(contract.envelope).toEqual({
+      fields: { component: { type: 'string', required: true }, props: { type: 'object', required: true } },
+    });
+  });
+
+  it('the contract lists every field type', () => {
+    expect(contract.base.fieldTypes).toHaveLength(16);
+    expect(contract.base.fieldTypes).toContain('dateTime');
   });
 });

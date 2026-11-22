@@ -95,7 +95,7 @@ public class AbilitiesPage : PageController
             .WithFocus(focus => focus with { Restore = true }),
     ];
 
-    // Three values: a text with rules, a number with limits, a checked value.
+    // One input for every kind of value (FieldTypes), each with the rules that fit it. One of them cannot be changed.
     [Slot("fields")]
     [UpdateOn<TestData>]
     public IComponent[] Fields() =>
@@ -103,10 +103,53 @@ public class AbilitiesPage : PageController
         Group(
                 "Fields",
                 Input("Name")
-                    .AsField("name", "Road", field => field with { Required = true, MinLength = 2, MaxLength = 20, Pattern = "^[A-Za-z ]+$" })
+                    .AsField(
+                        "name",
+                        "Road",
+                        field => field with
+                        {
+                            Type = FieldTypes.Text,
+                            Placeholder = Words.Verbatim("Name of the road"),
+                            Required = true,
+                            MinLength = 2,
+                            MaxLength = 20,
+                            Pattern = "^[A-Za-z ]+$",
+                        }
+                    )
                     .WithOn(Triggers.Change, Open()),
-                Input("Count").AsField("count", 3, field => field with { Min = 1, Max = 10 }),
-                Input("Enabled").AsField("enabled", true).WithRole(Roles.Checkbox).WithA11y(a11y => a11y with { Checked = true })
+                Input("Count").AsField("count", 3, field => field with { Type = FieldTypes.Number, Min = 1, Max = 10, Step = 0.5 }),
+                Input("Day").AsField("day", "2026-01-15", field => field with { Type = FieldTypes.Date }),
+                Input("Time").AsField("time", "09:30", field => field with { Type = FieldTypes.Time }),
+                Input("Created").AsField("created", "2026-01-15T09:30:00", field => field with { Type = FieldTypes.DateTime, ReadOnly = true }),
+                Input("Color").AsField("color", "#336699", field => field with { Type = FieldTypes.Color }),
+                Input("Email").AsField("email", "name@example.com", field => field with { Type = FieldTypes.Email }),
+                Input("Website").AsField("website", "https://example.com/", field => field with { Type = FieldTypes.Url }),
+                Input("Secret").AsField("secret", null, field => field with { Type = FieldTypes.Password }),
+                Input("Find").AsField("find", "road", field => field with { Type = FieldTypes.Search }),
+                Input("Phone").AsField("phone", "+1 555 0100", field => field with { Type = FieldTypes.Phone }),
+                Input("Enabled")
+                    .AsField("enabled", true, field => field with { Type = FieldTypes.Toggle })
+                    .WithRole(Roles.Checkbox)
+                    .WithA11y(a11y => a11y with { Checked = true }),
+                Input("Pick")
+                    .AsField(
+                        "pick",
+                        new[] { "a" },
+                        field => field with
+                        {
+                            Type = FieldTypes.Choice,
+                            Multiple = true,
+                            Options =
+                            [
+                                new() { Value = "a", Label = Words.Verbatim("First choice") },
+                                new() { Value = "b", Label = Words.Verbatim("Second choice") },
+                                new() { Value = "c", Label = Words.Verbatim("Third choice"), Disabled = true },
+                            ],
+                        }
+                    ),
+                Input("Upload").AsField("upload", null, field => field with { Type = FieldTypes.File, Accept = "image/*" }),
+                Input("Volume").AsField("volume", 5, field => field with { Type = FieldTypes.Range, Min = 0, Max = 10, Step = 1 }),
+                Input("Notes").AsField("notes", "First line", field => field with { Type = FieldTypes.LongText })
             )
             .WithOn(Triggers.Submit, Open()),
     ];

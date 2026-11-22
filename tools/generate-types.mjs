@@ -18,12 +18,6 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-// The shapes the package holds. A set does not get its own copy of these.
-export const ENGINE_SHAPES = [
-    'Accessibility', 'ActionData', 'Change', 'FieldRule', 'FocusRule', 'PageAnswer',
-    'PageSlot', 'Removed', 'Translations', 'UiAction', 'UpdateRule', 'WriteAnswer',
-];
-
 const PACKAGE = '@nomercy-entertainment/rune';
 const SCALARS = {
     string: 'string', dateTime: 'string', integer: 'number', number: 'number',
@@ -34,9 +28,14 @@ const FROM_PACKAGE = { any: 'JsonValue', text: 'Text' };
 const sorted = names => [...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 const member = name => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : JSON.stringify(name));
 
+// The shapes the package holds are named in the contract file (engineShapes). A set does not get its own copy of these.
 export function generateTypes(contract, contractName) {
+    const { engineShapes } = contract;
+    if (!Array.isArray(engineShapes)) {
+        throw new Error(`${contractName} has no "engineShapes" list: make the contract file again with the current engine`);
+    }
     const base = Object.keys(contract.base.props);
-    const setShapes = sorted(Object.keys(contract.shapes).filter(name => !ENGINE_SHAPES.includes(name)));
+    const setShapes = sorted(Object.keys(contract.shapes).filter(name => !engineShapes.includes(name)));
     const components = sorted(Object.keys(contract.components));
     const imports = new Set(['BaseProps']);
 
@@ -49,7 +48,7 @@ export function generateTypes(contract, contractName) {
         if (list !== undefined) return `readonly ${typeOf(list)}[]`;
         const map = /^map<(.+)>$/.exec(kind)?.[1];
         if (map !== undefined) return `Readonly<Record<string, ${typeOf(map)}>>`;
-        if (ENGINE_SHAPES.includes(kind)) imports.add(kind);
+        if (engineShapes.includes(kind)) imports.add(kind);
         return kind;
     }
 
@@ -92,7 +91,13 @@ function main() {
         process.exit(2);
     }
     const contract = JSON.parse(readFileSync(contractFile, 'utf8'));
-    const text = generateTypes(contract, basename(contractFile));
+    let text;
+    try {
+        text = generateTypes(contract, basename(contractFile));
+    } catch (error) {
+        console.log(`FAIL ${error.message}`);
+        process.exit(1);
+    }
     writeFileSync(outFile, text);
     console.log(`wrote ${outFile}: components: ${Object.keys(contract.components).length}; shapes: ${Object.keys(contract.shapes).length}`);
 }

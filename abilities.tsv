@@ -54,5 +54,28 @@ field.max	the largest number	field.max	abilities.fields.json	-
 field.minLength	the shortest text	field.minLength	abilities.fields.json	-
 field.maxLength	the longest text	field.maxLength	abilities.fields.json	-
 field.pattern	a pattern the text must fit	field.pattern	abilities.fields.json	-
+field.type	the kind of input	field.type	abilities.fields.json	-
+field.step	the size of one step of a number	field.step	abilities.fields.json	-
+field.multiple	the user can give more than one value	field.multiple	abilities.fields.json	-
+field.readOnly	the user can see the value and not change it	field.readOnly	abilities.fields.json	-
+field.placeholder	a hint while the field is empty	field.placeholder	abilities.fields.json	-
+field.options	what the user can pick in a choice	field.options	abilities.fields.json	-
+field.accept	the kinds of file a file field takes	field.accept	abilities.fields.json	-
+field.type.text	one line of text	field.type=text	abilities.fields.json	-
+field.type.number	a number	field.type=number	abilities.fields.json	-
+field.type.date	a day	field.type=date	abilities.fields.json	-
+field.type.time	a time of day	field.type=time	abilities.fields.json	-
+field.type.dateTime	a day and a time of day	field.type=dateTime	abilities.fields.json	-
+field.type.color	a color	field.type=color	abilities.fields.json	-
+field.type.email	an email address	field.type=email	abilities.fields.json	-
+field.type.url	a web address	field.type=url	abilities.fields.json	-
+field.type.password	a secret the screen does not show	field.type=password	abilities.fields.json	-
+field.type.search	words to look for	field.type=search	abilities.fields.json	-
+field.type.phone	a phone number	field.type=phone	abilities.fields.json	-
+field.type.toggle	on or off	field.type=toggle	abilities.fields.json	-
+field.type.choice	one or more of the options	field.type=choice	abilities.fields.json	-
+field.type.file	a file from the device	field.type=file	abilities.fields.json	-
+field.type.range	a number on a scale	field.type=range	abilities.fields.json	-
+field.type.longText	text of more than one line	field.type=longText	abilities.fields.json	-
 actions.isDisabled	a button that is not available now	actions.isDisabled	abilities.actions.json	-
 actions.key	the key that runs a button	actions.key	abilities.actions.json	-
