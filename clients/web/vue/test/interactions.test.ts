@@ -42,6 +42,18 @@ const pointer = (type: string, x: number): PointerEvent => new PointerEvent(type
 afterEach(unmountAll);
 
 describe('the triggers of a component', () => {
+  it('on: a component with two triggers in its map runs the action of each', async () => {
+    const go = { kind: 'navigate', target: '/abilities' } as const;
+    const page = await mountPage(pageOf(withProps(slots.interactions, TILE, {
+      on: { press: go, secondary: go },
+    })), WRITE);
+
+    await userEvent.click(element(TILE));
+    await userEvent.click(element(TILE), { button: 'right' });
+
+    expect(page.triggers).toEqual(['press', 'secondary']);
+  });
+
   it('trigger.press: a click runs the action', async () => {
     const page = await mountTile();
 

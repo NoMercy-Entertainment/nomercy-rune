@@ -15,6 +15,7 @@ import {
   readSlot,
   type ActionData,
   type FetchFunction,
+  type PageStore,
   type ReadComponent,
   type ReadSlot,
   type RuneClient,
@@ -121,6 +122,9 @@ function slotAt(client: RuneClient, link: string): ReadSlot {
 
 // What reading a saved slot answer gives: the content a reload of it must leave in the page.
 const savedSlot = (file: string): ReadSlot => readSlot(readAnswerFile(file), contract).value;
+
+const slotOfStore = (store: PageStore, link: string): ReadSlot | undefined =>
+  store.getSnapshot().page?.slots.find((slot) => slot.link === link);
 
 const itemCount = (component: ReadComponent | undefined): number => {
   const items = component?.props.items;
@@ -358,6 +362,76 @@ describe('the abilities the runtime proves', () => {
     expect(calls).toEqual(['navigate /tv/37136 {"from":"card"}', 'play /tv/37136']);
     expect(server.requests.at(1)?.method).toBe('POST');
     expect(server.requests.at(1)?.body).toEqual({ value: true });
+  });
+
+  it('shows: a change finds a component by the thing it shows', () => {
+    const store = createPageStore(contract);
+
+    store.setPage(pageOf(CONTINUE, GENRES));
+
+    expect(store.applyChange({ updated: ['tv/37136'] }).slotsToReload).toEqual([LINK_CONTINUE]);
+    expect(store.applyChange({ updated: ['tv/0'] }).slotsToReload).toEqual([]);
+
+    store.applyChange({ removed: [{ shows: 'movie/17473', data: 'Library' }] });
+    expect(JSON.stringify(slotOfStore(store, LINK_CONTINUE))).toContain('movie/17473');
+
+    store.applyChange({ removed: [{ shows: 'movie/17473' }] });
+    expect(JSON.stringify(slotOfStore(store, LINK_CONTINUE))).not.toContain('movie/17473');
+  });
+});
+
+describe('the values of a submit', () => {
+  const SEND = {
+    kind: 'request',
+    method: 'POST',
+    target: '/music/playlists',
+  } as const satisfies ActionData;
+
+  async function submit(action: ActionData, context: Parameters<RuneClient['run']>[1]) {
+    const { server, client } = await openPage(CONTINUE);
+
+    server.serveJson('POST', '/music/playlists', 200, { status: 'ok' });
+
+    const result = await client.run(action, context);
+
+    return { result, sent: server.requests.at(1), client };
+  }
+
+  it('values: an action with no body sends the values as the body', async () => {
+    const { result, sent } = await submit(SEND, { values: { name: 'Road trip', count: 3 } });
+
+    expect(result.status).toBe('ok');
+    expect(sent?.body).toEqual({ name: 'Road trip', count: 3 });
+  });
+
+  it('values: an action with an object body gets the values laid over it by name', async () => {
+    const { sent } = await submit(
+      { ...SEND, body: { name: 'Old', kind: 'playlist' } },
+      { values: { name: 'Road trip', extra: true } },
+    );
+
+    expect(sent?.body).toEqual({ name: 'Road trip', kind: 'playlist', extra: true });
+  });
+
+  it('values: without values the body of the action goes as it is', async () => {
+    const { sent } = await submit({ ...SEND, body: { kind: 'playlist' } }, {});
+
+    expect(sent?.body).toEqual({ kind: 'playlist' });
+  });
+
+  it('values: a navigate action ignores them: no request, and the handler does not get them', async () => {
+    const { server, client } = await openPage(CONTINUE);
+    const contexts: string[] = [];
+
+    client.onNavigate((_target, context) => {
+      contexts.push(JSON.stringify(context));
+    });
+
+    const result = await client.run({ kind: 'navigate', target: '/tv/1' }, { values: { name: 'x' }, trigger: 'submit' });
+
+    expect(result.status).toBe('ok');
+    expect(server.urls()).toEqual(['/test']);
+    expect(contexts).toEqual(['{"trigger":"submit"}']);
   });
 });
 

@@ -1,6 +1,6 @@
 import type { BaseProps, Text } from '@nomercy-entertainment/rune';
 import { defineComponent, h, type VNode } from 'vue';
-import { useAbilities, useRune } from '../src/index.ts';
+import { useAbilities, useRune, type ActionBinding } from '../src/index.ts';
 
 // Plain views with no look: unstyled elements, one view for each kind of test component.
 // Every interaction, aria attribute, focus rule and field rule comes from useAbilities.
@@ -14,13 +14,33 @@ interface TileProps extends BaseProps {
 
 export const TestTile = defineComponent((props: { props: TileProps }) => {
   const { translate } = useRune();
-  const { attrs, listeners } = useAbilities(() => props.props, OPTIONS);
+  const { attrs, listeners, actions, menu } = useAbilities(() => props.props, OPTIONS);
 
-  return () => h('div', { ...attrs.value, ...listeners.value }, [
-    props.props.title === undefined
-      ? ''
-      : translate(props.props.title),
-  ]);
+  const button = (item: ActionBinding): VNode =>
+    h('button', { ...item.attrs, ...item.listeners, 'data-id': item.id }, item.title);
+
+  return () => {
+    const nodes: (VNode | string)[] = [
+      props.props.title === undefined
+        ? ''
+        : translate(props.props.title),
+      ...actions.items.value.map(button),
+    ];
+
+    if (menu.items.value.length > 0) {
+      nodes.push(h('button', {
+        ...menu.trigger.attrs.value,
+        ...menu.trigger.listeners,
+        'data-menu': '',
+      }, 'Menu'));
+
+      if (menu.open.value) {
+        nodes.push(h('div', { ...menu.list.attrs.value, ...menu.list.listeners }, menu.items.value.map(button)));
+      }
+    }
+
+    return h('div', { ...attrs.value, ...listeners.value }, nodes);
+  };
 }, { props: ['props'] });
 
 export const TestGroup = defineComponent((props: { props: TileProps }, { slots }) => {
@@ -28,13 +48,20 @@ export const TestGroup = defineComponent((props: { props: TileProps }, { slots }
 
   return () => {
     const nodes: VNode[] = [...slots.items?.() ?? []];
+    const busy = state.busy.value
+      ? ''
+      : undefined;
 
     if (props.props.on?.nearEnd !== undefined) {
       nodes.push(h('div', { 'data-spacer': '', style: 'height: 3000px' }));
       nodes.push(h('div', { 'data-sentinel': '', ref: state.sentinel }));
     }
 
-    return h('form', { ...attrs.value, ...listeners.value }, nodes);
+    return h('form', {
+      ...attrs.value,
+      ...listeners.value,
+      'data-busy': busy,
+    }, nodes);
   };
 }, { props: ['props'] });
 
