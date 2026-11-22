@@ -3,4 +3,4 @@ obj/
 .vs/
 .idea/
 *.user
-__pycache__/
+node_modules/

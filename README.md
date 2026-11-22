@@ -17,14 +17,14 @@ Status: in development. Nothing is published yet.
 | `reference/pages/` | The reference pages: what a server author and a plugin author write. |
 | `reference/answers/` | What the server sends for each reference page. 53 answers, frozen in `reference/reference.lock.tsv`. |
 | `apps/server/` | The dev server. It runs the reference pages with fake data. |
-| `tools/` | The checks. |
+| `tools/` | The checks. Node only (`.mjs`), no packages to install. |
 
 ## Check your change
 
-You need the .NET 10 SDK and Python 3.
+You need the .NET 10 SDK and Node 22 or newer.
 
 ```
-python tools/check_all.py
+node tools/check-all.mjs
 ```
 
 It runs 9 checks in a few seconds. The most important one is the reference check.
@@ -36,7 +36,7 @@ It builds the dev server, asks every reference page again, and compares each ans
 When the new answer is what you want, accept it as the new reference:
 
 ```
-python tools/check_reference.py --freeze
+node tools/check-reference.mjs --freeze
 ```
 
 Then look at the diff of `reference/answers/` before you commit. That diff is the change in behaviour.

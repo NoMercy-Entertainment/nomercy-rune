@@ -21,6 +21,10 @@ jobs:
         with:
           global-json-file: global.json
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
       # The library builds alone, every page gives the frozen answer, and the answers follow the rules.
       - name: Every check
-        run: python3 tools/check_all.py
+        run: node tools/check-all.mjs
