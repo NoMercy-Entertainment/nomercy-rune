@@ -29,9 +29,9 @@ public class DataChanges(IEventBus events, IChangePublisher clients)
 
     // A new title is in a library: a scan found it, or a manager added it.
     // Every slot with [UpdateOn<Library>] loads again, also the ones that are empty now.
-    private Task MediaAdded(MediaAddedEvent added) => clients.ToEveryone(NmChange.Of<Library>());
+    private Task MediaAdded(MediaAddedEvent added) => clients.ToEveryone(Change.Of<Library>());
 
     // The show is gone for everyone. Every client takes its cards out, in every slot.
     private Task TitleDeleted(TitleDeletedEvent deleted) =>
-        clients.ToEveryone(NmChange.Gone(MediaName.Of(deleted.Type, deleted.Id)));
+        clients.ToEveryone(Change.Gone(MediaName.Of(deleted.Type, deleted.Id)));
 }

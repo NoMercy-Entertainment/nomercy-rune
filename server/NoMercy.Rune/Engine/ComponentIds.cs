@@ -12,8 +12,9 @@ namespace NoMercy.Rune.Engine;
 //
 // Every component gets an id that says where it is:
 //
-//   /home/continue#NMCarousel/NMCard:tv/37136
-//   └ the slot ──┘ └ the row ┘ └ the card of show 37136
+//   /home/continue#Row/Tile:book/42
+//   └ the slot ──┘└┬┘ └ the card of book 42
+//                   └ the row
 //
 // The same content gets the same id on every request. So:
 //   - a client keeps a card it already shows when the slot loads again
@@ -21,19 +22,19 @@ namespace NoMercy.Rune.Engine;
 //
 // The part of one component is, in this order:
 //   1. the name the page gave it:      .WithId("trending")
-//   2. its type and the thing it shows: NMCard:tv/37136
-//   3. its type:                        NMCarousel
+//   2. its type and the thing it shows: Tile:book/42
+//   3. its type:                        Row
 // Two neighbours with the same part: the second gets ~2, the third ~3.
 
 internal static class ComponentIds
 {
-    public static void Assign(string slotLink, IEnumerable<NmComponent> components) => AssignUnder(slotLink + "#", components);
+    public static void Assign(string slotLink, IEnumerable<ComponentData> components) => AssignUnder(slotLink + "#", components);
 
-    private static void AssignUnder(string prefix, IEnumerable<NmComponent> components)
+    private static void AssignUnder(string prefix, IEnumerable<ComponentData> components)
     {
         Dictionary<string, int> seen = [];
 
-        foreach (NmComponent component in components)
+        foreach (ComponentData component in components)
         {
             if (component.Props is not IHasId props)
                 continue;

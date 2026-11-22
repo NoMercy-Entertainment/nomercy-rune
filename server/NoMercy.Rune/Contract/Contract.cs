@@ -13,7 +13,7 @@ namespace NoMercy.Rune;
 //
 // ONE RULE FOR NAMES: a field is named once, here in C#. On the wire it is the same name in camelCase:
 //   MediaId -> mediaId.   Kotlin and TypeScript use that same name. Nobody writes a wire name by hand.
-// The library does this itself (Engine/NmJson.cs). It does not depend on the settings of the server.
+// The library does this itself (Engine/RuneJson.cs). It does not depend on the settings of the server.
 
 /// <summary>The answer of a page: its slots, top to bottom.</summary>
 public sealed record PageAnswer
@@ -23,7 +23,7 @@ public sealed record PageAnswer
 
     public Text? Title { get; init; }
 
-    public required IReadOnlyList<NmSlot> Slots { get; init; }
+    public required IReadOnlyList<PageSlot> Slots { get; init; }
 }
 
 /// <summary>
@@ -31,7 +31,7 @@ public sealed record PageAnswer
 /// It holds no looks. It holds an address, its update rules and the components.
 /// A slot with no components is still there: the client draws nothing, and can fill it later.
 /// </summary>
-public sealed record NmSlot
+public sealed record PageSlot
 {
     /// <summary>Its place in the client's query cache: ["home", "continue"]. The parts of its address.</summary>
     public required string[] Key { get; init; }
@@ -46,10 +46,10 @@ public sealed record NmSlot
     public object? Body { get; init; }
 
     /// <summary>When the client replaces it with a fresh one. Each rule is one "when this happens".</summary>
-    public IReadOnlyList<NmUpdate>? Update { get; init; }
+    public IReadOnlyList<UpdateRule>? Update { get; init; }
 
     /// <summary>What it shows, top to bottom. Often one component. Empty when there is nothing to show.</summary>
-    public required IReadOnlyList<NmComponent> Components { get; init; }
+    public required IReadOnlyList<ComponentData> Components { get; init; }
 
     /// <summary>
     /// The plugin that made this slot: the id the server holds for that install, "01K0000000000000000000RD01".
@@ -60,7 +60,7 @@ public sealed record NmSlot
 }
 
 /// <summary>One "when this happens, replace the slot".</summary>
-public sealed record NmUpdate
+public sealed record UpdateRule
 {
     /// <summary>
     /// "pageLoad": each time the page is shown.
@@ -77,9 +77,9 @@ public sealed record NmUpdate
 }
 
 /// <summary>One component on the wire.</summary>
-public sealed record NmComponent
+public sealed record ComponentData
 {
-    /// <summary>Which component draws it: "NMCarousel". From the closed list.</summary>
+    /// <summary>Which component draws it: "Row". From the closed list.</summary>
     public required string Component { get; init; }
 
     /// <summary>The component's own fields. Flat: no extra "data" level.</summary>
@@ -87,7 +87,7 @@ public sealed record NmComponent
 }
 
 /// <summary>What happens on a click. Three kinds. Every client knows all three.</summary>
-public sealed record NmAction
+public sealed record ActionData
 {
     /// <summary>"navigate" and "request" are the engine's. An app adds its own kinds.</summary>
     public required string Kind { get; init; }
@@ -114,7 +114,7 @@ public sealed record WriteAnswer
     public Text? Message { get; init; }
 
     /// <summary>What the write did to the data. The server sends the same over the socket to other devices.</summary>
-    public NmChange? Change { get; init; }
+    public Change? Change { get; init; }
 
     /// <summary>For a form with a wrong value: a text per field name. The client shows it under that field.</summary>
     public IReadOnlyDictionary<string, Text>? Errors { get; init; }
@@ -132,35 +132,35 @@ public sealed record WriteAnswer
 /// "changed": the data changed in a way the client cannot apply itself.
 ///            Every slot with that "changed" rule loads again.
 /// </summary>
-public sealed record NmChange
+public sealed record Change
 {
-    public IReadOnlyList<NmRemoved>? Removed { get; init; }
+    public IReadOnlyList<Removed>? Removed { get; init; }
 
-    /// <summary>The things that changed: ["movie/17473"]. The same value a component has in "shows".</summary>
+    /// <summary>The things that changed: ["book/42"]. The same value a component has in "shows".</summary>
     public IReadOnlyList<string>? Updated { get; init; }
 
     /// <summary>The names of the data: ["UserData"].</summary>
     public IReadOnlyList<string>? Changed { get; init; }
 
     /// <summary>The thing does not exist any more: a deleted show. It goes out of every slot.</summary>
-    public static NmChange Gone(string shows) => new() { Removed = [new() { Shows = shows }] };
+    public static Change Gone(string shows) => new() { Removed = [new() { Shows = shows }] };
 
     /// <summary>The thing is out of one kind of data: out of the user's continue watching. It stays elsewhere.</summary>
-    public static NmChange RemovedFrom<TData>(string shows) =>
+    public static Change RemovedFrom<TData>(string shows) =>
         new() { Removed = [new() { Shows = shows, Data = typeof(TData).Name }] };
 
     /// <summary>One thing changed: the slots that show it load again.</summary>
-    public static NmChange UpdatedThing(string shows) => new() { Updated = [shows] };
+    public static Change UpdatedThing(string shows) => new() { Updated = [shows] };
 
     /// <summary>One kind of data changed: the slots that show it load again.</summary>
-    public static NmChange Of<TData>() => new() { Changed = [typeof(TData).Name] };
+    public static Change Of<TData>() => new() { Changed = [typeof(TData).Name] };
 }
 
 /// <summary>
 /// The texts of a server in one language. The app asks once, and fills every text of a component with it.
 /// A key that is not in the table is shown as it is: the key is the English text.
 /// </summary>
-public sealed record NmTranslations
+public sealed record Translations
 {
     /// <summary>"nl". The language the server picked from what the app asked for.</summary>
     public required string Language { get; init; }
@@ -170,9 +170,9 @@ public sealed record NmTranslations
 }
 
 /// <summary>One thing that is gone.</summary>
-public sealed record NmRemoved
+public sealed record Removed
 {
-    /// <summary>The thing: "movie/17473". The same value a component has in "shows".</summary>
+    /// <summary>The thing: "book/42". The same value a component has in "shows".</summary>
     public required string Shows { get; init; }
 
     /// <summary>

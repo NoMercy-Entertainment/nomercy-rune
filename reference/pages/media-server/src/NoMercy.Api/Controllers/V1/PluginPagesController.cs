@@ -34,7 +34,7 @@ public class PluginPagesController(PluginPageRepository plugins, PageRenderer re
         plugins.Find(pluginId, route) is { } page ? await renderer.PluginPage(page, pluginId, MountOf(pluginId), HttpContext) : Missing();
 
     [HttpGet("{slot}")]
-    public async Task<ActionResult<NmSlot>> Slot(string pluginId, string route, string slot) =>
+    public async Task<ActionResult<PageSlot>> Slot(string pluginId, string route, string slot) =>
         plugins.Find(pluginId, route) is { } page && await renderer.PluginSlot(page, pluginId, MountOf(pluginId), slot, HttpContext) is { } answer
             ? answer
             : Missing();

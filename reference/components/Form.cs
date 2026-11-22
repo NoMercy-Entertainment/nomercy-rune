@@ -30,19 +30,19 @@ public sealed class Form : Component<Form>
 
     public Text? Title { get; private set; }
 
-    public IReadOnlyList<NmComponent> Fields { get; private set; } = [];
+    public IReadOnlyList<ComponentData> Fields { get; private set; } = [];
 
     /// <summary>The button that sends the form. A "request" action.</summary>
     public UiAction? Submit { get; private set; }
 
-    protected override IEnumerable<NmComponent> Children => Fields;
+    protected override IEnumerable<ComponentData> Children => Fields;
 
     // 2. THE OPTIONS
 
     public Form WithTitle([ConstantExpected] string key, object? values = null) => With(() => Title = new(key, values));
 
     public Form WithFields(params IComponent?[] fields) =>
-        With(() => Fields = [.. fields.Select(field => field?.Build()).OfType<NmComponent>()]);
+        With(() => Fields = [.. fields.Select(field => field?.Build()).OfType<ComponentData>()]);
 
     public Form WithSubmit(UiAction submit) => With(() => Submit = submit.Primary());
 

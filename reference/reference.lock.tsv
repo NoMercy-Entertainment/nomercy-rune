@@ -25,8 +25,7 @@ library.movies.Titles.next.json	200	GET	/api/v1/libraries/01HMOVIES/Titles?after
 library.movies.json	200	GET	/api/v1/libraries/01HMOVIES		e330faa54407a7024211b76fd2ef0262e3d1ea511d49c5c59f6236383d872dbe
 library.movies.tv.json	200	GET	/api/v1/libraries/01HMOVIES	screen=tv; input=dpad	66c842fa4c6101903f46caf478546f1993018ddfc22d68383d404dbefd373313
 like.answer.json	200	POST	/api/v1/tv/37136/like		ee268de9024a78d01763099d7129c8cbe866055040d453ecf39ed1e52d20d520
-nm-contract.manifest.json	-	-	-		00d9b22ee4c40806dbd812e7b2ce195ac31df7741980c661f2ec2ffcf65e8d3c
-openapi.json	200	GET	/swagger/v1/swagger.json		f3eb4d85b0062fa58b805d0a8f67483c309663c93aa75eeb5901db3da01c3725
+openapi.json	200	GET	/swagger/v1/swagger.json		22f625361181f28f119360090df312c2f8f2812f91e811157de54b5f04e687fd
 playlist.create.answer.json	200	POST	/api/v1/music/playlists		fa482d8e23f1bb9acd4b7533077a16b77131272f71f61ac8dd8f1d08d92e1f92
 playlist.create.empty-name.answer.json	422	POST	/api/v1/music/playlists		787042b486b1bac2b7986f68014d60a41c90d788cb88f9b2fbc826881ac7b19f
 playlist.new.json	200	GET	/api/v1/music/playlists/new		f3d382a50deff5b8e7717753e3a175d5b723950ab31405a93ed0ddf3112c55ce
@@ -36,6 +35,7 @@ plugin.radiostation.stations.manager.json	200	GET	/api/v1/plugins/01K00000000000
 plugin.unknown.json	404	GET	/api/v1/plugins/nope/stations		b6825d167c94081576894af1c54b616916cb04d7d684ab514b31cabbc7a48bca
 remove-continue.answer.json	200	DELETE	/api/v1/userData/continue		26da8aaa5ead7d18c1db313dcb79e08589368151c6bc431748c757110ad41a8a
 remove-continue.last.answer.json	200	DELETE	/api/v1/userData/continue		b066d57769a55e302bf46bcde2e668da153904133b2c22fb9024705bbdcd7ebf
+rune-contract.json	-	-	-		eb0c860425e978cbc7f918a7937b3cc0fb63ea0db7344d903f10c87719d4aa43
 search.hits.Results.json	200	QUERY	/api/v1/search/Results		2a3a25e61ec0b572590f116de1572b5844e28727626c8cc88902d50d8162cdc1
 search.hits.json	200	QUERY	/api/v1/search		43efdb9ef0fc6ed40f9278a93264f86d1004feb0acc62afa3ca213f745d9c0a4
 search.no-hits.json	200	QUERY	/api/v1/search		252b9e798466f99f2f6a49734b5cfb57d1c6cc63a1754fc83f4221c4ce049fd6

@@ -26,7 +26,7 @@ namespace NoMercy.Rune;
 public interface IComponent
 {
     /// <summary>The component on the wire. Null when there is nothing to show.</summary>
-    NmComponent? Build();
+    ComponentData? Build();
 
     /// <summary>The name of the component on the wire, from the closed list.</summary>
     string Type { get; }
@@ -43,7 +43,7 @@ public interface IHasNext
 internal interface IHasId
 {
     string IdPart { get; }
-    IEnumerable<NmComponent> Children { get; }
+    IEnumerable<ComponentData> Children { get; }
     void SetId(string id);
 }
 
@@ -58,7 +58,7 @@ public abstract class Component<TSelf> : IComponent, IHasId
 
     /// <summary>
     /// Where this component is: its slot address, then its place in that slot.
-    ///   /home/continue#NMCarousel/NMCard:tv/37136
+    ///   /home/continue#Row/Tile:book/42
     /// The same content always gets the same id, so a client keeps a card it already shows.
     /// The library makes it (Engine/ComponentIds.cs). Nobody types it.
     /// </summary>
@@ -70,10 +70,10 @@ public abstract class Component<TSelf> : IComponent, IHasId
 
     /// <summary>The components inside this one. The library gives each of them its id.</summary>
     [JsonIgnore]
-    protected virtual IEnumerable<NmComponent> Children => [];
+    protected virtual IEnumerable<ComponentData> Children => [];
 
     /// <summary>
-    /// The thing this component shows: "tv/37136". A component that shows no single thing has none.
+    /// The thing this component shows: "book/42". A component that shows no single thing has none.
     /// When the server says that thing is gone, the client takes this component out.
     /// </summary>
     public virtual string? Shows => null;
@@ -106,7 +106,7 @@ public abstract class Component<TSelf> : IComponent, IHasId
 
     /// <summary>
     /// Keep the component only when this is true. Else it is left out.
-    ///   builder.OnlyWhen(has.Movies)
+    ///   builder.OnlyWhen(has.Books)
     /// </summary>
     public TSelf OnlyWhen(bool condition) => With(() => _leftOut = !condition);
 
@@ -133,7 +133,7 @@ public abstract class Component<TSelf> : IComponent, IHasId
 
     string IHasId.IdPart => _name ?? (IdName is { } name ? $"{Type}:{name}" : Type);
 
-    IEnumerable<NmComponent> IHasId.Children => Children;
+    IEnumerable<ComponentData> IHasId.Children => Children;
 
     void IHasId.SetId(string id) => Id = id;
 
@@ -144,7 +144,7 @@ public abstract class Component<TSelf> : IComponent, IHasId
     }
 
     /// <summary>The component on the wire: its name, and itself as the props.</summary>
-    public NmComponent? Build()
+    public ComponentData? Build()
     {
         if (_leftOut)
             return null;

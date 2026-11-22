@@ -28,12 +28,12 @@ public abstract class ItemList<TSelf> : Component<TSelf>, IHasNext
 
     public Text? Title { get; private set; }
 
-    public IReadOnlyList<NmComponent> Items { get; private set; } = [];
+    public IReadOnlyList<ComponentData> Items { get; private set; } = [];
 
     /// <summary>The address of the next part of this list. Not there: this was the last part.</summary>
     public Uri? Next { get; private set; }
 
-    protected override IEnumerable<NmComponent> Children => Items;
+    protected override IEnumerable<ComponentData> Children => Items;
 
     // 2. THE OPTIONS
 
@@ -42,7 +42,7 @@ public abstract class ItemList<TSelf> : Component<TSelf>, IHasNext
 
     /// <summary>The items. An item that is null, or has nothing to show, is skipped.</summary>
     public TSelf WithItems(IEnumerable<IComponent?> items) =>
-        With(() => Items = [.. items.Select(item => item?.Build()).OfType<NmComponent>()]);
+        With(() => Items = [.. items.Select(item => item?.Build()).OfType<ComponentData>()]);
 
     /// <summary>
     /// There is more after this item. The library makes the address from the slot: nobody types it.

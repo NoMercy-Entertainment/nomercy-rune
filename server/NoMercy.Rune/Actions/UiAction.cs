@@ -27,7 +27,7 @@ public sealed record UiAction
     /// <summary>Drawn as a dangerous choice.</summary>
     public bool? IsDestructive { get; init; }
 
-    public required NmAction Action { get; init; }
+    public required ActionData Action { get; init; }
 
     public UiAction WithTitle([ConstantExpected] string key, object? values = null) =>
         this with { Title = new(key, values) };

@@ -25,12 +25,12 @@ public class Carousel : Component<Carousel>
     /// <summary>The page with all items of this row. The client shows "See all".</summary>
     public Uri? MoreLink { get; private set; }
 
-    public IReadOnlyList<NmComponent> Items { get; private set; } = [];
+    public IReadOnlyList<ComponentData> Items { get; private set; } = [];
 
     // A row with a "See all" page is told from its neighbours by that page: NMCarousel:genres/28.
     protected override string? IdName => MoreLink?.OriginalString.Trim('/');
 
-    protected override IEnumerable<NmComponent> Children => Items;
+    protected override IEnumerable<ComponentData> Children => Items;
 
     // 2. THE OPTIONS
 
@@ -45,7 +45,7 @@ public class Carousel : Component<Carousel>
 
     /// <summary>The items. An item that is null, or has nothing to show, is skipped.</summary>
     public Carousel WithItems(IEnumerable<IComponent?> items) =>
-        With(() => Items = [.. items.Select(item => item?.Build()).OfType<NmComponent>()]);
+        With(() => Items = [.. items.Select(item => item?.Build()).OfType<ComponentData>()]);
 
     // 3. THE DEFAULTS: no buttons, no menu. A carousel without items is left out.
 

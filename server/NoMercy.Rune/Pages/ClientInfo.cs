@@ -23,7 +23,7 @@ namespace NoMercy.Rune;
 
 public sealed record ClientInfo(Account Account, Device Device, string Language, string Country);
 
-/// <summary>What an account may do. The four permissions the media server has.</summary>
+/// <summary>What an account may do. The four permissions the app has.</summary>
 public enum Permission
 {
     Owner,
@@ -63,18 +63,27 @@ public enum Input
     None, // A cast receiver: the sender holds the remote.
 }
 
-/// <summary>What the media server tells the library about a signed-in user.</summary>
+/// <summary>What the app tells the library about a signed-in user.</summary>
 public interface IAccountPermissions
 {
     IReadOnlySet<Permission> For(ClaimsPrincipal user);
 }
 
+/// <summary>For an app with clients that do not send the device header yet. It reads the device from the request in the app's old way.
+/// QueryKeys: the query keys it reads; they are not part of a slot address.</summary>
+public interface IOldClientDevice
+{
+    Device? Read(HttpRequest request);
+
+    IReadOnlySet<string> QueryKeys { get; }
+}
+
 /// <summary>Builds the ClientInfo of a request. Behind the scenes.</summary>
-public sealed class ClientInfoReader(IAccountPermissions permissions)
+public sealed class ClientInfoReader(IAccountPermissions permissions, IEnumerable<IOldClientDevice> oldClients)
 {
     // The app sends this header with every request:
-    //   NM-Device: screen=tv; input=dpad; abilities=hdr,picture_in_picture
-    public const string DeviceHeader = "NM-Device";
+    //   Rune-Device: screen=tv; input=dpad; abilities=hdr,picture_in_picture
+    public const string DeviceHeader = "Rune-Device";
 
     public ClientInfo Read(HttpContext http)
     {
@@ -94,17 +103,11 @@ public sealed class ClientInfoReader(IAccountPermissions permissions)
         return new(id, permissions.For(user));
     }
 
-    // An app that does not send the header yet gets what it gets today:
-    //   ?version=lolomo  ->  a TV with a D-pad
-    //   nothing          ->  a desktop with a pointer
-    private static Device ReadDevice(HttpRequest request)
+    // No header: the first old-client reader that gives a device wins. None: a desktop with a pointer.
+    private Device ReadDevice(HttpRequest request)
     {
         if (!request.Headers.TryGetValue(DeviceHeader, out var header))
-        {
-            bool isTv = request.Query["version"] == "lolomo";
-
-            return isTv ? new(Screen.Tv, Input.Dpad, NoAbilities) : new(Screen.Desktop, Input.Pointer, NoAbilities);
-        }
+            return oldClients.Select(reader => reader.Read(request)).OfType<Device>().FirstOrDefault() ?? new(Screen.Desktop, Input.Pointer, NoAbilities);
 
         Dictionary<string, string> fields = ParseFields(header.ToString());
 

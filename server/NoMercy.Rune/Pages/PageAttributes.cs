@@ -71,7 +71,7 @@ public interface IPageCondition
 /// The address, three ways:
 ///   [Slot]                       the page route plus the method name:  /home/ContinueWatching
 ///   [Slot("continue")]           the page route plus your own part:    /home/continue
-///   [Slot("/libraries/latest")]  your own full address:                /libraries/latest
+///   [Slot("/shelves/latest")]    your own full address:                /shelves/latest
 /// </summary>
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class SlotAttribute(string? address = null) : Attribute
@@ -126,7 +126,7 @@ public enum When
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public sealed class UpdateOnAttribute(When when, int intervalMs = 0) : Attribute, IUpdateRule
 {
-    public NmUpdate Rule =>
+    public UpdateRule Rule =>
         when == When.Interval ? new() { When = "interval", IntervalMs = intervalMs } : new() { When = "pageLoad" };
 }
 
@@ -139,12 +139,12 @@ public sealed class UpdateOnAttribute(When when, int intervalMs = 0) : Attribute
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public sealed class UpdateOnAttribute<TData> : Attribute, IUpdateRule
 {
-    public NmUpdate Rule => new() { When = "changed", Data = typeof(TData).Name };
+    public UpdateRule Rule => new() { When = "changed", Data = typeof(TData).Name };
 }
 
 public interface IUpdateRule
 {
-    NmUpdate Rule { get; }
+    UpdateRule Rule { get; }
 }
 
 /// <summary>

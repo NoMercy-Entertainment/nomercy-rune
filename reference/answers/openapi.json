@@ -65,17 +65,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -425,17 +425,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -454,17 +454,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -483,17 +483,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -512,17 +512,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -541,17 +541,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -662,17 +662,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -800,17 +800,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -860,17 +860,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -918,17 +918,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -1102,17 +1102,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -1160,17 +1160,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -1266,17 +1266,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -1324,17 +1324,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmTranslations"
+                  "$ref": "#/components/schemas/Translations"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmTranslations"
+                  "$ref": "#/components/schemas/Translations"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmTranslations"
+                  "$ref": "#/components/schemas/Translations"
                 }
               }
             }
@@ -1353,17 +1353,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -1382,17 +1382,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -1411,17 +1411,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -1440,17 +1440,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -1654,17 +1654,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -1714,17 +1714,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -1754,17 +1754,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NmSlot"
+                  "$ref": "#/components/schemas/PageSlot"
                 }
               }
             }
@@ -1972,36 +1972,13 @@
   },
   "components": {
     "schemas": {
-      "FavoriteRequest": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "nullable": true
-          },
-          "type": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "LikeRequest": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "NmChange": {
+      "Change": {
         "type": "object",
         "properties": {
           "removed": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/NmRemoved"
+              "$ref": "#/components/schemas/Removed"
             },
             "nullable": true
           },
@@ -2022,7 +1999,7 @@
         },
         "additionalProperties": false
       },
-      "NmComponent": {
+      "ComponentData": {
         "required": [
           "component",
           "props"
@@ -2039,105 +2016,25 @@
         },
         "additionalProperties": false
       },
-      "NmRemoved": {
-        "required": [
-          "shows"
-        ],
+      "FavoriteRequest": {
         "type": "object",
         "properties": {
-          "shows": {
+          "id": {
             "type": "string",
             "nullable": true
           },
-          "data": {
+          "type": {
             "type": "string",
             "nullable": true
           }
         },
         "additionalProperties": false
       },
-      "NmSlot": {
-        "required": [
-          "components",
-          "key",
-          "link"
-        ],
+      "LikeRequest": {
         "type": "object",
         "properties": {
-          "key": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "link": {
-            "type": "string",
-            "nullable": true
-          },
-          "body": {
-            "nullable": true
-          },
-          "update": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NmUpdate"
-            },
-            "nullable": true
-          },
-          "components": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NmComponent"
-            },
-            "nullable": true
-          },
-          "plugin": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "NmTranslations": {
-        "required": [
-          "language",
-          "texts"
-        ],
-        "type": "object",
-        "properties": {
-          "language": {
-            "type": "string",
-            "nullable": true
-          },
-          "texts": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "NmUpdate": {
-        "required": [
-          "when"
-        ],
-        "type": "object",
-        "properties": {
-          "when": {
-            "type": "string",
-            "nullable": true
-          },
-          "intervalMs": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "data": {
-            "type": "string",
-            "nullable": true
+          "value": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -2162,8 +2059,51 @@
           "slots": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/NmSlot"
+              "$ref": "#/components/schemas/PageSlot"
             },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PageSlot": {
+        "required": [
+          "components",
+          "key",
+          "link"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "link": {
+            "type": "string",
+            "nullable": true
+          },
+          "body": {
+            "nullable": true
+          },
+          "update": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpdateRule"
+            },
+            "nullable": true
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComponentData"
+            },
+            "nullable": true
+          },
+          "plugin": {
+            "type": "string",
             "nullable": true
           }
         },
@@ -2173,6 +2113,23 @@
         "type": "object",
         "properties": {
           "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Removed": {
+        "required": [
+          "shows"
+        ],
+        "type": "object",
+        "properties": {
+          "shows": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
             "type": "string",
             "nullable": true
           }
@@ -2205,6 +2162,49 @@
         },
         "additionalProperties": false
       },
+      "Translations": {
+        "required": [
+          "language",
+          "texts"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "nullable": true
+          },
+          "texts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateRule": {
+        "required": [
+          "when"
+        ],
+        "type": "object",
+        "properties": {
+          "when": {
+            "type": "string",
+            "nullable": true
+          },
+          "intervalMs": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "data": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "WatchListRequest": {
         "type": "object",
         "properties": {
@@ -2225,7 +2225,7 @@
             "$ref": "#/components/schemas/Text"
           },
           "change": {
-            "$ref": "#/components/schemas/NmChange"
+            "$ref": "#/components/schemas/Change"
           },
           "errors": {
             "type": "object",

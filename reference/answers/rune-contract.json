@@ -383,6 +383,40 @@
     }
   },
   "shapes": {
+    "ActionData": {
+      "fields": {
+        "body": {
+          "type": "any"
+        },
+        "confirm": {
+          "type": "text"
+        },
+        "kind": {
+          "type": "string",
+          "required": true
+        },
+        "method": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "Change": {
+      "fields": {
+        "changed": {
+          "type": "list<string>"
+        },
+        "removed": {
+          "type": "list<Removed>"
+        },
+        "updated": {
+          "type": "list<string>"
+        }
+      }
+    },
     "ColorPalette": {
       "fields": {
         "backdrop": {
@@ -447,52 +481,22 @@
         }
       }
     },
-    "NmAction": {
+    "PageAnswer": {
       "fields": {
-        "body": {
-          "type": "any"
+        "key": {
+          "type": "list<string>",
+          "required": true
         },
-        "confirm": {
+        "slots": {
+          "type": "list<PageSlot>",
+          "required": true
+        },
+        "title": {
           "type": "text"
-        },
-        "kind": {
-          "type": "string",
-          "required": true
-        },
-        "method": {
-          "type": "string"
-        },
-        "target": {
-          "type": "string",
-          "required": true
         }
       }
     },
-    "NmChange": {
-      "fields": {
-        "changed": {
-          "type": "list<string>"
-        },
-        "removed": {
-          "type": "list<NmRemoved>"
-        },
-        "updated": {
-          "type": "list<string>"
-        }
-      }
-    },
-    "NmRemoved": {
-      "fields": {
-        "data": {
-          "type": "string"
-        },
-        "shows": {
-          "type": "string",
-          "required": true
-        }
-      }
-    },
-    "NmSlot": {
+    "PageSlot": {
       "fields": {
         "body": {
           "type": "any"
@@ -513,11 +517,22 @@
           "type": "string"
         },
         "update": {
-          "type": "list<NmUpdate>"
+          "type": "list<UpdateRule>"
         }
       }
     },
-    "NmTranslations": {
+    "Removed": {
+      "fields": {
+        "data": {
+          "type": "string"
+        },
+        "shows": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "Translations": {
       "fields": {
         "language": {
           "type": "string",
@@ -529,39 +544,10 @@
         }
       }
     },
-    "NmUpdate": {
-      "fields": {
-        "data": {
-          "type": "string"
-        },
-        "intervalMs": {
-          "type": "integer"
-        },
-        "when": {
-          "type": "string",
-          "required": true
-        }
-      }
-    },
-    "PageAnswer": {
-      "fields": {
-        "key": {
-          "type": "list<string>",
-          "required": true
-        },
-        "slots": {
-          "type": "list<NmSlot>",
-          "required": true
-        },
-        "title": {
-          "type": "text"
-        }
-      }
-    },
     "UiAction": {
       "fields": {
         "action": {
-          "type": "NmAction",
+          "type": "ActionData",
           "required": true
         },
         "icon": {
@@ -582,10 +568,24 @@
         }
       }
     },
+    "UpdateRule": {
+      "fields": {
+        "data": {
+          "type": "string"
+        },
+        "intervalMs": {
+          "type": "integer"
+        },
+        "when": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
     "WriteAnswer": {
       "fields": {
         "change": {
-          "type": "NmChange"
+          "type": "Change"
         },
         "errors": {
           "type": "map<text>"

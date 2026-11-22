@@ -19,7 +19,7 @@ namespace NoMercy.Rune.Engine;
 // The library does it itself, so every server and every plugin gets the same JSON,
 // whatever its own JSON settings are. Old endpoints are not touched: they keep their own names.
 
-public static class NmJson
+public static class RuneJson
 {
     public static readonly JsonSerializerSettings Settings = new()
     {
@@ -37,14 +37,14 @@ public static class NmJson
 }
 
 /// <summary>Writes every answer of this system with the one rule above.</summary>
-internal sealed class NmJsonFilter : IResultFilter
+internal sealed class RuneJsonFilter : IResultFilter
 {
     public void OnResultExecuting(ResultExecutingContext context)
     {
-        if (context.Result is ObjectResult { Value: PageAnswer or NmSlot or WriteAnswer or NmTranslations } answer)
+        if (context.Result is ObjectResult { Value: PageAnswer or PageSlot or WriteAnswer or Translations } answer)
             context.Result = new ContentResult
             {
-                Content = NmJson.Write(answer.Value),
+                Content = RuneJson.Write(answer.Value),
                 ContentType = "application/json",
                 StatusCode = answer.StatusCode,
             };

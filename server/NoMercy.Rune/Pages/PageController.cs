@@ -31,21 +31,21 @@ public abstract class ComponentController : ControllerBase
     ///   return await Removed&lt;UserData&gt;("Item removed", MediaName.Of(type, id));
     /// </summary>
     protected Task<WriteAnswer> Removed<TData>([ConstantExpected] string message, string shows) =>
-        Answer(message, NmChange.RemovedFrom<TData>(shows));
+        Answer(message, Change.RemovedFrom<TData>(shows));
 
     /// <summary>
     /// One thing changed: a like, a rating. Every slot that shows that thing loads again. No other slot does.
     ///   return await Updated("Added to favorites", MediaName.Of(type, id));
     /// </summary>
     protected Task<WriteAnswer> Updated([ConstantExpected] string message, string shows) =>
-        Answer(message, NmChange.UpdatedThing(shows));
+        Answer(message, Change.UpdatedThing(shows));
 
     /// <summary>
     /// The data changed in a way the client cannot apply itself. Every slot with [UpdateOn&lt;TData&gt;] loads again.
     ///   return await Changed&lt;UserData&gt;("Marked as watched");
     /// </summary>
     protected Task<WriteAnswer> Changed<TData>([ConstantExpected] string message) =>
-        Answer(message, NmChange.Of<TData>());
+        Answer(message, Change.Of<TData>());
 
     /// <summary>A write that changed nothing a component shows.</summary>
     protected Task<WriteAnswer> Done([ConstantExpected] string message) =>
@@ -66,7 +66,7 @@ public abstract class ComponentController : ControllerBase
         );
 
     // The same change goes to this device (in the answer) and to the user's other devices (over the socket).
-    private async Task<WriteAnswer> Answer(string message, NmChange change)
+    private async Task<WriteAnswer> Answer(string message, Change change)
     {
         await HttpContext.RequestServices.GetRequiredService<IChangePublisher>().ToUser(ClientInfo.Account.Id, change);
 
@@ -118,13 +118,13 @@ public abstract class ComponentPage
 
 /// <summary>
 /// Tells the other devices what happened to the data.
-/// The media server plugs its event bus and its socket in here.
+/// The app plugs its event bus and its socket in here.
 /// </summary>
 public interface IChangePublisher
 {
     /// <summary>Data of one user: watch progress. To the devices of that user.</summary>
-    Task ToUser(Guid userId, NmChange change);
+    Task ToUser(Guid userId, Change change);
 
     /// <summary>Shared data: the library. To every client.</summary>
-    Task ToEveryone(NmChange change);
+    Task ToEveryone(Change change);
 }

@@ -27,7 +27,7 @@ public sealed record Text(string Key, object? Values = null, bool Translate = tr
 
 public static class Words
 {
-    /// <summary>Text that is data (a genre name, a movie title). It is shown as it is.</summary>
+    /// <summary>Text that is data (a genre name, a book title). It is shown as it is.</summary>
     public static Text Verbatim(string text) => new(text, Translate: false);
 }
 

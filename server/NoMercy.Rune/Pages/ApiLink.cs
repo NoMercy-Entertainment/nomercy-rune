@@ -15,7 +15,7 @@ namespace NoMercy.Rune;
 // NOBODY TYPES AN ADDRESS. An address is written once: in the route label of the place it leads to.
 // Everything else asks that place for its address.
 //
-//   a page                PageLink.Of<LibraryController>(library.Id)            ->  /libraries/01HANIME
+//   a page                PageLink.Of<LibraryController>(library.Id)            ->  /shelves/01HFICTION
 //   a controller          ApiLink.To<PluginPagesController>(pluginId, route)    ->  /plugins/01K0000000000000000000RD01/stations
 //   one method of it      ApiLink.Call<UserDataController>(nameof(UserDataController.RemoveContinue))
 //                                                                               ->  DELETE /userData/continue

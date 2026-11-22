@@ -47,7 +47,7 @@ public static class ComponentsSetup
         {
             options.Conventions.Add(new PageConvention());
             options.Filters.Add<PageFilter>();
-            options.Filters.Add<NmJsonFilter>();
+            options.Filters.Add<RuneJsonFilter>();
         });
     }
 }
@@ -65,13 +65,13 @@ internal sealed class PageConvention : IControllerModelConvention
             if (action.Attributes.OfType<SlotAttribute>().FirstOrDefault() is not { } slot)
                 continue;
 
-            // "/libraries/latest" is a full address. Anything else comes after the page route.
+            // "/shelves/latest" is a full address. Anything else comes after the page route.
             string route = slot.Address is { } address && address.StartsWith('/')
                 ? "/api/v{version:apiVersion}" + address
                 : slot.Address ?? action.ActionName;
 
             // For the API description (Swagger): a slot method returns a component, the answer is a slot.
-            action.Filters.Add(new ProducesResponseTypeAttribute(typeof(NmSlot), StatusCodes.Status200OK));
+            action.Filters.Add(new ProducesResponseTypeAttribute(typeof(PageSlot), StatusCodes.Status200OK));
             if (action.Attributes.OfType<NotFoundWhenEmptyAttribute>().Any())
                 action.Filters.Add(new ProducesResponseTypeAttribute(typeof(WriteAnswer), StatusCodes.Status404NotFound));
 
@@ -133,10 +133,10 @@ internal sealed class PageFilter : IAsyncActionFilter
         }
 
         // A slot that was asked for alone answers as a slot.
-        if (!askedAlone || done.Result is not ObjectResult answer || answer.Value is NmSlot)
+        if (!askedAlone || done.Result is not ObjectResult answer || answer.Value is PageSlot)
             return;
 
-        NmSlot slot = PageRenderer.ToSlot(answer.Value, link, method!, PageRenderer.BodyOf(method!, context.ActionArguments));
+        PageSlot slot = PageRenderer.ToSlot(answer.Value, link, method!, PageRenderer.BodyOf(method!, context.ActionArguments));
 
         done.Result = PageRenderer.IsMissing(slot, method!) ? PageRenderer.NotFound() : new OkObjectResult(slot);
     }
@@ -151,9 +151,9 @@ public sealed class PageRenderer(ClientInfo client)
     {
         // A slot address comes after the route of the controller: [Page("setup")] + [Slot("navigation/music")].
         string pageLink = LinkOf(page.HttpContext);
-        // A page with an id: [Page("tv/{id}")] + the id of this request -> /tv/37136
+        // A page with an id: [Page("book/{id}")] + the id of this request -> /book/42
         string controllerLink = PageLink.Of(page.GetType(), page.RouteData.Values).OriginalString;
-        List<NmSlot> answer = [];
+        List<PageSlot> answer = [];
 
         foreach (Delegate slot in slots)
         {
@@ -163,7 +163,7 @@ public sealed class PageRenderer(ClientInfo client)
                 continue;
 
             object? result = await Call(slot.Method, slot.Target, arguments);
-            NmSlot filled = ToSlot(result, LinkOf(controllerLink, slot.Method) + QueryOf(page.HttpContext), slot.Method, BodyOf(slot.Method, arguments));
+            PageSlot filled = ToSlot(result, LinkOf(controllerLink, slot.Method) + QueryOf(page.HttpContext), slot.Method, BodyOf(slot.Method, arguments));
 
             // The slot the page is about has nothing: the page does not exist. Stop here.
             if (IsMissing(filled, slot.Method))
@@ -183,8 +183,9 @@ public sealed class PageRenderer(ClientInfo client)
 
     internal static string QueryOf(HttpContext http)
     {
+        HashSet<string> notAddress = ["after", .. http.RequestServices.GetServices<IOldClientDevice>().SelectMany(reader => reader.QueryKeys)];
         IEnumerable<string> asked = http
-            .Request.Query.Where(pair => pair.Key != "after" && pair.Key != "version")
+            .Request.Query.Where(pair => !notAddress.Contains(pair.Key))
             .OrderBy(pair => pair.Key, StringComparer.Ordinal)
             .Select(pair => $"{Uri.EscapeDataString(pair.Key)}={Uri.EscapeDataString(pair.Value.ToString())}");
 
@@ -199,7 +200,7 @@ public sealed class PageRenderer(ClientInfo client)
     {
         page.AskedBy(client, mount);
         string link = "/" + string.Join('/', http.Request.Path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries).Skip(2));
-        List<NmSlot> slots = [];
+        List<PageSlot> slots = [];
 
         foreach (MethodInfo slot in SlotsOf(page))
         {
@@ -211,7 +212,7 @@ public sealed class PageRenderer(ClientInfo client)
     }
 
     /// <summary>One slot of a plugin page, asked alone. Null: the page has no slot with that name.</summary>
-    public async Task<NmSlot?> PluginSlot(ComponentPage page, string plugin, Uri mount, string name, HttpContext http)
+    public async Task<PageSlot?> PluginSlot(ComponentPage page, string plugin, Uri mount, string name, HttpContext http)
     {
         page.AskedBy(client, mount);
         MethodInfo? slot = SlotsOf(page).FirstOrDefault(method => (method.GetCustomAttribute<SlotAttribute>()!.Address ?? method.Name) == name);
@@ -242,7 +243,7 @@ public sealed class PageRenderer(ClientInfo client)
     // /search/Results?query=game -> ["search", "Results", "query=game"]
     private static string[] KeyOf(string link) => link.Split(['/', '?', '&'], StringSplitOptions.RemoveEmptyEntries);
 
-    internal static bool IsMissing(NmSlot slot, MethodInfo method) =>
+    internal static bool IsMissing(PageSlot slot, MethodInfo method) =>
         slot.Components.Count == 0 && method.GetCustomAttribute<NotFoundWhenEmptyAttribute>() is not null;
 
     /// <summary>
@@ -298,14 +299,14 @@ public sealed class PageRenderer(ClientInfo client)
             ? body
             : null;
 
-    internal static NmSlot ToSlot(object? result, string link, MethodInfo method, object? body = null)
+    internal static PageSlot ToSlot(object? result, string link, MethodInfo method, object? body = null)
     {
-        List<NmUpdate> rules = [.. method.GetCustomAttributes().OfType<IUpdateRule>().Select(rule => rule.Rule)];
+        List<UpdateRule> rules = [.. method.GetCustomAttributes().OfType<IUpdateRule>().Select(rule => rule.Rule)];
 
-        List<NmComponent> components = result switch
+        List<ComponentData> components = result switch
         {
-            IComponent one => [.. new[] { one.Build() }.OfType<NmComponent>()],
-            IEnumerable<IComponent?> many => [.. many.Select(component => component?.Build()).OfType<NmComponent>()],
+            IComponent one => [.. new[] { one.Build() }.OfType<ComponentData>()],
+            IEnumerable<IComponent?> many => [.. many.Select(component => component?.Build()).OfType<ComponentData>()],
             _ => [],
         };
 
@@ -322,7 +323,7 @@ public sealed class PageRenderer(ClientInfo client)
         return new()
         {
             // What was asked is part of the key, so the app keeps the results of two searches apart.
-            Key = body is null ? KeyOf(link) : [.. KeyOf(link), NmJson.Write(body)],
+            Key = body is null ? KeyOf(link) : [.. KeyOf(link), RuneJson.Write(body)],
             Link = link,
             Body = body,
             Update = rules.Count > 0 ? rules : null,

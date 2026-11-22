@@ -18,7 +18,7 @@ namespace NoMercy.Rune.Engine;
 // what goes over the wire: every component with its fields, and every shape a field can hold.
 // The Kotlin and the TypeScript library are made from that file. Nobody writes a field a second time.
 //
-//   "NMCard": { "fields": { "title": { "type": "string", "required": true }, "year": { "type": "integer" } } }
+//   "Tile": { "fields": { "title": { "type": "string", "required": true }, "year": { "type": "integer" } } }
 //
 // A type is one of:
 //   string, integer, number, boolean, dateTime, any
@@ -47,7 +47,7 @@ public static class ContractManifest
         }
 
         // The answers themselves: a page, a slot, the answer of a write, the texts.
-        foreach (Type answer in new[] { typeof(PageAnswer), typeof(NmSlot), typeof(NmComponent), typeof(WriteAnswer), typeof(NmTranslations) })
+        foreach (Type answer in new[] { typeof(PageAnswer), typeof(PageSlot), typeof(ComponentData), typeof(WriteAnswer), typeof(Translations) })
             NameOf(answer, shapes);
 
         return JsonConvert.SerializeObject(
@@ -100,7 +100,7 @@ public static class ContractManifest
             return "dateTime";
         if (type == typeof(Text))
             return "text";
-        if (type == typeof(NmComponent))
+        if (type == typeof(ComponentData))
             return "component";
         if (type == typeof(object))
             return "any";

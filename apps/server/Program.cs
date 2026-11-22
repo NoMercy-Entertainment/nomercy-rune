@@ -60,6 +60,7 @@ builder.Services.Configure<RouteOptions>(routes => routes.ConstraintMap["apiVers
 builder.Services.AddAuthentication("Test").AddScheme<AuthenticationSchemeOptions, TestAuth>("Test", null);
 builder.Services.AddAuthorization(auth => auth.AddPolicy("MediaAccess", policy => policy.RequireAuthenticatedUser()));
 builder.Services.AddSingleton<IAccountPermissions, TestPermissions>();
+builder.Services.AddSingleton<IOldClientDevice, NoMercy.Api.Components.LolomoDevice>();
 builder.Services.AddSingleton<RecordingPublisher>();
 builder.Services.AddSingleton<IChangePublisher>(services => services.GetRequiredService<RecordingPublisher>());
 builder.Services.AddSingleton<HomeRepository>();
@@ -116,7 +117,7 @@ async Task Save(string file, HttpMethod method, string path, string? device = nu
     if (country is not null)
         request.Headers.Add("country", country);
     if (device is not null)
-        request.Headers.Add("NM-Device", device);
+        request.Headers.Add("Rune-Device", device);
     if (body is not null)
         request.Content = new StringContent(body, Encoding.UTF8, "application/json");
 
@@ -226,7 +227,7 @@ await Save("openapi.json", HttpMethod.Get, "/swagger/v1/swagger.json");
 
 // The contract as one file, made from the C# types. The Kotlin and TypeScript libraries are made from it.
 await File.WriteAllTextAsync(
-    Path.Combine(output, "nm-contract.manifest.json"),
+    Path.Combine(output, "rune-contract.json"),
     ContractManifest.Write(typeof(NoMercy.Api.Components.Links).Assembly).ReplaceLineEndings("\n") + "\n");
 
 RecordingPublisher publisher = app.Services.GetRequiredService<RecordingPublisher>();
@@ -291,15 +292,15 @@ internal sealed class RecordingPublisher : IChangePublisher
 {
     public List<string> Sent { get; } = [];
 
-    public Task ToUser(Guid userId, NmChange change)
+    public Task ToUser(Guid userId, Change change)
     {
-        Sent.Add("to this user's devices: " + NmJson.Write(change));
+        Sent.Add("to this user's devices: " + RuneJson.Write(change));
         return Task.CompletedTask;
     }
 
-    public Task ToEveryone(NmChange change)
+    public Task ToEveryone(Change change)
     {
-        Sent.Add("to every client:        " + NmJson.Write(change));
+        Sent.Add("to every client:        " + RuneJson.Write(change));
         return Task.CompletedTask;
     }
 }

@@ -10,7 +10,7 @@
 //
 // Usage: node check-contract.mjs <answers folder> [contract file]
 //
-// The contract file is <answers folder>/nm-contract.manifest.json, or the second argument. For every other answer:
+// The contract file is <answers folder>/rune-contract.json, or the second argument. For every other answer:
 //   - a component name must be in the contract
 //   - every field must be in the contract, with the right type
 //   - every required field must be there
@@ -38,7 +38,7 @@ const readJson = file =>
         typeof value === 'number' && /[.eE]/.test(context.source) ? new Fraction(value) : value);
 
 const answers = process.argv[2];
-const manifestFile = process.argv[3] ?? join(answers, 'nm-contract.manifest.json');
+const manifestFile = process.argv[3] ?? join(answers, 'rune-contract.json');
 const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
 const { components, shapes } = manifest;
 const failures = [];
@@ -118,14 +118,14 @@ function check(value, kind, where) {
 function shapeOf(answer) {
     if (!isObject(answer)) return null;
     if ('slots' in answer) return 'PageAnswer';
-    if ('components' in answer) return 'NmSlot';
-    if ('texts' in answer) return 'NmTranslations';
+    if ('components' in answer) return 'PageSlot';
+    if ('texts' in answer) return 'Translations';
     if ('status' in answer) return 'WriteAnswer';
     return null;
 }
 
 const files = readdirSync(answers)
-    .filter(name => name.endsWith('.json') && !name.startsWith('openapi') && !name.startsWith('nm-contract'))
+    .filter(name => name.endsWith('.json') && !name.startsWith('openapi') && !name.startsWith('rune-contract'))
     .sort();
 
 for (const name of files) {
