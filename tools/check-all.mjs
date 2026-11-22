@@ -14,6 +14,8 @@
 // 2. The reference: a fresh run of every page gives the same answers, byte for byte.
 // 3. The answers follow the rules: ids, empty slots, text keys, action ids, the contract, no typed addresses.
 // 4. The engine names no component of the NoMercy set.
+// 5. The generated TypeScript types are what the generator makes today.
+// 6. The web client passes its own checks and tests.
 
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -36,6 +38,8 @@ const STEPS = [
     ['no typed addresses in the library', tool('check-no-typed-addresses.mjs', 'server/NoMercy.Rune')],
     ['no typed addresses in the pages', tool('check-no-typed-addresses.mjs', 'reference/pages')],
     ['the engine names no component', tool('check-engine-is-generic.mjs', 'server/NoMercy.Rune')],
+    ['the generated types are current', tool('check-generated-types.mjs')],
+    ['the web client', tool('check-web-client.mjs')],
 ];
 
 const failed = [];

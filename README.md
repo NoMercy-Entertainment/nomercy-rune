@@ -20,7 +20,8 @@ Status: in development. Nothing is published yet.
 | `tests/` | Plain test components and the abilities page. They prove each ability on a component that is not NoMercy. |
 | `abilities.tsv` | The list of every ability, and the answer that shows it. |
 | `apps/server/` | The dev server. It runs the reference and test pages with fake data. |
-| `tools/` | The checks. Node only (`.mjs`), no packages to install. |
+| `clients/web/core/` | The web client: reads every answer, with types made from a set's contract file. |
+| `tools/` | The checks and the type generator. Node only (`.mjs`), no packages to install. |
 
 ## Check your change
 
@@ -30,7 +31,7 @@ You need the .NET 10 SDK and Node 22 or newer.
 node tools/check-all.mjs
 ```
 
-It runs 11 checks in a few seconds. The most important one is the reference check.
+It runs 13 checks in a few seconds. The most important one is the reference check.
 It builds the dev server, asks every reference page again, and compares each answer byte for byte with the frozen answer.
 
 - You changed how the code reads, and not what it does: every check passes.
@@ -55,6 +56,17 @@ The answers come from `tests/pages/AbilitiesPage.cs`, built with plain component
 `tools/check-abilities.mjs` reads the list and the contract file.
 
 The rule: a new ability needs a row and a test.
+
+## The web client
+
+`clients/web/core/` is a TypeScript package (`@nomercy-entertainment/rune`) with no framework in it.
+It holds what every set shares (page, slot, action, the four abilities) and reads any answer against a contract file.
+A set's types are generated, never typed:
+
+```
+node tools/generate-types.mjs <contract.json> <out.ts>
+cd clients/web/core && npm ci && npm run check && npm test
+```
 
 ## Look at the pages
 
