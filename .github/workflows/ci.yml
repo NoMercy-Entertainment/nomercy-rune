@@ -25,6 +25,13 @@ jobs:
         with:
           node-version: 24
 
+      # The tests of the Vue layer run in a headless Chromium: it needs its system libraries.
+      - name: Chromium for the Vue layer tests
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+        working-directory: clients/web/vue
+
       # The library builds alone, every page gives the frozen answer, and the answers follow the rules.
       - name: Every check
         run: node tools/check-all.mjs

@@ -22,6 +22,7 @@ async function mountTile(answer = slots.interactions): Promise<Page> {
   await vi.waitFor(() => {
     expect(page.triggers).toContain('visible');
   });
+
   page.triggers.length = 0;
 
   return page;
@@ -115,9 +116,11 @@ describe('the triggers of a component', () => {
   it('trigger.hover: the pointer resting on it runs the action', async () => {
     const page = await mountTile();
 
+    await userEvent.unhover(element(TILE));
+    page.triggers.length = 0;
     await userEvent.hover(element(TILE));
 
-    expect(page.triggers).toContain('hover');
+    expect(page.triggers).toEqual(['hover']);
   });
 
   it('trigger.visible: it runs once when the component scrolls into view', async () => {
@@ -126,6 +129,7 @@ describe('the triggers of a component', () => {
     await vi.waitFor(() => {
       expect(page.triggers).toContain('visible');
     });
+
     await wait(150);
 
     expect(page.triggers.filter((trigger) => trigger === 'visible')).toHaveLength(1);
@@ -161,8 +165,17 @@ describe('the triggers of a component', () => {
     const page = await mountTile();
     const tile = element(TILE);
 
-    tile.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }));
-    tile.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }));
+    tile.dispatchEvent(new DragEvent('dragover', {
+      bubbles: true,
+      cancelable: true,
+      dataTransfer: new DataTransfer(),
+    }));
+
+    tile.dispatchEvent(new DragEvent('drop', {
+      bubbles: true,
+      cancelable: true,
+      dataTransfer: new DataTransfer(),
+    }));
 
     expect(page.triggers).toContain('drop');
   });

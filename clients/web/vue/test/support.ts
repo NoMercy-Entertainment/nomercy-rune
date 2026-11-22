@@ -1,5 +1,5 @@
 import type { RuneClient, RuneJson, Text, Transport } from '@nomercy-entertainment/rune';
-import { parseRune, readContract } from '@nomercy-entertainment/rune';
+import { Fraction, parseRune, readContract } from '@nomercy-entertainment/rune';
 import { createRegistry } from '../src/registry.ts';
 import { mountRune, type MountedRune } from '../src/testing.ts';
 import accessibilityText from '../../../../reference/answers/abilities.accessibility.json?raw';
@@ -30,7 +30,7 @@ export function withProps(node: Json, id: string, change: Readonly<Record<string
   if (Array.isArray(node))
     return node.map((item: Json) => withProps(item, id, change));
 
-  if (!isObject(node))
+  if (!isObject(node) || node instanceof Fraction)
     return node;
 
   const entries = Object.entries(node).map(([name, value]) => [
@@ -79,7 +79,7 @@ export interface Recorder {
 // A fake server for the writes a test makes: the answers are by "METHOD url".
 export function recorder(
   routes: Readonly<Record<string, { readonly status: number; readonly json: Json }>> = {},
-): Recorder {
+) {
   const requests: { method: string; url: string }[] = [];
 
   return {
@@ -89,12 +89,13 @@ export function recorder(
 
       return routes[`${request.method} ${request.url}`] ?? { status: 404, json: { status: 'error' } };
     },
-  };
+  } as const satisfies Recorder;
 }
 
-export const translate = (text: Text): string => typeof text === 'string'
-  ? text
-  : `t:${text.key}`;
+export const translate = (text: Text): string =>
+  typeof text === 'string'
+    ? text
+    : `t:${text.key}`;
 
 export interface Page extends MountedRune {
   readonly requests: Recorder['requests'];
@@ -127,6 +128,7 @@ export async function mountPage(
       client.onNavigate((_target, context) => {
         triggers.push(String(context.trigger));
       });
+
       prepare(client);
     },
   });
@@ -146,6 +148,7 @@ export function unmountAll(): void {
   }
 
   mounted = [];
+  window.scrollTo(0, 0);
 }
 
 export function element(id: string): HTMLElement {

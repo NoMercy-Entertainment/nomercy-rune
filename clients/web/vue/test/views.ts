@@ -12,8 +12,6 @@ interface TileProps extends BaseProps {
   readonly title?: Text;
 }
 
-interface InputProps extends TileProps {}
-
 export const TestTile = defineComponent((props: { props: TileProps }) => {
   const { translate } = useRune();
   const { attrs, listeners } = useAbilities(() => props.props, OPTIONS);
@@ -32,15 +30,15 @@ export const TestGroup = defineComponent((props: { props: TileProps }, { slots }
     const nodes: VNode[] = [...slots.items?.() ?? []];
 
     if (props.props.on?.nearEnd !== undefined) {
-      nodes.push(h('div', { 'data-spacer': '', 'style': 'height: 3000px' }));
-      nodes.push(h('div', { 'data-sentinel': '', 'ref': state.sentinel }));
+      nodes.push(h('div', { 'data-spacer': '', style: 'height: 3000px' }));
+      nodes.push(h('div', { 'data-sentinel': '', ref: state.sentinel }));
     }
 
     return h('form', { ...attrs.value, ...listeners.value }, nodes);
   };
 }, { props: ['props'] });
 
-export const TestInput = defineComponent((props: { props: InputProps }) => {
+export const TestInput = defineComponent((props: { props: TileProps }) => {
   const { translate } = useRune();
   const { attrs, listeners, field } = useAbilities(() => props.props, OPTIONS);
 
@@ -52,29 +50,33 @@ export const TestInput = defineComponent((props: { props: InputProps }) => {
       ? value
       : [value];
 
-    const element = semantics.value.element === 'select'
-      ? h('select', control, field.options.value.map((option) => h('option', {
-          value: option.value,
-          selected: chosen.includes(option.value),
-          disabled: option.disabled,
-        }, option.label)))
-      : semantics.value.element === 'textarea'
-        ? h('textarea', { ...control, value })
-        : h('input', semantics.value.inputType === 'checkbox'
-            ? { ...control, checked: value === true }
-            : semantics.value.inputType === 'file'
-              ? control
-              : { ...control, value });
+    const options = field.options.value.map((option) => h('option', {
+      value: option.value,
+      selected: chosen.includes(option.value),
+      disabled: option.disabled,
+    }, option.label));
+    const { element, inputType } = semantics.value;
+    const bound = inputType === 'checkbox'
+      ? { ...control, checked: value === true }
+      : { ...control, value };
 
-    return h('div', [
-      h('span', props.props.title === undefined
-        ? ''
-        : translate(props.props.title)),
-      element,
-      h('output', {
-        'data-errors': field.errors.value.map((error) => error.rule).join(','),
-        'data-value': JSON.stringify(value),
-      }, field.errors.value.map((error) => error.message ?? '').join('')),
-    ]);
+    // The kit picks the element: the binding only says which kind it is.
+    const drawn = element === 'select'
+      ? h('select', control, options)
+      : h(element, inputType === 'file'
+          ? control
+          : bound);
+    const errors = field.errors.value;
+
+    const title = props.props.title === undefined
+      ? ''
+      : translate(props.props.title);
+
+    const output = h('output', {
+      'data-errors': errors.map((error) => error.rule).join(','),
+      'data-value': JSON.stringify(value),
+    }, errors.map((error) => error.message ?? '').join(''));
+
+    return h('div', [h('span', title), drawn, output]);
   };
 }, { props: ['props'] });

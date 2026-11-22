@@ -1,0 +1,159 @@
+// -----------------------------------------------------------------------------
+//  Copyright (c) NoMercy Entertainment
+//
+//  Licensed under the Apache License, Version 2.0. See LICENSE for details.
+//
+//  SPDX-License-Identifier: Apache-2.0
+// -----------------------------------------------------------------------------
+
+import type {
+  JsonValue,
+  PageSnapshot,
+  PageStore,
+  ReadComponent,
+  ReadSlot,
+} from '@nomercy-entertainment/rune';
+import {
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  onScopeDispose,
+  shallowRef,
+  watch,
+  type ShallowRef,
+  type VNode,
+} from 'vue';
+import { useRune } from './plugin.ts';
+
+type JsonRecord = { readonly [key: string]: JsonValue };
+
+const isRecord = (value: JsonValue | undefined): value is JsonRecord =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+// A component inside the props of another: { component, props }, read by the store or not.
+function asComponent(value: JsonValue | undefined): ReadComponent | undefined {
+  if (!isRecord(value))
+    return undefined;
+
+  const { component, props, known, usable } = value;
+
+  if (typeof component !== 'string' || !isRecord(props))
+    return undefined;
+
+  return known === false
+    ? {
+        component,
+        props,
+        known: false,
+      }
+    : {
+        component,
+        props,
+        known: true,
+        usable: usable !== false,
+      };
+}
+
+// The components a prop holds: one component, or a list of them. Nothing when the prop holds something else.
+function componentsOf(value: JsonValue | undefined): readonly ReadComponent[] | undefined {
+  const one = asComponent(value);
+
+  if (one !== undefined)
+    return [one];
+
+  if (!Array.isArray(value) || value.length === 0)
+    return undefined;
+
+  const all = value.map(asComponent);
+  const found = all.filter((item) => item !== undefined);
+
+  return found.length === all.length
+    ? found
+    : undefined;
+}
+
+const keyOf = (data: ReadComponent, index: number): string | number => {
+  const { id } = data.props;
+
+  return typeof id === 'string'
+    ? id
+    : index;
+};
+
+// The snapshot of the page store as a ref that follows it.
+export function usePageSnapshot(store: PageStore): ShallowRef<PageSnapshot> {
+  const snapshot = shallowRef(store.getSnapshot());
+
+  onScopeDispose(store.subscribe((next) => {
+    snapshot.value = next;
+  }));
+
+  return snapshot;
+}
+
+// One component from the store. It finds the view in the registry and gives it `props`; a prop that
+// holds components becomes a slot of the view with the name of the prop.
+export const RuneNode = defineComponent((props: { data: ReadComponent }) => {
+  const { registry } = useRune();
+
+  return () => {
+    const { data } = props;
+    const usable = data.known && data.usable && registry.has(data.component);
+
+    if (!usable) {
+      return h(registry.fallbackView(), { component: data.component, props: data.props });
+    }
+
+    const slots = Object.fromEntries(Object.entries(data.props).flatMap(([name, value]) => {
+      const children = componentsOf(value);
+
+      return children === undefined
+        ? []
+        : [[name, (): VNode[] => children.map((child, index) =>
+            h(RuneNode, { data: child, key: keyOf(child, index) }))]];
+    }));
+
+    return h(registry.resolve(data.component), { props: data.props }, slots);
+  };
+}, { props: ['data'] });
+
+// The components of one slot, each on its id.
+export const RuneSlot = defineComponent((props: { slot: ReadSlot }) => () =>
+  props.slot.components.map((data, index) => h(RuneNode, { data, key: keyOf(data, index) })), { props: ['slot'] });
+
+// A page: opens its link on mount, calls `shown`, and closes on unmount.
+// Slots: `loading` while there is no page, `failed` with `{ message, retry }` when it did not open.
+export const RunePage = defineComponent((props: { link: string }, { slots }) => {
+  const { client } = useRune();
+  const snapshot = usePageSnapshot(client.store);
+
+  const open = async (link: string): Promise<void> => {
+    await client.open(link);
+    await client.shown();
+  };
+
+  onMounted(() => {
+    void open(props.link);
+  });
+
+  watch(() => props.link, (link) => {
+    void open(link);
+  });
+
+  onBeforeUnmount(() => {
+    client.close();
+  });
+
+  return () => {
+    const { page, state } = snapshot.value;
+
+    if (page !== undefined) {
+      return page.slots.map((slot) => h(RuneSlot, { slot, key: slot.link }));
+    }
+
+    return state.status === 'failed'
+      ? slots.failed?.({ message: state.message, retry: state.retry })
+      : slots.loading?.();
+  };
+}, { props: ['link'] });

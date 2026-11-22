@@ -22,7 +22,8 @@ import {
 import { TestGroup, TestTile } from './views.ts';
 
 const FOCUS_ITEM = '/abilities/focus#TestGroup/TestTile:item/';
-const stubClock = (): Clock<number> & { readonly active: () => number } => {
+
+const stubClock = () => {
   const timers = new Set<number>();
   let next = 1;
 
@@ -37,7 +38,7 @@ const stubClock = (): Clock<number> & { readonly active: () => number } => {
       timers.delete(handle);
     },
     active: () => timers.size,
-  };
+  } as const satisfies Clock<number> & { readonly active: () => number };
 };
 
 interface Setup {
@@ -47,9 +48,13 @@ interface Setup {
   readonly registry: ReturnType<typeof createRegistry>;
 }
 
-function setup(transport: Transport): Setup {
+function setup(transport: Transport) {
   const clock = stubClock();
-  const client = createRuneClient({ transport, contract, clock });
+  const client = createRuneClient({
+    transport,
+    contract,
+    clock,
+  });
   const registry = createRegistry();
 
   registry.register('TestTile', TestTile);
@@ -59,8 +64,12 @@ function setup(transport: Transport): Setup {
     client,
     clock,
     registry,
-    plugin: createRune({ client, registry, translate }),
-  };
+    plugin: createRune({
+      client,
+      registry,
+      translate,
+    }),
+  } as const satisfies Setup;
 }
 
 afterEach(unmountAll);
@@ -182,6 +191,12 @@ describe('the page view', () => {
 });
 
 describe('the node view', () => {
+  it('id: the id of a component is the id of its element', async () => {
+    await mountPage(pageOf(slots.accessibility));
+
+    expect(element('/abilities/accessibility#TestTile:item/1').textContent).toBe('First tile');
+  });
+
   it('draws a component that is unknown with the fallback and reports it once', async () => {
     const unknown = { component: 'Nothing', props: { id: '/x#Nothing' } };
     const { plugin, client } = setup(async () => ({
@@ -212,7 +227,7 @@ describe('the node view', () => {
   it('keeps the component of a list on its id when the list changes', async () => {
     const { client } = await mountPage(pageOf(slots.focus));
     const second = element(`${FOCUS_ITEM}2`);
-    const items = itemsOf(slots.focus).toReversed();
+    const items = itemsOf(slots.focus).reverse();
     const reversed = withProps(slots.focus, '/abilities/focus#TestGroup', { items });
 
     client.store.replaceSlot(reversed);

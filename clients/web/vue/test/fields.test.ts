@@ -1,5 +1,6 @@
 import { userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { validateField } from '../src/index.ts';
 import {
   emptyNameAnswer,
   mountPage,
@@ -118,9 +119,9 @@ describe('the value of a component', () => {
 
     expect(named('name').getAttribute('maxlength')).toBe('20');
 
-    await fillAndLeave('name', 'a'.repeat(21));
-
-    expect(errorsOf('name')).toBe('maxLength');
+    // The browser stops the user at the limit: the rule is for a value that comes from elsewhere.
+    expect(validateField({ name: 'name', maxLength: 20 }, 'a'.repeat(21))).toEqual(['maxLength']);
+    expect(validateField({ name: 'name', maxLength: 20 }, 'a'.repeat(20))).toEqual([]);
   });
 
   it('field.pattern: the attribute is set and text that does not fit is an error', async () => {
@@ -186,6 +187,7 @@ describe('the value of a component', () => {
       'Second choice',
       'Third choice',
     ]);
+
     expect(options.map((option) => option.disabled)).toEqual([false, false, true]);
   });
 
@@ -193,6 +195,20 @@ describe('the value of a component', () => {
     await mountFields();
 
     expect(named('upload').getAttribute('accept')).toBe('image/*');
+  });
+
+  it('field.type: a type of the app that the layer does not know is one line of text', async () => {
+    const field = {
+      name: 'name',
+      type: 'custom',
+      value: 'x',
+    };
+
+    const answer = withProps(slots.fields, NAME_INPUT, { field });
+
+    await mountPage(pageOf(answer));
+
+    expectKind('name', 'input', 'text');
   });
 
   it('field.type.text: one line of text is an input of type text', async () => {
@@ -295,7 +311,11 @@ describe('the value of a component', () => {
   });
 
   it('errors: a text for a wrong field is put on the field of that name', async () => {
-    const send = { kind: 'request', target: '/music/playlists', method: 'POST' };
+    const send = {
+      kind: 'request',
+      target: '/music/playlists',
+      method: 'POST',
+    };
     const answer = withProps(slots.fields, GROUP, { on: { submit: send } });
     const page = await mountPage(pageOf(answer), {
       'POST /music/playlists': { status: 422, json: emptyNameAnswer },

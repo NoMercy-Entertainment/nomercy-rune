@@ -16,8 +16,8 @@
 //    file names in its "base" entry, has a row
 // 3. no id twice
 // 4. a component that has "on" or focus.focusable true has a11y.label: a screen reader must be able to name it
-// 5. a row with a client test ('web-core:<test file>#<ability id>') names a test file in clients/web/core/test
-//    that exists and has a test whose name holds the ability id
+// 5. a row with a client test ('web-core:<test file>#<ability id>' or 'web-vue:<test file>#<ability id>') names a
+//    test file in clients/web/core/test or clients/web/vue/test that exists and has a test whose name holds the ability id
 // Prints the counts and every failure. Exit code 1 on a failure.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -85,30 +85,34 @@ for (const row of rows) {
 }
 
 // 1b. every client test named in the list exists, and has the ability id in a test name
-const CLIENT_TESTS = join(ROOT, 'clients', 'web', 'core', 'test');
+const CLIENT_TESTS = {
+    'web-core': join(ROOT, 'clients', 'web', 'core', 'test'),
+    'web-vue': join(ROOT, 'clients', 'web', 'vue', 'test'),
+};
 const testTitles = new Map();
-const titlesOf = file => {
-    if (!testTitles.has(file)) {
-        const path = join(CLIENT_TESTS, file);
+const titlesOf = (client, file) => {
+    const key = `${client}:${file}`;
+    if (!testTitles.has(key)) {
+        const path = join(CLIENT_TESTS[client], file);
         const text = existsSync(path) ? readFileSync(path, 'utf8') : null;
-        testTitles.set(file, text === null ? null : [...text.matchAll(/\b(?:it|test)\s*\(\s*(['"`])(.*?)\1/g)].map(match => match[2]));
+        testTitles.set(key, text === null ? null : [...text.matchAll(/\b(?:it|test)\s*\(\s*(['"`])(.*?)\1/g)].map(match => match[2]));
     }
-    return testTitles.get(file);
+    return testTitles.get(key);
 };
 let withClientTest = 0;
 for (const row of rows) {
     if (row.clientTest === '-') continue;
-    const match = /^web-core:([^#]+)#(.+)$/.exec(row.clientTest ?? '');
+    const match = /^(web-core|web-vue):([^#]+)#(.+)$/.exec(row.clientTest ?? '');
     if (match === null) {
-        failures.push(`${row.id}: the client test '${row.clientTest}' is not 'web-core:<test file>#<ability id>'`);
+        failures.push(`${row.id}: the client test '${row.clientTest}' is not 'web-core:<test file>#<ability id>' or 'web-vue:<test file>#<ability id>'`);
         continue;
     }
-    const [, file, id] = match;
-    const titles = titlesOf(file);
+    const [, client, file, id] = match;
+    const titles = titlesOf(client, file);
     // The id is a whole word of the title: 'change.changed' is not found in 'update.changed'.
     const named = new RegExp(`(?<![\\w.])${id.replaceAll('.', '\\.')}(?![\\w.])`);
     if (id !== row.id) failures.push(`${row.id}: the client test names '${id}', not the ability`);
-    else if (titles === null) failures.push(`${row.id}: the test file '${file}' does not exist in clients/web/core/test`);
+    else if (titles === null) failures.push(`${row.id}: the test file '${file}' does not exist in ${client === 'web-vue' ? 'clients/web/vue/test' : 'clients/web/core/test'}`);
     else if (!titles.some(title => named.test(title))) failures.push(`${row.id}: no test in ${file} has '${id}' in its name`);
     else withClientTest += 1;
 }

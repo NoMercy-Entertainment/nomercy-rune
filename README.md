@@ -21,6 +21,7 @@ Status: in development. Nothing is published yet.
 | `abilities.tsv` | The list of every ability, and the answer that shows it. |
 | `apps/server/` | The dev server. It runs the reference and test pages with fake data. |
 | `clients/web/core/` | The web client: reads every answer, with types made from a set's contract file. |
+| `clients/web/vue/` | The Vue layer: a registry, page and slot views, and one binding for the four abilities. No looks. |
 | `tools/` | The checks and the type generator. Node only (`.mjs`), no packages to install. |
 
 ## Check your change
@@ -79,6 +80,23 @@ The behavior under every view lives once, in plain TypeScript with no DOM and no
 - Time and network are passed in: the `transport` and the `clock` are arguments. The package starts no timer and sends no request itself.
 - A slow answer that comes after a later one is dropped. A failed load keeps the old content and gives a `retry()`.
 - Each ability this proves has a test named with its id in `clients/web/core/test/runtime.test.ts`; `abilities.tsv` points to it.
+
+## The Vue layer
+
+`clients/web/vue/` is `@nomercy-entertainment/rune-vue`. It draws any component set from a server answer, and it has no looks:
+no color, no size, no component of its own. A kit (buttons, inputs) is built on top of it.
+
+- `createRegistry()` maps a wire name to a Vue view. `fallback(view)` sets the view for an unknown or unusable component.
+- `createRune({ client, registry, translate })` is the Vue plugin. `useRune()` gives the three back.
+- `RunePage` (prop `link`, slots `loading` and `failed`), `RuneSlot` and `RuneNode` draw the page from the store.
+  A prop that holds components becomes a slot of the view with the name of the prop.
+- `useAbilities(() => props.props)` gives `{ attrs, listeners, field, state }` for the root element of a view:
+  every trigger of `on`, every aria attribute of `a11y`, the focus rules, and the value, rules and errors of a `field`.
+  No kit view writes its own listener or aria attribute. The four parts are exported alone: `useInteractions`, `useA11y`, `useFocus`, `useField`.
+- `@nomercy-entertainment/rune-vue/testing` has `mountRune({ answer, contract, registry, transport })` for the tests of a kit.
+- The tests run in a real headless Chromium (vitest browser mode): `cd clients/web/vue && npm ci && npm run check && npm test`.
+
+The rule: this package has no looks. It names no component and draws no element of its own.
 
 ## Look at the pages
 

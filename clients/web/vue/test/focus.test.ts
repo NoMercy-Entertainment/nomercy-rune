@@ -9,6 +9,7 @@ import {
   unmountAll,
   withProps,
   type Json,
+  type Page,
 } from './support.ts';
 
 const GROUP = '/abilities/focus#TestGroup/TestTile:item/';
@@ -23,13 +24,19 @@ afterEach(unmountAll);
 // The slot of the focus answer without its dialog (a dialog that is closed).
 const withoutDialog = (): Json => firstComponents(slots.focus, 1);
 
+const mountGroup = async (slot: Json = withoutDialog()): Promise<Page> => mountPage(pageOf(slot));
+
 const active = (): string => document.activeElement?.id ?? '';
+
+const attributeOf = (id: string, name: string): string | null => element(id).getAttribute(name);
+
+const holdsFocus = (id: string): boolean => element(id).contains(document.activeElement);
 
 describe('where focus goes', () => {
   it('focus.focusable: focus can land on a component that says so', async () => {
     await mountPage(pageOf(slots.focus));
 
-    expect(element(INSIDE).getAttribute('tabindex')).toBe('0');
+    expect(attributeOf(INSIDE, 'tabindex')).toBe('0');
 
     element(INSIDE).focus();
 
@@ -37,7 +44,7 @@ describe('where focus goes', () => {
   });
 
   it('focus.group: the arrow keys move inside the group and Tab leaves it', async () => {
-    await mountPage(pageOf(slots.focus));
+    await mountGroup();
 
     await userEvent.tab();
     expect(active()).toBe(FIRST);
@@ -53,11 +60,11 @@ describe('where focus goes', () => {
     expect(active()).toBe(THIRD);
 
     await userEvent.tab();
-    expect(active()).toBe(INSIDE);
+    expect(holdsFocus('/abilities/focus#TestGroup')).toBe(false);
   });
 
   it('focus.group: one member of the group is in the tab order', async () => {
-    await mountPage(pageOf(slots.focus));
+    await mountGroup();
 
     const stops = [FIRST, SECOND, THIRD].filter((id) => element(id).tabIndex === 0);
 
@@ -69,11 +76,11 @@ describe('where focus goes', () => {
       focus: { focusable: true, entry: true },
     });
 
-    await mountPage(pageOf(answer));
+    await mountGroup(firstComponents(answer, 1));
     await userEvent.tab();
 
     expect(active()).toBe(THIRD);
-    expect(element(THIRD).hasAttribute('data-rune-entry')).toBe(true);
+    expect(attributeOf(THIRD, 'data-rune-entry')).toBe('');
   });
 
   it('focus.trap: Tab and Shift+Tab stay inside the dialog', async () => {
@@ -85,18 +92,18 @@ describe('where focus goes', () => {
 
     await userEvent.tab({ shift: true });
     expect(active()).toBe(INSIDE);
-    expect(element(DIALOG).contains(document.activeElement)).toBe(true);
+    expect(holdsFocus(DIALOG)).toBe(true);
   });
 
   it('focus.restore: closing the dialog puts focus back on the element that had it', async () => {
-    const { client } = await mountPage(pageOf(withoutDialog()));
+    const { client } = await mountGroup();
 
     element(FIRST).focus();
     expect(active()).toBe(FIRST);
 
     client.store.replaceSlot(slots.focus);
     await expectDialogOpen();
-    expect(element(DIALOG).contains(document.activeElement)).toBe(true);
+    expect(holdsFocus(DIALOG)).toBe(true);
 
     client.store.replaceSlot(withoutDialog());
     await expectDialogClosed();
@@ -104,9 +111,9 @@ describe('where focus goes', () => {
   });
 
   it('focus.order: the order of a component sorts it among its group', async () => {
-    await mountPage(pageOf(slots.focus));
+    await mountGroup();
 
-    expect(element(SECOND).getAttribute('data-rune-order')).toBe('2');
+    expect(attributeOf(SECOND, 'data-rune-order')).toBe('2');
 
     await userEvent.tab();
     await userEvent.keyboard('{End}');
