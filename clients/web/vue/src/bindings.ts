@@ -17,11 +17,13 @@ import type {
   OnMap,
   RunResult,
   Text,
+  UiAction,
 } from '@nomercy-entertainment/rune';
 import {
   computed,
   getCurrentInstance,
   inject,
+  onScopeDispose,
   provide,
   shallowRef,
   toValue,
@@ -81,7 +83,8 @@ const asHtml = (value: RefTarget): HTMLElement | undefined =>
 // ---- on ------------------------------------------------------------------------------------
 
 export interface InteractionActions {
-  readonly run: (action: ActionData, context: ActionContext) => Promise<RunResult>;
+  // `undefined`: nothing ran (a form that is not valid, or one that is busy).
+  readonly run: (action: ActionData, context: ActionContext) => Promise<RunResult | undefined>;
   readonly disabled?: MaybeRefOrGetter<boolean>;
   readonly onResult?: (result: RunResult, trigger: string) => void;
 }
@@ -100,6 +103,8 @@ export interface Interactions {
   readonly element: ElementHook;
   // The ref of the element at the end of a list: `nearEnd` runs when it scrolls near.
   readonly sentinel: ElementHook;
+  // Runs the action of a trigger by hand: a form does it for Enter.
+  readonly fire: (trigger: string) => void;
 }
 
 const NATIVE_PRESS = new Set(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY']);
@@ -182,7 +187,9 @@ export function useInteractions(
     if (action === undefined || blocked()) return;
 
     void actions.run(action, { trigger }).then((result) => {
-      actions.onResult?.(result, trigger);
+      if (result !== undefined) {
+        actions.onResult?.(result, trigger);
+      }
     });
   };
 
@@ -325,6 +332,7 @@ export function useInteractions(
     attrs,
     element,
     sentinel,
+    fire,
   } as const satisfies Interactions;
 }
 
@@ -673,7 +681,26 @@ export interface FieldOptions {
   readonly translate: Translate;
   // Texts for wrong fields by field name, from a write answer.
   readonly errors?: MaybeRefOrGetter<Readonly<Record<string, Text>> | undefined>;
+  // A disabled field is left out of a submit.
+  readonly disabled?: MaybeRefOrGetter<boolean>;
 }
+
+// What a form scope knows of one field under it.
+interface ScopeEntry {
+  readonly rule: () => FieldRule | undefined;
+  readonly value: () => JsonValue;
+  readonly disabled: () => boolean;
+  readonly element: () => HTMLElement | undefined;
+  readonly touch: () => void;
+}
+
+// The nearest component with `on.submit` above a field.
+interface FormScope {
+  readonly entries: Set<ScopeEntry>;
+  readonly busy: ShallowRef<boolean>;
+}
+
+const FORM_SCOPE: InjectionKey<FormScope> = Symbol('rune-form-scope');
 
 const isEmpty = (value: JsonValue): boolean =>
   value === null || value === '' || value === false || (Array.isArray(value) && value.length === 0);
@@ -890,7 +917,36 @@ export function useField(field: MaybeRefOrGetter<FieldRule | undefined>, options
     disabled: option.disabled === true,
   })));
 
+  let root: HTMLElement | undefined;
+
+  const element: ElementHook = (target) => {
+    root = asHtml(target);
+  };
+
+  const scope = getCurrentInstance() === null
+    ? undefined
+    : inject(FORM_SCOPE, undefined);
+
+  if (scope !== undefined) {
+    const entry = {
+      rule: () => toValue(field),
+      value: () => value.value,
+      disabled: () => toValue(options.disabled) === true,
+      element: () => root,
+      touch: () => {
+        touched.value = true;
+      },
+    } as const satisfies ScopeEntry;
+
+    scope.entries.add(entry);
+
+    onScopeDispose(() => {
+      scope.entries.delete(entry);
+    });
+  }
+
   return {
+    element,
     name: computed(() => toValue(field)?.name),
     value,
     semantics,
@@ -912,13 +968,296 @@ export function useField(field: MaybeRefOrGetter<FieldRule | undefined>, options
   };
 }
 
-// ---- all four ------------------------------------------------------------------------------
+// ---- actions and menu ----------------------------------------------------------------------
+
+export interface ActionBinding {
+  readonly id: string;
+  readonly title: string | undefined;
+  readonly icon: string | undefined;
+  readonly isPrimary: boolean;
+  readonly isDestructive: boolean;
+  readonly isDisabled: boolean;
+  // `disabled`, `aria-disabled` and `aria-keyshortcuts`: v-bind it on the button.
+  readonly attrs: Attrs;
+  // Runs the action on press: v-bind it on the button.
+  readonly listeners: Listeners;
+  // A disabled action does not run: this gives `undefined`.
+  readonly run: () => Promise<RunResult | undefined>;
+}
+
+type UiActionList = MaybeRefOrGetter<readonly UiAction[] | undefined>;
+
+const isTextEntry = (target: EventTarget | null): boolean =>
+  isTyping(target) || (target instanceof HTMLElement && target.isContentEditable);
+
+function useActionList(source: UiActionList, ran?: () => void) {
+  const { client, translate } = useRune();
+
+  const run = async (item: UiAction, trigger: string): Promise<RunResult | undefined> => {
+    if (item.isDisabled === true)
+      return undefined;
+
+    ran?.();
+
+    return client.run(item.action, { trigger, action: item.id });
+  };
+
+  const items = computed<ActionBinding[]>(() => (toValue(source) ?? []).map((item) => {
+    const isDisabled = item.isDisabled === true;
+    const press = async (): Promise<RunResult | undefined> => run(item, 'press');
+
+    return {
+      id: item.id,
+      title: item.title === undefined
+        ? undefined
+        : translate(item.title),
+      icon: item.icon,
+      isPrimary: item.isPrimary === true,
+      isDestructive: item.isDestructive === true,
+      isDisabled,
+      attrs: {
+        disabled: isDisabled
+          ? true
+          : undefined,
+        'aria-disabled': isDisabled
+          ? 'true'
+          : undefined,
+        'aria-keyshortcuts': item.key,
+      },
+      listeners: {
+        onClick: () => {
+          void press();
+        },
+      },
+      run: press,
+    };
+  }));
+
+  // One listener for the root of the component: the key of an action runs it.
+  const shortcuts: Listener = (event) => {
+    if (!(event instanceof KeyboardEvent) || isTextEntry(event.target)) return;
+
+    const hit = (toValue(source) ?? []).find((item) =>
+      item.key !== undefined && item.key.toLowerCase() === event.key.toLowerCase());
+
+    if (hit === undefined || hit.isDisabled === true) return;
+
+    event.preventDefault();
+    void run(hit, 'key');
+  };
+
+  return { items, shortcuts };
+}
+
+// The `actions` of a component, as data for its buttons.
+export function useActions(actions: UiActionList) {
+  return useActionList(actions);
+}
+
+// What the opener and the list of a menu take. `ref` is in `attrs`, like the ref of useAbilities.
+export interface MenuPart {
+  readonly attrs: ComputedRef<Attrs>;
+  readonly listeners: Listeners;
+}
+
+const MENU_ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
+
+// The `menu` of a component: the items, the opener, and the list that holds them.
+export function useMenu(menu: UiActionList) {
+  const open = shallowRef(false);
+  let opener: HTMLElement | undefined;
+  let list: HTMLElement | undefined;
+
+  const { items: base, shortcuts } = useActionList(menu, () => {
+    open.value = false;
+  });
+
+  const items = computed<ActionBinding[]>(() => base.value.map((item) => ({
+    ...item,
+    attrs: mergeAttrs(item.attrs, { role: 'menuitem', tabindex: -1 }),
+  })));
+
+  const show = (): void => {
+    opener ??= asHtml(document.activeElement);
+    open.value = true;
+  };
+
+  const close = (): void => {
+    open.value = false;
+  };
+
+  const toggle = (): void => {
+    if (open.value) {
+      close();
+    } else {
+      show();
+    }
+  };
+
+  const trigger = {
+    attrs: computed(() => ({
+      'aria-haspopup': 'menu',
+      'aria-expanded': String(open.value),
+      ref: (target: RefTarget): void => {
+        opener = asHtml(target) ?? opener;
+      },
+    }) as const satisfies Attrs),
+    listeners: {
+      onClick: toggle,
+    },
+  } as const satisfies MenuPart;
+
+  const press: Listener = (event) => {
+    if (!(event instanceof KeyboardEvent) || list === undefined) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+      opener?.focus();
+
+      return;
+    }
+
+    const found = [...list.querySelectorAll<HTMLElement>(MENU_ITEM)];
+    const active = event.target instanceof HTMLElement
+      ? event.target.closest<HTMLElement>(MENU_ITEM)
+      : null;
+    const next = nextIndex(event.key, active === null
+      ? -1
+      : found.indexOf(active), found.length);
+
+    if (next === undefined) return;
+
+    event.preventDefault();
+    found[next]?.focus();
+  };
+
+  const body = {
+    attrs: computed(() => ({
+      role: 'menu',
+      ref: (target: RefTarget): void => {
+        list = asHtml(target);
+      },
+    }) as const satisfies Attrs),
+    listeners: {
+      onKeydown: press,
+    },
+  } as const satisfies MenuPart;
+
+  return {
+    items,
+    shortcuts,
+    open,
+    show,
+    close,
+    toggle,
+    trigger,
+    list: body,
+  };
+}
+
+// ---- all four------------------------------------------------------------------------------
 
 // A form (a component with `on.submit`) shares the texts for wrong fields of its last answer with the fields inside it.
 const FORM_ERRORS: InjectionKey<ShallowRef<Readonly<Record<string, Text>> | undefined>> = Symbol('rune-form-errors');
 
 export interface AbilityProps extends BaseProps {
   readonly id?: string;
+  readonly actions?: readonly UiAction[];
+  readonly menu?: readonly UiAction[];
+}
+
+const SINGLE_LINE_OFF = new Set(['checkbox', 'radio', 'file', 'button', 'submit', 'reset', 'image', 'range', 'color']);
+
+// Enter in a field of one line sends the form. A longText field takes it as a new line.
+const isSingleLine = (target: EventTarget | null): boolean =>
+  target instanceof HTMLInputElement && !SINGLE_LINE_OFF.has(target.type);
+
+// What to send for a field: `undefined` leaves it out.
+function valueToSend(rule: FieldRule, value: JsonValue): JsonValue | undefined {
+  if (rule.type === 'toggle')
+    return value === true;
+
+  if (rule.type === 'number' || rule.type === 'range')
+    return numberOf(value);
+
+  if (rule.multiple === true) {
+    const given = isEmpty(value)
+      ? []
+      : [value];
+    const list = Array.isArray(value)
+      ? value
+      : given;
+
+    return list.length === 0
+      ? undefined
+      : list;
+  }
+
+  return isEmpty(value)
+    ? undefined
+    : value;
+}
+
+const byPlace = (left: ScopeEntry, right: ScopeEntry): number => {
+  const one = left.element();
+  const other = right.element();
+
+  if (one === undefined || other === undefined)
+    return 0;
+
+  return one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING
+    ? -1
+    : 1;
+};
+
+// Sends a form: every field is checked first, and the action gets the values by field name.
+async function submitForm(
+  scope: FormScope,
+  send: (values: Readonly<Record<string, JsonValue>>) => Promise<RunResult>,
+): Promise<RunResult | undefined> {
+  if (scope.busy.value)
+    return undefined;
+
+  const given = [...scope.entries].filter((entry) =>
+    !entry.disabled() && entry.rule()?.name !== undefined);
+  const wrong = given.filter((entry) => {
+    const rule = entry.rule();
+
+    return rule !== undefined && validateField(rule, entry.value()).length > 0;
+  });
+
+  if (wrong.length > 0) {
+    for (const entry of wrong) {
+      entry.touch();
+    }
+
+    wrong.sort(byPlace)[0]?.element()?.focus();
+
+    return undefined;
+  }
+
+  const values: Record<string, JsonValue> = {};
+
+  for (const entry of given) {
+    const rule = entry.rule();
+    const name = rule?.name;
+    const sent = rule === undefined
+      ? undefined
+      : valueToSend(rule, entry.value());
+
+    if (name !== undefined && sent !== undefined) {
+      values[name] = sent;
+    }
+  }
+
+  scope.busy.value = true;
+
+  try {
+    return await send(values);
+  } finally {
+    scope.busy.value = false;
+  }
 }
 
 export function useAbilities(
@@ -932,20 +1271,31 @@ export function useAbilities(
     ? inject(FORM_ERRORS, undefined)
     : undefined;
   const answered = shallowRef<Readonly<Record<string, Text>> | undefined>(undefined);
+  const scope: FormScope | undefined = attached && read().on?.submit !== undefined
+    ? { entries: new Set(), busy: shallowRef(false) }
+    : undefined;
 
-  if (attached && read().on?.submit !== undefined) {
+  if (scope !== undefined) {
     provide(FORM_ERRORS, answered);
+    provide(FORM_SCOPE, scope);
   }
 
   const a11y = useA11y(() => read().a11y, { translate, id: () => read().id });
   const field = useField(() => read().field, {
     translate,
     errors: () => answered.value ?? inherited?.value,
+    disabled: a11y.disabled,
   });
   const focus = useFocus(() => read().focus);
+  const actions = useActions(() => read().actions);
+  const menu = useMenu(() => read().menu);
 
   const interactions = useInteractions(() => read().on, {
-    run: async (action, context) => client.run(action, context),
+    run: async (action, context) =>
+      scope !== undefined && context.trigger === 'submit'
+        ? submitForm(scope, async (values) =>
+            client.run(action, { ...context, values }))
+        : client.run(action, context),
     disabled: a11y.disabled,
     onResult: (result, trigger) => {
       if (trigger === 'submit') {
@@ -961,6 +1311,7 @@ export function useAbilities(
   const element: ElementHook = (value) => {
     interactions.element(value);
     focus.element(value);
+    field.element(value);
   };
 
   const attrs = computed(() => mergeAttrs(
@@ -971,19 +1322,57 @@ export function useAbilities(
     {
       id: read().id,
       ref: element,
+      // The form checks its fields with the rules of the server, not with the popups of the browser.
+      novalidate: scope === undefined
+        ? undefined
+        : true,
     },
   ));
+
+  const enter: Listener = (event) => {
+    if (!(event instanceof KeyboardEvent) || event.key !== 'Enter' || event.isComposing) return;
+
+    if (event.defaultPrevented || !isSingleLine(event.target)) return;
+
+    event.preventDefault();
+    interactions.fire('submit');
+  };
+
+  const keys = computed(() => {
+    const pairs: Pair[] = [];
+
+    if (scope !== undefined) {
+      pairs.push(['onKeydown', enter]);
+    }
+
+    if ((read().actions?.length ?? 0) > 0) {
+      pairs.push(['onKeydown', actions.shortcuts]);
+    }
+
+    if ((read().menu?.length ?? 0) > 0) {
+      pairs.push(['onKeydown', menu.shortcuts]);
+    }
+
+    return joinPairs(pairs);
+  });
 
   const listeners = computed(() => mergeListeners(
     field.listeners.value,
     interactions.listeners.value,
     focus.listeners.value,
+    keys.value,
   ));
 
   return {
     attrs,
     listeners,
     field,
-    state: { disabled: a11y.disabled, sentinel: interactions.sentinel },
+    actions,
+    menu,
+    state: {
+      disabled: a11y.disabled,
+      sentinel: interactions.sentinel,
+      busy: scope?.busy ?? shallowRef(false),
+    },
   };
 }

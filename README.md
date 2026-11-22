@@ -101,6 +101,16 @@ no color, no size, no component of its own. A kit (buttons, inputs) is built on 
 - `useAbilities(() => props.props)` gives `{ attrs, listeners, field, state }` for the root element of a view:
   every trigger of `on`, every aria attribute of `a11y`, the focus rules, and the value, rules and errors of a `field`.
   No kit view writes its own listener or aria attribute. The four parts are exported alone: `useInteractions`, `useA11y`, `useFocus`, `useField`.
+- A component with `on.submit` is a form scope. Every field under it joins the scope, the nearest one.
+  On `submit` the scope checks every field. If one is wrong, it sends nothing, marks the fields and focuses the first.
+  If all are right, it runs the action with `{ values }`. The core sends them as the body (`client.run(action, { values })`):
+  laid over the `body` of a `request` action by name, or alone when it has no body. A `navigate` action ignores them.
+  A disabled field or one with no name is left out; `multiple` gives a list, `toggle` a boolean, `number` and `range` a number.
+  Enter in a single-line field sends the form; Enter in a `longText` field does not. A second submit is ignored while one runs (`state.busy`).
+- `useActions(actions)` and `useMenu(menu)` give, for each `UiAction`, `{ id, title, icon, isPrimary, isDestructive, isDisabled, attrs, listeners, run }`
+  and `shortcuts`, one keydown listener for the root: it runs the action whose `key` matches (not from a text field, not when disabled).
+  `useMenu` adds `open`, `trigger` (aria-haspopup, aria-expanded) and `list` (Escape closes and gives focus back, arrow keys move).
+  `useAbilities` returns both as `actions` and `menu`.
 - `@nomercy-entertainment/rune-vue/testing` has `mountRune({ answer, contract, registry, transport })` for the tests of a kit.
 - The tests run in a real headless Chromium (vitest browser mode): `cd clients/web/vue && npm ci && npm run check && npm test`.
 

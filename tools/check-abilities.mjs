@@ -17,7 +17,8 @@
 // 3. no id twice
 // 4. a component that has "on" or focus.focusable true has a11y.label: a screen reader must be able to name it
 // 5. a row with a client test ('web-core:<test file>#<ability id>' or 'web-vue:<test file>#<ability id>') names a
-//    test file in clients/web/core/test or clients/web/vue/test that exists and has a test whose name holds the ability id
+//    test file in clients/web/core/test or clients/web/vue/test that exists and has a test whose name holds the ability id;
+//    a row with '-' in client-test fails: every ability has a client test
 // Prints the counts and every failure. Exit code 1 on a failure.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -101,7 +102,10 @@ const titlesOf = (client, file) => {
 };
 let withClientTest = 0;
 for (const row of rows) {
-    if (row.clientTest === '-') continue;
+    if (row.clientTest === '-') {
+        failures.push(`${row.id}: the row has no client test ('-' in client-test)`);
+        continue;
+    }
     const match = /^(web-core|web-vue):([^#]+)#(.+)$/.exec(row.clientTest ?? '');
     if (match === null) {
         failures.push(`${row.id}: the client test '${row.clientTest}' is not 'web-core:<test file>#<ability id>' or 'web-vue:<test file>#<ability id>'`);

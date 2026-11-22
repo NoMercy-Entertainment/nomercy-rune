@@ -7,7 +7,7 @@
 // -----------------------------------------------------------------------------
 
 import type { Contract } from './contract.ts';
-import { parseRune, type JsonValue, type RuneJson } from './json.ts';
+import { isRecord, parseRune, plain, type JsonValue, type RuneJson } from './json.ts';
 import { RuneReadError, readWriteAnswer, type ReadComponent } from './read.ts';
 import { createPageStore, type PageStore } from './store.ts';
 import type { ActionData, Change, Text } from './wire.ts';
@@ -132,6 +132,23 @@ interface Ticket {
 }
 
 const isSuccess = (status: number): boolean => status >= 200 && status < 300;
+
+// The body a request sends: the body of the action, with the values of a form laid over it by name.
+function bodyOf(action: ActionData, values: JsonValue | undefined): JsonValue | undefined {
+  const own = action.body === undefined
+    ? undefined
+    : plain(action.body);
+
+  if (values === undefined || !isRecord(values))
+    return own;
+
+  if (own === undefined)
+    return values;
+
+  return isRecord(own)
+    ? { ...own, ...values }
+    : own;
+}
 
 export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
   const { transport, contract, clock, device } = options;
@@ -311,8 +328,9 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     await reloadAll(store.applyChange(change).slotsToReload);
   }
 
-  async function sendRequest(action: ActionData): Promise<RunResult> {
-    const outcome = await send(action.method ?? 'GET', action.target, action.body);
+  async function sendRequest(action: ActionData, values?: JsonValue): Promise<RunResult> {
+    const body = bodyOf(action, values);
+    const outcome = await send(action.method ?? 'GET', action.target, body);
 
     if (!outcome.ok)
       return { status: 'failed', message: outcome.message };
@@ -352,7 +370,9 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     }
   }
 
-  async function run(action: ActionData, context: ActionContext = {}): Promise<RunResult> {
+  async function run(action: ActionData, given: ActionContext = {}): Promise<RunResult> {
+    const { values, ...context } = given;
+
     if (action.confirm !== undefined) {
       if (confirm === undefined) {
         store.addProblem({
@@ -369,7 +389,7 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     }
 
     if (action.kind === 'request')
-      return sendRequest(action);
+      return sendRequest(action, values);
 
     if (action.kind === 'navigate' && navigate !== undefined) {
       navigate(action.target, context);
@@ -389,7 +409,7 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
       return { status: 'unhandled' };
     }
 
-    await handler(action, context);
+    await handler(action, given);
 
     return { status: 'ok' };
   }

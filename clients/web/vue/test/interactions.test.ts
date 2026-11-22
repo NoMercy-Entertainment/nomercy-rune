@@ -44,9 +44,8 @@ afterEach(unmountAll);
 describe('the triggers of a component', () => {
   it('on: a component with two triggers in its map runs the action of each', async () => {
     const go = { kind: 'navigate', target: '/abilities' } as const;
-    const page = await mountPage(pageOf(withProps(slots.interactions, TILE, {
-      on: { press: go, secondary: go },
-    })), WRITE);
+    const answer = withProps(slots.interactions, TILE, { on: { press: go, secondary: go } });
+    const page = await mountPage(pageOf(answer), WRITE);
 
     await userEvent.click(element(TILE));
     await userEvent.click(element(TILE), { button: 'right' });

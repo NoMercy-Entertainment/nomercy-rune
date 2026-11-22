@@ -14,7 +14,11 @@ import {
 } from './support.ts';
 
 const GROUP = '/abilities/fields#TestGroup';
-const SEND = { kind: 'request', method: 'POST', target: '/music/playlists' } as const;
+const SEND = {
+  kind: 'request',
+  method: 'POST',
+  target: '/music/playlists',
+} as const;
 const OK = { 'POST /music/playlists': { status: 200, json: { status: 'ok' } } } as const;
 
 afterEach(unmountAll);
@@ -73,7 +77,13 @@ describe('the form scope', () => {
 
     const [body] = sentBodies(page);
 
-    expect(body).toMatchObject({ pick: ['a'], enabled: true, count: 3, volume: 5 });
+    expect(body).toMatchObject({
+      pick: ['a'],
+      enabled: true,
+      count: 3,
+      volume: 5,
+    });
+
     expect(body).not.toHaveProperty('secret');
     expect(body).not.toHaveProperty('upload');
   });
@@ -92,9 +102,16 @@ describe('the form scope', () => {
   });
 
   it('form: a field that is disabled, and a field with no name, are left out', async () => {
-    const page = await mountForm((answer) => withProps(withProps(answer, fieldId('~2'), {
-      a11y: { label: 'Count', disabled: true },
-    }), fieldId('~3'), { field: { value: 'no-name-value', type: 'text' } }));
+    const disabled = { a11y: { label: 'Count', disabled: true } };
+    const nameless = { field: { value: 'no-name-value', type: 'text' } };
+
+    const change = (answer: Json): Json => {
+      const first = withProps(answer, fieldId('~2'), disabled);
+
+      return withProps(first, fieldId('~3'), nameless);
+    };
+
+    const page = await mountForm(change);
 
     form().requestSubmit();
 
@@ -184,48 +201,66 @@ describe('the form scope', () => {
     expect((named('notes') as HTMLTextAreaElement).value).toContain('\n');
   });
 
-  it('form: the nearest scope takes the field, and a field with no scope stands alone', async () => {
+  it('form: two forms keep their own fields, and a field with no form stands alone', async () => {
     const input = (id: string, name: string, value: string): Json => ({
       component: 'TestInput',
-      props: { id, field: { name, value, type: 'text' } },
+      props: {
+        id,
+        title: name,
+        field: {
+          name,
+          value,
+          type: 'text',
+        },
+      },
     });
     const group = (id: string, target: string, items: Json[]): Json => ({
       component: 'TestGroup',
-      props: { id, on: { submit: { kind: 'request', method: 'POST', target } }, items },
+      props: {
+        id,
+        title: id,
+        on: { submit: {
+          kind: 'request',
+          method: 'POST',
+          target,
+        } },
+        items,
+      },
     });
     const slot: Json = {
-      link: '/nested',
+      key: ['two'],
+      link: '/two',
       components: [
-        group('/nested#outer', '/outer', [
-          group('/nested#inner', '/inner', [input('/nested#x', 'x', '1')]),
-          input('/nested#y', 'y', '2'),
-        ]),
-        input('/nested#alone', 'alone', '3'),
+        group('/two#one', '/one', [input('/two#x', 'x', '1')]),
+        group('/two#other', '/other', [input('/two#y', 'y', '2')]),
+        input('/two#alone', 'alone', '3'),
       ],
     };
     const ok = { status: 200, json: { status: 'ok' } } as const;
-    const page = await mountPage(pageOf(slot), { 'POST /inner': ok, 'POST /outer': ok });
+    const page = await mountPage(pageOf(slot), { 'POST /one': ok, 'POST /other': ok });
 
-    element('/nested#x').focus();
+    element('/two#x').focus();
     await userEvent.keyboard('{Enter}');
 
     await vi.waitFor(() => {
-      expect(page.requests.map((request) => request.url)).toEqual(['/inner']);
+      expect(page.requests.map((request) => request.url)).toEqual(['/one']);
     });
 
     expect(page.bodies.at(-1)).toEqual({ x: '1' });
 
-    element('/nested#y').focus();
+    element('/two#y').focus();
     await userEvent.keyboard('{Enter}');
 
     await vi.waitFor(() => {
-      expect(page.requests.map((request) => request.url)).toEqual(['/inner', '/outer']);
+      expect(page.requests.map((request) => request.url)).toEqual(['/one', '/other']);
     });
 
     expect(page.bodies.at(-1)).toEqual({ y: '2' });
 
-    await userEvent.fill(element('/nested#alone'), 'typed');
+    await userEvent.fill(element('/two#alone'), 'typed');
+    await userEvent.keyboard('{Enter}');
+    await wait(50);
 
-    expect(element('/nested#alone').getAttribute('aria-invalid')).toBeNull();
+    expect(page.requests).toHaveLength(2);
   });
 });

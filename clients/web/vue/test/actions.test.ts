@@ -25,13 +25,20 @@ const DELETE = {
   title: 'Remove',
   isDestructive: true,
   key: 'delete',
-  action: { kind: 'request', target: '/abilities/items/1', method: 'DELETE' },
+  action: {
+    kind: 'request',
+    target: '/abilities/items/1',
+    method: 'DELETE',
+  },
 } as const satisfies Json;
 
 afterEach(unmountAll);
 
-const mountActions = async (change: Readonly<Record<string, Json>> = {}): Promise<Page> =>
-  mountPage(pageOf(withProps(slots.actions, TILE, change)), WRITE);
+const mountActions = async (change: Readonly<Record<string, Json>> = {}): Promise<Page> => {
+  const answer = withProps(slots.actions, TILE, change);
+
+  return mountPage(pageOf(answer), WRITE);
+};
 
 const button = (id: string): HTMLButtonElement => {
   const found = document.querySelector<HTMLButtonElement>(`[data-id="${id}"]`);
@@ -109,6 +116,7 @@ describe('the buttons of a component', () => {
 
 describe('the menu of a component', () => {
   const menuOf = async (): Promise<Page> => mountActions({ actions: [], menu: [OPEN, DELETE] });
+
   const opener = (): HTMLElement => {
     const found = document.querySelector<HTMLElement>('[data-menu]');
 
@@ -117,6 +125,7 @@ describe('the menu of a component', () => {
 
     return found;
   };
+
   const items = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
 
   it('menu: the opener says it opens a menu and whether it is open', async () => {

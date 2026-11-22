@@ -17,7 +17,11 @@ export const TestTile = defineComponent((props: { props: TileProps }) => {
   const { attrs, listeners, actions, menu } = useAbilities(() => props.props, OPTIONS);
 
   const button = (item: ActionBinding): VNode =>
-    h('button', { ...item.attrs, ...item.listeners, 'data-id': item.id }, item.title);
+    h('button', {
+      ...item.attrs,
+      ...item.listeners,
+      'data-id': item.id,
+    }, item.title);
 
   return () => {
     const nodes: (VNode | string)[] = [
@@ -35,7 +39,11 @@ export const TestTile = defineComponent((props: { props: TileProps }) => {
       }, 'Menu'));
 
       if (menu.open.value) {
-        nodes.push(h('div', { ...menu.list.attrs.value, ...menu.list.listeners }, menu.items.value.map(button)));
+        const part = { ...menu.list.attrs.value, ...menu.list.listeners };
+
+        const buttons = menu.items.value.map(button);
+
+        nodes.push(h('div', part, buttons));
       }
     }
 

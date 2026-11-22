@@ -1,8 +1,8 @@
 id	ability	wire	answer	client-test
 id	a stable id for every component	id	home.desktop.json	web-vue:views.test.ts#id
-shows	the thing a component shows	shows	home.desktop.json	-
+shows	the thing a component shows	shows	home.desktop.json	web-core:runtime.test.ts#shows
 actions	buttons on a component	actions	home.desktop.json	web-core:runtime.test.ts#actions
-menu	the menu of a component	menu	home.ContinueWatching.before.json	-
+menu	the menu of a component	menu	home.ContinueWatching.before.json	web-vue:actions.test.ts#menu
 next	the address of the next part of a list	next	library.movies.json	web-core:runtime.test.ts#next
 update.pageLoad	replace a slot each time the page is shown	update.pageLoad	home.ContinueWatching.before.json	web-core:runtime.test.ts#update.pageLoad
 update.interval	replace a slot on a timer	update.interval	abilities.actions.json	web-core:runtime.test.ts#update.interval
@@ -12,7 +12,7 @@ change.updated	one thing changed	change.updated	like.answer.json	web-core:runtim
 change.changed	a kind of data changed	change.changed	playlist.create.answer.json	web-core:runtime.test.ts#change.changed
 confirm	the client asks the user first	confirm	home.ContinueWatching.before.json	web-core:runtime.test.ts#confirm
 errors	a text for each wrong field	errors	playlist.create.empty-name.answer.json	web-core:runtime.test.ts#errors
-on	what happens on each trigger	on	abilities.interactions.json	-
+on	what happens on each trigger	on	abilities.interactions.json	web-vue:interactions.test.ts#on
 trigger.press	click, tap or select key	on.press	abilities.interactions.json	web-vue:interactions.test.ts#trigger.press
 trigger.longPress	hold the press	on.longPress	abilities.interactions.json	web-vue:interactions.test.ts#trigger.longPress
 trigger.secondary	right click or menu key	on.secondary	abilities.interactions.json	web-vue:interactions.test.ts#trigger.secondary
@@ -79,6 +79,6 @@ field.type.choice	one or more of the options	field.type=choice	abilities.fields.
 field.type.file	a file from the device	field.type=file	abilities.fields.json	web-vue:fields.test.ts#field.type.file
 field.type.range	a number on a scale	field.type=range	abilities.fields.json	web-vue:fields.test.ts#field.type.range
 field.type.longText	text of more than one line	field.type=longText	abilities.fields.json	web-vue:fields.test.ts#field.type.longText
-actions.isDisabled	a button that is not available now	actions.isDisabled	abilities.actions.json	-
-actions.key	the key that runs a button	actions.key	abilities.actions.json	-
+actions.isDisabled	a button that is not available now	actions.isDisabled	abilities.actions.json	web-vue:actions.test.ts#actions.isDisabled
+actions.key	the key that runs a button	actions.key	abilities.actions.json	web-vue:actions.test.ts#actions.key
 accepts	the children a parent takes (the server refuses any other)	accepts	rune-contract.json	web-core:read.test.ts#accepts

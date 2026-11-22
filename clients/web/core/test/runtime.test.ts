@@ -394,7 +394,11 @@ describe('the values of a submit', () => {
 
     const result = await client.run(action, context);
 
-    return { result, sent: server.requests.at(1), client };
+    return {
+      result,
+      sent: server.requests.at(1),
+      client,
+    };
   }
 
   it('values: an action with no body sends the values as the body', async () => {
@@ -410,7 +414,11 @@ describe('the values of a submit', () => {
       { values: { name: 'Road trip', extra: true } },
     );
 
-    expect(sent?.body).toEqual({ name: 'Road trip', kind: 'playlist', extra: true });
+    expect(sent?.body).toEqual({
+      name: 'Road trip',
+      kind: 'playlist',
+      extra: true,
+    });
   });
 
   it('values: without values the body of the action goes as it is', async () => {
