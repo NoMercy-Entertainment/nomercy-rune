@@ -1,5 +1,8 @@
 import type { RuneClient, RuneJson, Text, Transport } from '@nomercy-entertainment/rune';
 import { Fraction, parseRune, readContract } from '@nomercy-entertainment/rune';
+import { flushPromises } from '@vue/test-utils';
+import { nextTick } from 'vue';
+import type { Timers } from '../src/plugin.ts';
 import { createRegistry } from '../src/registry.ts';
 import { mountRune, type MountedRune } from '../src/testing.ts';
 import actionsText from '../../../../reference/answers/abilities.actions.json?raw';
@@ -126,6 +129,7 @@ export async function mountPage(
   answer: Json,
   routes: Parameters<typeof recorder>[0] = {},
   prepare: (client: RuneClient) => void = () => undefined,
+  timers?: Timers,
 ): Promise<Page> {
   const registry = createRegistry();
   const { transport, requests, bodies } = recorder(routes);
@@ -141,6 +145,7 @@ export async function mountPage(
     registry,
     transport,
     translate,
+    timers,
     setup: (client) => {
       client.onNavigate((_target, context) => {
         triggers.push(String(context.trigger));
@@ -187,8 +192,9 @@ export function named(name: string): HTMLElement {
   return found;
 }
 
-export const wait = async (ms: number): Promise<void> => {
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, ms);
-  });
-};
+// Lets every promise and render that is already under way finish. It waits for no time.
+export async function settle(): Promise<void> {
+  await flushPromises();
+  await nextTick();
+  await flushPromises();
+}

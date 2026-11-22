@@ -12,11 +12,26 @@ import type { Registry } from './registry.ts';
 
 export type Translate = (text: Text) => string;
 
+// The one timer of the layer (long press). A test passes a fake one: time is passed in.
+export interface Timers {
+  set: (handler: () => void, ms: number) => number;
+  clear: (handle: number) => void;
+}
+
+export const pageTimers = {
+  set: (handler, ms) => window.setTimeout(handler, ms),
+  clear: (handle) => {
+    window.clearTimeout(handle);
+  },
+} as const satisfies Timers;
+
 // What every view of the layer needs, given once by the app.
 export interface RuneContext {
   readonly client: RuneClient;
   readonly registry: Registry;
   readonly translate: Translate;
+  // Defaults to the timer of the page.
+  readonly timers?: Timers;
 }
 
 const RUNE: InjectionKey<RuneContext> = Symbol('rune');

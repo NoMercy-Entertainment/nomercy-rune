@@ -111,6 +111,8 @@ no color, no size, no component of its own. A kit (buttons, inputs) is built on 
   and `shortcuts`, one keydown listener for the root: it runs the action whose `key` matches (not from a text field, not when disabled).
   `useMenu` adds `open`, `trigger` (aria-haspopup, aria-expanded) and `list` (Escape closes and gives focus back, arrow keys move).
   `useAbilities` returns both as `actions` and `menu`.
+- `createRune` takes an optional `timers: { set, clear }` for the one timer of the layer (long press); it defaults to the timer of the page.
+  `@nomercy-entertainment/rune-vue/testing` has `fakeTimers()` (`{ timers, advance(ms) }`), and `mountRune` takes `timers`. No test sleeps.
 - `@nomercy-entertainment/rune-vue/testing` has `mountRune({ answer, contract, registry, transport })` for the tests of a kit.
 - The tests run in a real headless Chromium (vitest browser mode): `cd clients/web/vue && npm ci && npm run check && npm test`.
 

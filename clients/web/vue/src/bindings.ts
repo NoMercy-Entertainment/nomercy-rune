@@ -35,7 +35,7 @@ import {
   type Ref,
   type ShallowRef,
 } from 'vue';
-import { useRune, type Translate } from './plugin.ts';
+import { pageTimers, useRune, type Timers, type Translate } from './plugin.ts';
 
 // What a view puts on its root element: v-bind="attrs" and v-bind="listeners", or h(tag, { ...attrs, ...listeners }).
 export type Listener = (event: Event) => void;
@@ -94,6 +94,8 @@ export interface InteractionOptions {
   readonly longPressMs?: number;
   // How far a pointer travels for `swipe:<direction>`, in pixels.
   readonly swipeThreshold?: number;
+  // The timer for `longPress`. Defaults to the timer of the page.
+  readonly timers?: Timers;
 }
 
 export interface Interactions {
@@ -175,7 +177,7 @@ export function useInteractions(
   actions: InteractionActions,
   options: InteractionOptions = {},
 ) {
-  const { longPressMs = 500, swipeThreshold = 50 } = options;
+  const { longPressMs = 500, swipeThreshold = 50, timers = pageTimers } = options;
   const map = computed(() => toValue(on) ?? {});
   const names = computed(() => Object.keys(map.value));
   const has = (trigger: string): boolean => map.value[trigger] !== undefined;
@@ -193,12 +195,15 @@ export function useInteractions(
     });
   };
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timer: number | undefined;
   let start: { readonly x: number; readonly y: number } | undefined;
   let longFired = false;
 
   const stopTimer = (): void => {
-    clearTimeout(timer);
+    if (timer !== undefined) {
+      timers.clear(timer);
+    }
+
     timer = undefined;
   };
 
@@ -210,7 +215,7 @@ export function useInteractions(
     stopTimer();
 
     if (has('longPress') && !blocked()) {
-      timer = setTimeout(() => {
+      timer = timers.set(() => {
         longFired = true;
         fire('longPress');
       }, longPressMs);
@@ -1264,7 +1269,7 @@ export function useAbilities(
   props: MaybeRefOrGetter<AbilityProps>,
   options: InteractionOptions = {},
 ) {
-  const { client, translate } = useRune();
+  const { client, translate, timers } = useRune();
   const read = (): AbilityProps => toValue(props);
   const attached = getCurrentInstance() !== null;
   const inherited = attached
@@ -1306,7 +1311,7 @@ export function useAbilities(
         field.setErrors(result.errors);
       }
     },
-  }, options);
+  }, { timers, ...options });
 
   const element: ElementHook = (value) => {
     interactions.element(value);

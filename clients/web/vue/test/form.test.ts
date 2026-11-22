@@ -7,7 +7,7 @@ import {
   pageOf,
   slots,
   unmountAll,
-  wait,
+  settle,
   withProps,
   type Json,
   type Page,
@@ -132,7 +132,7 @@ describe('the form scope', () => {
     await userEvent.fill(named('count'), '99');
     await userEvent.fill(named('name'), '');
     form().requestSubmit();
-    await wait(100);
+    await settle();
 
     expect(sentBodies(page)).toEqual([]);
     expect(named('name').getAttribute('aria-invalid')).toBe('true');
@@ -162,7 +162,7 @@ describe('the form scope', () => {
     });
 
     form().requestSubmit();
-    await wait(50);
+    await settle();
 
     expect(sentBodies(page)).toHaveLength(1);
 
@@ -195,7 +195,7 @@ describe('the form scope', () => {
 
     await userEvent.click(named('notes'));
     await userEvent.keyboard('{Enter}');
-    await wait(100);
+    await settle();
 
     expect(sentBodies(page)).toEqual([]);
     expect((named('notes') as HTMLTextAreaElement).value).toContain('\n');
@@ -259,7 +259,7 @@ describe('the form scope', () => {
 
     await userEvent.fill(element('/two#alone'), 'typed');
     await userEvent.keyboard('{Enter}');
-    await wait(50);
+    await settle();
 
     expect(page.requests).toHaveLength(2);
   });

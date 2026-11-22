@@ -15,7 +15,7 @@
 // runs before them and does nothing when the browser is there. The last line is the test counts of the test runner.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -37,6 +37,41 @@ function fail(step, output) {
     console.log(`FAIL ${step}`);
     process.exit(1);
 }
+
+// Time is passed in. A test never sleeps (setTimeout, or a sleep helper called with a number), and the sources
+// start no timer of their own: the one default page timer is the single line of the Vue layer that has one.
+const DEFAULT_TIMER = /window\.setTimeout\(handler, ms\)/;
+
+function sourceFiles(dir) {
+    if (!existsSync(dir)) return [];
+
+    return readdirSync(dir, { withFileTypes: true, recursive: true })
+        .filter(entry => entry.isFile() && /\.(ts|mts|js|mjs|vue)$/.test(entry.name))
+        .map(entry => join(entry.parentPath, entry.name));
+}
+
+function realTimers() {
+    const found = [];
+    const scan = (dirs, pattern, allowed) => {
+        for (const dir of dirs) {
+            for (const file of sourceFiles(join(WEB, ...dir))) {
+                readFileSync(file, 'utf8').split(/\r?\n/).forEach((line, index) => {
+                    if (pattern.test(line) && !(allowed?.test(line) ?? false)) {
+                        found.push(`${file}:${index + 1}: ${line.trim()}`);
+                    }
+                });
+            }
+        }
+    };
+
+    scan([['vue', 'test'], ['core', 'test']], /setTimeout\(|\bwait\(\s*\d/);
+    scan([['vue', 'src'], ['core', 'src']], /setTimeout\(|(?<!clock\.)setInterval\(|requestAnimationFrame\(/, DEFAULT_TIMER);
+
+    return found;
+}
+
+const timers = realTimers();
+if (timers.length > 0) fail('real timers: ' + timers.length, timers.join('\n'));
 
 // The Vue layer takes the core package by "file:../core", so core is checked first.
 const counts = [];
@@ -63,4 +98,5 @@ for (const name of ['core', 'vue']) {
     counts.push(`${name}: ${count?.trim() ?? 'no test count line'}`);
 }
 
+console.log(`real timers: ${timers.length}`);
 console.log(`checks pass; ${counts.join('; ')}`);

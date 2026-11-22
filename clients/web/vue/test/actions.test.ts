@@ -6,7 +6,7 @@ import {
   pageOf,
   slots,
   unmountAll,
-  wait,
+  settle,
   withProps,
   type Json,
   type Page,
@@ -62,7 +62,7 @@ describe('the buttons of a component', () => {
     expect(button('delete').hasAttribute('aria-disabled')).toBe(false);
 
     button('open').dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await wait(50);
+    await settle();
 
     expect(page.triggers).toEqual([]);
   });
@@ -72,7 +72,7 @@ describe('the buttons of a component', () => {
 
     button('delete').removeAttribute('disabled');
     element(TILE).dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
-    await wait(100);
+    await settle();
 
     expect(deletes(page)).toBe(0);
     expect(button('delete').getAttribute('aria-disabled')).toBe('true');
@@ -98,7 +98,7 @@ describe('the buttons of a component', () => {
 
     element(TILE).append(field);
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
-    await wait(100);
+    await settle();
 
     expect(deletes(page)).toBe(0);
   });

@@ -32,11 +32,11 @@ const GENRES = 'home.scanning.Genres.after-scan.json';
 const HERO = 'home.Hero.no-title.json';
 const LINK_CONTINUE = '/home/continue';
 
-// Lets every promise that is waiting on the fake server finish.
+// Lets every promise that is waiting on the fake server finish: the chain is promises only, so it drains in microtasks.
 const settle = async (): Promise<void> => {
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, 0);
-  });
+  for (let turn = 0; turn < 100; turn += 1) {
+    await Promise.resolve();
+  }
 };
 
 function pageOf(...files: string[]): RuneJson {

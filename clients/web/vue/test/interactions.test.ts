@@ -1,12 +1,14 @@
 import { userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Timers } from '../src/plugin.ts';
+import { fakeTimers } from '../src/testing.ts';
 import {
   element,
   mountPage,
   pageOf,
   slots,
   unmountAll,
-  wait,
+  settle,
   withProps,
   type Page,
 } from './support.ts';
@@ -16,8 +18,8 @@ const DELETE_ITEM = { method: 'DELETE', url: '/abilities/items/1' } as const;
 const WRITE = { 'DELETE /abilities/items/1': { status: 200, json: { status: 'ok' } } } as const;
 
 // The tile has every trigger. Each test does the gesture and reads which trigger ran.
-async function mountTile(answer = slots.interactions): Promise<Page> {
-  const page = await mountPage(pageOf(answer), WRITE);
+async function mountTile(answer = slots.interactions, timers?: Timers): Promise<Page> {
+  const page = await mountPage(pageOf(answer), WRITE, undefined, timers);
 
   await vi.waitFor(() => {
     expect(page.triggers).toContain('visible');
@@ -82,19 +84,29 @@ describe('the triggers of a component', () => {
   });
 
   it('trigger.longPress: a pointer held for the time runs the action, a short one does not', async () => {
-    const page = await mountTile();
+    const time = fakeTimers();
+    const page = await mountTile(slots.interactions, time.timers);
     const tile = element(TILE);
 
     tile.dispatchEvent(pointer('pointerdown', 50));
     tile.dispatchEvent(pointer('pointerup', 50));
-    await wait(120);
+    time.advance(1000);
+    await settle();
 
     expect(page.triggers).not.toContain('longPress');
 
     tile.dispatchEvent(pointer('pointerdown', 50));
-    await wait(120);
+    time.advance(39);
+    await settle();
 
-    expect(page.triggers).toContain('longPress');
+    expect(page.triggers).not.toContain('longPress');
+
+    time.advance(1);
+
+    await vi.waitFor(() => {
+      expect(page.triggers).toContain('longPress');
+    });
+
     tile.dispatchEvent(pointer('pointerup', 50));
   });
 
@@ -141,7 +153,12 @@ describe('the triggers of a component', () => {
       expect(page.triggers).toContain('visible');
     });
 
-    await wait(150);
+    // A later trigger (the sentinel) proves the observers have reported; "visible" must not have run again.
+    document.querySelector('[data-sentinel]')?.scrollIntoView();
+
+    await vi.waitFor(() => {
+      expect(page.triggers).toContain('nearEnd');
+    });
 
     expect(page.triggers.filter((trigger) => trigger === 'visible')).toHaveLength(1);
   });
@@ -150,7 +167,7 @@ describe('the triggers of a component', () => {
     const page = await mountTile();
     const sentinel = document.querySelector('[data-sentinel]');
 
-    await wait(100);
+    await settle();
 
     expect(page.triggers).not.toContain('nearEnd');
 
@@ -214,7 +231,7 @@ describe('the triggers of a component', () => {
     tile.dispatchEvent(pointer('pointerup', 190));
     tile.dispatchEvent(pointer('pointerdown', 200));
     tile.dispatchEvent(pointer('pointerup', 320));
-    await wait(50);
+    await settle();
 
     expect(deleteRequests(page)).toBe(0);
 
@@ -232,7 +249,7 @@ describe('the triggers of a component', () => {
 
     await userEvent.click(element(TILE));
     await userEvent.keyboard('{Enter}');
-    await wait(150);
+    await settle();
 
     expect(page.triggers).toEqual([]);
     expect(element(TILE).getAttribute('aria-disabled')).toBe('true');

@@ -1,5 +1,5 @@
 import { userEvent } from 'vitest/browser';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   element,
   firstComponents,
@@ -123,17 +123,13 @@ describe('where focus goes', () => {
 });
 
 async function expectDialogOpen(): Promise<void> {
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, 50);
+  await vi.waitFor(() => {
+    expect(document.getElementById(DIALOG)).not.toBeNull();
   });
-
-  expect(document.getElementById(DIALOG)).not.toBeNull();
 }
 
 async function expectDialogClosed(): Promise<void> {
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, 50);
+  await vi.waitFor(() => {
+    expect(document.getElementById(DIALOG)).toBeNull();
   });
-
-  expect(document.getElementById(DIALOG)).toBeNull();
 }
