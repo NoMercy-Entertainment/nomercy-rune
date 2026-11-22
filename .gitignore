@@ -4,3 +4,6 @@ obj/
 .idea/
 *.user
 node_modules/
+clients/kotlin/**/build/
+.gradle/
+.kotlin/
