@@ -1,0 +1,173 @@
+import type { RuneClient, RuneJson, Text, Transport } from '@nomercy-entertainment/rune';
+import { parseRune, readContract } from '@nomercy-entertainment/rune';
+import { createRegistry } from '../src/registry.ts';
+import { mountRune, type MountedRune } from '../src/testing.ts';
+import accessibilityText from '../../../../reference/answers/abilities.accessibility.json?raw';
+import fieldsText from '../../../../reference/answers/abilities.fields.json?raw';
+import focusText from '../../../../reference/answers/abilities.focus.json?raw';
+import interactionsText from '../../../../reference/answers/abilities.interactions.json?raw';
+import contractText from '../../../../reference/answers/rune-contract.json?raw';
+import emptyNameText from '../../../../reference/answers/playlist.create.empty-name.answer.json?raw';
+import { TestGroup, TestInput, TestTile } from './views.ts';
+
+export const contract = readContract(parseRune(contractText));
+export const emptyNameAnswer = parseRune(emptyNameText);
+
+export const slots = {
+  accessibility: parseRune(accessibilityText),
+  fields: parseRune(fieldsText),
+  focus: parseRune(focusText),
+  interactions: parseRune(interactionsText),
+} as const;
+
+export type Json = RuneJson;
+
+const isObject = (value: unknown): value is { readonly [key: string]: Json } =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+// The same answer with new props on the component that has this id.
+export function withProps(node: Json, id: string, change: Readonly<Record<string, Json>>): Json {
+  if (Array.isArray(node))
+    return node.map((item: Json) => withProps(item, id, change));
+
+  if (!isObject(node))
+    return node;
+
+  const entries = Object.entries(node).map(([name, value]) => [
+    name,
+    withProps(value, id, change),
+  ] as const);
+  const copy = Object.fromEntries(entries);
+  const { props } = copy;
+
+  return copy.component !== undefined && isObject(props) && props.id === id
+    ? { ...copy, props: { ...props, ...change } }
+    : copy;
+}
+
+// The items of the first component of a slot.
+export function itemsOf(slot: Json): Json[] {
+  if (!isObject(slot) || !Array.isArray(slot.components))
+    return [];
+
+  const [first] = slot.components;
+
+  return isObject(first) && isObject(first.props) && Array.isArray(first.props.items)
+    ? [...first.props.items]
+    : [];
+}
+
+// The slot with only its first components: the rest is closed.
+export function firstComponents(slot: Json, count: number): Json {
+  if (!isObject(slot) || !Array.isArray(slot.components))
+    return slot;
+
+  return { ...slot, components: slot.components.slice(0, count) };
+}
+
+// A page answer that holds the slots given.
+export const pageOf = (...parts: readonly Json[]): Json => ({
+  key: ['test'],
+  slots: parts,
+});
+
+export interface Recorder {
+  readonly transport: Transport;
+  readonly requests: { readonly method: string; readonly url: string }[];
+}
+
+// A fake server for the writes a test makes: the answers are by "METHOD url".
+export function recorder(
+  routes: Readonly<Record<string, { readonly status: number; readonly json: Json }>> = {},
+): Recorder {
+  const requests: { method: string; url: string }[] = [];
+
+  return {
+    requests,
+    transport: async (request) => {
+      requests.push({ method: request.method, url: request.url });
+
+      return routes[`${request.method} ${request.url}`] ?? { status: 404, json: { status: 'error' } };
+    },
+  };
+}
+
+export const translate = (text: Text): string => typeof text === 'string'
+  ? text
+  : `t:${text.key}`;
+
+export interface Page extends MountedRune {
+  readonly requests: Recorder['requests'];
+  // The triggers a navigate action was run for, in order: the context of each run names the trigger.
+  readonly triggers: string[];
+}
+
+let mounted: MountedRune[] = [];
+
+export async function mountPage(
+  answer: Json,
+  routes: Parameters<typeof recorder>[0] = {},
+  prepare: (client: RuneClient) => void = () => undefined,
+): Promise<Page> {
+  const registry = createRegistry();
+  const { transport, requests } = recorder(routes);
+  const triggers: string[] = [];
+
+  registry.register('TestTile', TestTile);
+  registry.register('TestGroup', TestGroup);
+  registry.register('TestInput', TestInput);
+
+  const rune = await mountRune({
+    answer,
+    contract,
+    registry,
+    transport,
+    translate,
+    setup: (client) => {
+      client.onNavigate((_target, context) => {
+        triggers.push(String(context.trigger));
+      });
+      prepare(client);
+    },
+  });
+
+  mounted.push(rune);
+
+  return {
+    ...rune,
+    requests,
+    triggers,
+  };
+}
+
+export function unmountAll(): void {
+  for (const rune of mounted) {
+    rune.wrapper.unmount();
+  }
+
+  mounted = [];
+}
+
+export function element(id: string): HTMLElement {
+  const found = document.getElementById(id);
+
+  if (found === null)
+    throw new Error(`no element with the id ${id}`);
+
+  return found;
+}
+
+export function named(name: string): HTMLElement {
+  const found = document.querySelector<HTMLElement>(`[name="${name}"]`);
+
+  if (found === null)
+    throw new Error(`no element with the name ${name}`);
+
+  return found;
+}
+
+export const wait = async (ms: number): Promise<void> => {
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
+};

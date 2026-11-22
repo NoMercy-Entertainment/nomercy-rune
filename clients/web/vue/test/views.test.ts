@@ -1,0 +1,224 @@
+import { createRuneClient, type Clock, type RuneClient, type Transport } from '@nomercy-entertainment/rune';
+import { flushPromises, mount } from '@vue/test-utils';
+import { createApp, defineComponent, h } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  createRegistry,
+  createRune,
+  RunePage,
+  useRune,
+} from '../src/index.ts';
+import {
+  contract,
+  element,
+  itemsOf,
+  mountPage,
+  pageOf,
+  slots,
+  translate,
+  unmountAll,
+  withProps,
+} from './support.ts';
+import { TestGroup, TestTile } from './views.ts';
+
+const FOCUS_ITEM = '/abilities/focus#TestGroup/TestTile:item/';
+const stubClock = (): Clock<number> & { readonly active: () => number } => {
+  const timers = new Set<number>();
+  let next = 1;
+
+  return {
+    setInterval: () => {
+      next += 1;
+      timers.add(next);
+
+      return next;
+    },
+    clearInterval: (handle) => {
+      timers.delete(handle);
+    },
+    active: () => timers.size,
+  };
+};
+
+interface Setup {
+  readonly client: RuneClient;
+  readonly clock: ReturnType<typeof stubClock>;
+  readonly plugin: ReturnType<typeof createRune>;
+  readonly registry: ReturnType<typeof createRegistry>;
+}
+
+function setup(transport: Transport): Setup {
+  const clock = stubClock();
+  const client = createRuneClient({ transport, contract, clock });
+  const registry = createRegistry();
+
+  registry.register('TestTile', TestTile);
+  registry.register('TestGroup', TestGroup);
+
+  return {
+    client,
+    clock,
+    registry,
+    plugin: createRune({ client, registry, translate }),
+  };
+}
+
+afterEach(unmountAll);
+
+describe('the registry and the plugin', () => {
+  it('resolves a registered view by its wire name', () => {
+    const registry = createRegistry();
+
+    registry.register('TestTile', TestTile);
+
+    expect(registry.resolve('TestTile')).toBe(TestTile);
+  });
+
+  it('gives the fallback for a name that is not registered, and a set fallback replaces it', () => {
+    const registry = createRegistry();
+    const first = registry.resolve('Nothing');
+
+    expect(first).toBeDefined();
+
+    registry.fallback(TestGroup);
+
+    expect(registry.resolve('Nothing')).toBe(TestGroup);
+  });
+
+  it('useRune gives a clear error outside the plugin', () => {
+    const app = createApp(defineComponent(() => () => h('div')));
+
+    expect(() => app.runWithContext(() => useRune())).toThrow(/createRune/);
+  });
+});
+
+describe('the page view', () => {
+  it('opens its link on mount, shows the loading slot, then draws the page', async () => {
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const { plugin } = setup(async () => {
+      await gate;
+
+      return { status: 200, json: pageOf(slots.accessibility) };
+    });
+    const wrapper = mount(RunePage, {
+      props: { link: '/abilities' },
+      slots: { loading: () => h('p', { id: 'loading' }, 'wait') },
+      global: { plugins: [plugin] },
+      attachTo: document.body,
+    });
+
+    expect(document.getElementById('loading')).not.toBeNull();
+
+    release();
+    await flushPromises();
+
+    expect(document.getElementById('loading')).toBeNull();
+    expect(element('/abilities/accessibility#heading').textContent).toBe('Second tile');
+    wrapper.unmount();
+  });
+
+  it('shows the failed slot with a retry that opens the page again', async () => {
+    let answers = 0;
+    const { plugin } = setup(async () => {
+      answers += 1;
+
+      return answers === 1
+        ? { status: 503, json: null }
+        : { status: 200, json: pageOf(slots.accessibility) };
+    });
+    const wrapper = mount(RunePage, {
+      props: { link: '/abilities' },
+      slots: {
+        failed: ({ message, retry }: { message: string; retry: () => void }) =>
+          h('button', { id: 'retry', onClick: retry }, message),
+      },
+      global: { plugins: [plugin] },
+      attachTo: document.body,
+    });
+
+    await flushPromises();
+
+    expect(document.getElementById('retry')?.textContent).toBe('the server answered 503');
+
+    document.getElementById('retry')?.click();
+    await flushPromises();
+
+    expect(document.getElementById('retry')).toBeNull();
+    expect(document.getElementById('/abilities/accessibility#heading')).not.toBeNull();
+    wrapper.unmount();
+  });
+
+  it('calls shown after the page opens, and closes the client on unmount', async () => {
+    const { plugin, client, clock } = setup(async () => ({
+      status: 200,
+      json: pageOf({
+        key: ['timer'],
+        link: '/timer',
+        update: [{ when: 'interval', intervalMs: 1000 }],
+        components: [],
+      }),
+    }));
+    const shown = vi.spyOn(client, 'shown');
+    const close = vi.spyOn(client, 'close');
+    const wrapper = mount(RunePage, {
+      props: { link: '/abilities' },
+      global: { plugins: [plugin] },
+      attachTo: document.body,
+    });
+
+    await flushPromises();
+
+    expect(shown).toHaveBeenCalledOnce();
+    expect(clock.active()).toBe(1);
+
+    wrapper.unmount();
+
+    expect(close).toHaveBeenCalledOnce();
+    expect(clock.active()).toBe(0);
+  });
+});
+
+describe('the node view', () => {
+  it('draws a component that is unknown with the fallback and reports it once', async () => {
+    const unknown = { component: 'Nothing', props: { id: '/x#Nothing' } };
+    const { plugin, client } = setup(async () => ({
+      status: 200,
+      json: pageOf({
+        key: ['x'],
+        link: '/x',
+        components: [unknown],
+      }),
+    }));
+    const wrapper = mount(RunePage, {
+      props: { link: '/x' },
+      global: { plugins: [plugin] },
+      attachTo: document.body,
+    });
+
+    await flushPromises();
+
+    expect(wrapper.text()).toBe('');
+
+    const problems = client.store.getSnapshot().problems.filter((problem) =>
+      problem.message.includes('Nothing'));
+
+    expect(problems.length).toBeGreaterThanOrEqual(1);
+    wrapper.unmount();
+  });
+
+  it('keeps the component of a list on its id when the list changes', async () => {
+    const { client } = await mountPage(pageOf(slots.focus));
+    const second = element(`${FOCUS_ITEM}2`);
+    const items = itemsOf(slots.focus).toReversed();
+    const reversed = withProps(slots.focus, '/abilities/focus#TestGroup', { items });
+
+    client.store.replaceSlot(reversed);
+    await flushPromises();
+
+    expect(element(`${FOCUS_ITEM}2`)).toBe(second);
+    expect(second.previousElementSibling).toBe(element(`${FOCUS_ITEM}3`));
+  });
+});
