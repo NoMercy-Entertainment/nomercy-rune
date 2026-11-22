@@ -11,6 +11,7 @@
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NoMercy.Components;
 using NoMercy.Rune;
 
 namespace Rune.DevServer.NavProbe;
@@ -32,5 +33,10 @@ public class ProbeController(PageNavigation navigation) : PageController
     public Task<PageAnswer> Index() => Page(Entries);
 
     [Slot]
-    public Task<IReadOnlyList<NavItem>> Entries() => navigation.Group("probe");
+    public async Task<IReadOnlyList<NavItem>> Entries()
+    {
+        IReadOnlyList<NavEntry> entries = await navigation.Group("probe");
+
+        return [.. entries.Select(entry => Component.NavItem(entry.Title, entry.Icon, entry.Link))];
+    }
 }

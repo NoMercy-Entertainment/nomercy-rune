@@ -13,7 +13,8 @@ Status: in development. Nothing is published yet.
 
 | Folder | What it is |
 | --- | --- |
-| `server/NoMercy.Rune/` | The library. It builds alone. |
+| `server/NoMercy.Rune/` | The library (the engine). It builds alone and knows no component. |
+| `reference/components/` | The NoMercy components (`NoMercy.Components`), written on top of the engine. |
 | `reference/pages/` | The reference pages: what a server author and a plugin author write. |
 | `reference/answers/` | What the server sends for each reference page. 53 answers, frozen in `reference/reference.lock.tsv`. |
 | `apps/server/` | The dev server. It runs the reference pages with fake data. |
@@ -27,7 +28,7 @@ You need the .NET 10 SDK and Node 22 or newer.
 node tools/check-all.mjs
 ```
 
-It runs 9 checks in a few seconds. The most important one is the reference check.
+It runs 10 checks in a few seconds. The most important one is the reference check.
 It builds the dev server, asks every reference page again, and compares each answer byte for byte with the frozen answer.
 
 - You changed how the code reads, and not what it does: every check passes.
@@ -52,7 +53,7 @@ Open http://127.0.0.1:5510 for the list of addresses. The data is fake. There is
 ## The rules of this repo
 
 1. A person reads one file and understands it.
-2. The library stays apart from the code that uses it. `server/NoMercy.Rune/` has no reference to a page or to the dev server.
+2. The library stays apart from the code that uses it. `server/NoMercy.Rune/` has no reference to a page, a component or the dev server.
 3. A change that drops something a page could do before is a defect.
 
 ## Licence

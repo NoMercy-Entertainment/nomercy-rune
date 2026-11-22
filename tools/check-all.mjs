@@ -13,6 +13,7 @@
 // 1. The library builds alone (no page, no fake data).
 // 2. The reference: a fresh run of every page gives the same answers, byte for byte.
 // 3. The answers follow the rules: ids, empty slots, text keys, action ids, the contract, no typed addresses.
+// 4. The engine names no component of the NoMercy set.
 
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -33,6 +34,7 @@ const STEPS = [
     ['the contract', tool('check-contract.mjs', ANSWERS)],
     ['no typed addresses in the library', tool('check-no-typed-addresses.mjs', 'server/NoMercy.Rune')],
     ['no typed addresses in the pages', tool('check-no-typed-addresses.mjs', 'reference/pages')],
+    ['the engine names no component', tool('check-engine-is-generic.mjs', 'server/NoMercy.Rune')],
 ];
 
 const failed = [];

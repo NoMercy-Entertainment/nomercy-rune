@@ -8,6 +8,7 @@
 
 // A probe for the compile check. Not part of the example.
 
+using NoMercy.Components;
 using NoMercy.Rune;
 
 namespace Probe;

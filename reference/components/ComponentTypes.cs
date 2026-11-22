@@ -6,7 +6,9 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-namespace NoMercy.Rune;
+using NoMercy.Rune;
+
+namespace NoMercy.Components;
 
 // THE CLOSED LIST. A component that is not in this list does not exist, on any client.
 // This example shows the three the home page uses. The full list is one line per component.

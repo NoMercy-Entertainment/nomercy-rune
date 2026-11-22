@@ -7,6 +7,7 @@
 // -----------------------------------------------------------------------------
 
 using System.Diagnostics.CodeAnalysis;
+using NoMercy.Components;
 using NoMercy.Rune;
 using NoMercy.Database.Models;
 
@@ -57,7 +58,7 @@ public static class TitleComponents
                 .WithDuration(episode.Duration)
                 .WithBackdrop(episode.Still)
                 .WithProgress(episode.Percentage)
-                .WithActions(UiActions.Play(MediaName.Of("tv", episode.ShowId.ToString()), startAt: MediaName.Of("episode", episode.Id.ToString())).Primary());
+                .WithActions(PlayActions.Play(MediaName.Of("tv", episode.ShowId.ToString()), startAt: MediaName.Of("episode", episode.Id.ToString())).Primary());
 
         /// <summary>One song of an album. A click plays the album, and starts at this song.</summary>
         public static TrackRow TrackRow(Track track, Album album) =>
@@ -68,7 +69,7 @@ public static class TitleComponents
                 .WithArtists(track.Artists.Select(artist => new NamedLink(artist.Name, Links.To(artist))))
                 .WithAlbum(new(album.Name, Links.To(album)))
                 .WithFavorite(track.IsFavorite)
-                .WithActions(UiActions.Play(MediaName.Of("album", album.Id), startAt: MediaName.Of("track", track.Id)).Primary());
+                .WithActions(PlayActions.Play(MediaName.Of("album", album.Id), startAt: MediaName.Of("track", track.Id)).Primary());
 
         [return: NotNullIfNotNull(nameof(title))]
         public static HomeCard? HomeCard(MediaTitle? title) =>

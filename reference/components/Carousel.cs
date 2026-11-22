@@ -7,8 +7,9 @@
 // -----------------------------------------------------------------------------
 
 using System.Diagnostics.CodeAnalysis;
+using NoMercy.Rune;
 
-namespace NoMercy.Rune;
+namespace NoMercy.Components;
 
 // EVERYTHING ABOUT THE CAROUSEL (NMCarousel) IS IN THIS FILE.
 // A horizontal row of components with a title.

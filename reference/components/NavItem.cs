@@ -6,7 +6,9 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-namespace NoMercy.Rune;
+using NoMercy.Rune;
+
+namespace NoMercy.Components;
 
 // EVERYTHING ABOUT THE NAVIGATION ITEM (NMNavItem) IS IN THIS FILE.
 // One entry of the navigation: a title, an icon, and the page it opens.

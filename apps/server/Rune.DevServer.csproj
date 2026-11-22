@@ -29,6 +29,8 @@
 
   <ItemGroup>
     <Compile Include="*.cs" />
+    <!-- The NoMercy components: the engine knows none of them. -->
+    <Compile Include="../../reference/components/**/*.cs" />
     <!-- The reference pages: what a server author and a plugin author write. -->
     <Compile Include="../../reference/pages/**/*.cs" />
   </ItemGroup>

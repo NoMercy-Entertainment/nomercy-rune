@@ -89,7 +89,7 @@ public sealed record NmComponent
 /// <summary>What happens on a click. Three kinds. Every client knows all three.</summary>
 public sealed record NmAction
 {
-    /// <summary>"navigate": open a page. "play": start playback. "request": call the API.</summary>
+    /// <summary>"navigate" and "request" are the engine's. An app adds its own kinds.</summary>
     public required string Kind { get; init; }
 
     /// <summary>The page, the title to play, or the API address.</summary>

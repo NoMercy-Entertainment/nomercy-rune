@@ -12,9 +12,9 @@ using Newtonsoft.Json;
 namespace NoMercy.Rune;
 
 // What every component has. You read this file once.
-// After that, one component is one file: Card.cs, HomeCard.cs, Carousel.cs.
+// After that, one component is one file, in the app or the plugin that adds it.
 //
-// ONE WAY TO BUILD: Component.Card(what it cannot be without).WithPoster(...).WithMenu(...)
+// ONE WAY TO BUILD: a builder (what it cannot be without).WithX(...).WithY(...)
 //
 // ONE RULE FOR MISSING DATA: nothing in, nothing out.
 //   - a With... that gets no value      -> does nothing
@@ -27,31 +27,16 @@ public interface IComponent
 {
     /// <summary>The component on the wire. Null when there is nothing to show.</summary>
     NmComponent? Build();
+
+    /// <summary>The name of the component on the wire, from the closed list.</summary>
+    string Type { get; }
 }
 
-/// <summary>The list of all components. Type "Component." and the editor shows what exists.</summary>
-public static class Component
+/// <summary>What the library needs to give a list the address of its next part.</summary>
+public interface IHasNext
 {
-    public static Carousel Carousel() => new();
-
-    public static Grid Grid() => new();
-
-    public static List List() => new();
-
-    public static TrackRow TrackRow(string trackId, string title, Uri link) => new(trackId, title, link);
-
-    public static Form Form() => new();
-
-    public static TextField TextField(string name) => new(name);
-
-    public static Card Card(string mediaId, string mediaType, string title, Uri link) => new(mediaId, mediaType, title, link);
-
-    public static HomeCard HomeCard(string mediaId, string mediaType, string title, Uri link) => new(mediaId, mediaType, title, link);
-
-    public static EmptyState EmptyState() => new();
-
-    /// <summary>A navigation entry that comes from data: a library, a plugin page.</summary>
-    public static NavItem NavItem(Text title, string icon, Uri link) => new(title, icon, link);
+    string? After { get; }
+    void SetNext(Uri next);
 }
 
 /// <summary>Behind the scenes: what the library needs to give a component its id.</summary>
@@ -106,7 +91,7 @@ public abstract class Component<TSelf> : IComponent, IHasId
 
     /// <summary>
     /// Your own name for this component in its place, when it shows no single thing:
-    ///   Component.Carousel().WithId("trending")  ->  /home/Genres#trending
+    ///   builder.WithId("trending")  ->  /home/Genres#trending
     /// </summary>
     public TSelf WithId(string name) => With(() => _name = name);
 
@@ -121,7 +106,7 @@ public abstract class Component<TSelf> : IComponent, IHasId
 
     /// <summary>
     /// Keep the component only when this is true. Else it is left out.
-    ///   Component.NavItem("Collections", ...).OnlyWhen(has.Movies)
+    ///   builder.OnlyWhen(has.Movies)
     /// </summary>
     public TSelf OnlyWhen(bool condition) => With(() => _leftOut = !condition);
 

@@ -27,7 +27,7 @@ public sealed class PageAttribute(string route) : RouteAttribute("api/v{version:
 /// <summary>
 /// The page is in the navigation. The library makes the entry from the page itself:
 /// the title and the link from [Page], the icon and the place from here.
-///   [InNavigation(NavGroups.Browse, Icons.WitchHat, Order = 30)]
+///   [InNavigation(NavGroups.Browse, "witchHat", Order = 30)]
 /// </summary>
 [AttributeUsage(AttributeTargets.Class)]
 public sealed class InNavigationAttribute(string group, string icon) : Attribute

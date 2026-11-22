@@ -7,8 +7,9 @@
 // -----------------------------------------------------------------------------
 
 using System.Diagnostics.CodeAnalysis;
+using NoMercy.Rune;
 
-namespace NoMercy.Rune;
+namespace NoMercy.Components;
 
 // EVERYTHING ABOUT THE EMPTY STATE (NMEmptyState) IS IN THIS FILE.
 // A short message where content would be. You give it to .WhenEmpty(...).

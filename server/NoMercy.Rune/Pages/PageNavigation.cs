@@ -20,7 +20,7 @@ namespace NoMercy.Rune;
 // A page says once, on its own controller, that it is in the navigation:
 //
 //   [Page("genres", Title = "Genres")]
-//   [InNavigation(NavGroups.Browse, Icons.WitchHat, Order = 30)]
+//   [InNavigation(NavGroups.Browse, "witchHat", Order = 30)]
 //   [ShowWhen<HasVideoLibrary>]
 //   [Authorize(Policy = "MediaAccess")]
 //   public class GenresController : PageController
@@ -67,6 +67,9 @@ public static class PageLink
     }
 }
 
+/// <summary>One entry of the navigation, as data. The app makes its own component from it.</summary>
+public sealed record NavEntry(Text Title, string Icon, Uri Link);
+
 /// <summary>Builds the navigation entries of one group, for the user who asks.</summary>
 public sealed class PageNavigation(
     IActionDescriptorCollectionProvider actions,
@@ -78,9 +81,9 @@ public sealed class PageNavigation(
 )
 {
     /// <summary>The entries of one group, in their order. Only the pages this user may open.</summary>
-    public async Task<IReadOnlyList<NavItem>> Group(string group)
+    public async Task<IReadOnlyList<NavEntry>> Group(string group)
     {
-        List<NavItem> entries = [];
+        List<NavEntry> entries = [];
 
         foreach (Type page in PagesIn(group))
         {
@@ -121,7 +124,7 @@ public sealed class PageNavigation(
         return allowed.Succeeded;
     }
 
-    private static NavItem EntryOf(Type page)
+    private static NavEntry EntryOf(Type page)
     {
         PageAttribute definition = page.GetCustomAttribute<PageAttribute>()!;
         InNavigationAttribute entry = page.GetCustomAttribute<InNavigationAttribute>()!;

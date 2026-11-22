@@ -6,7 +6,9 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-namespace NoMercy.Rune;
+using NoMercy.Rune;
+
+namespace NoMercy.Components;
 
 // EVERYTHING ABOUT THE HOME CARD (NMHomeCard) IS IN THIS FILE.
 // The featured title on top of a page. Desktop: a wide banner. Phone: a tall card.
@@ -69,7 +71,7 @@ public sealed class HomeCard(string mediaId, string mediaType, string title, Uri
 
     protected override IEnumerable<UiAction> DefaultActions() =>
         [
-            UiActions.Play(Link).Primary(),
+            PlayActions.Play(Link).Primary(),
             UiActions.Navigate("more_info", Link).WithTitle("More info").WithIcon(Icons.Info),
         ];
 }

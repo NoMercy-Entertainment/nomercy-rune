@@ -14,7 +14,7 @@ namespace NoMercy.Rune.Engine;
 
 // BEHIND THE SCENES. The contract as one file, made from the C# types of this library.
 //
-// The C# classes are the source: a field is written once, in Card.cs. This file reads them and writes
+// The C# classes are the source: a field is written once, in its component class. This file reads them and writes
 // what goes over the wire: every component with its fields, and every shape a field can hold.
 // The Kotlin and the TypeScript library are made from that file. Nobody writes a field a second time.
 //
@@ -42,7 +42,7 @@ public static class ContractManifest
             if (type.IsAbstract || !typeof(IComponent).IsAssignableFrom(type))
                 continue;
 
-            string name = (string)type.GetProperty(nameof(Card.Type))!.GetValue(RuntimeHelpers.GetUninitializedObject(type))!;
+            string name = ((IComponent)RuntimeHelpers.GetUninitializedObject(type)).Type;
             components[name] = new { fields = FieldsOf(type, shapes) };
         }
 

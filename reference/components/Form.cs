@@ -7,8 +7,9 @@
 // -----------------------------------------------------------------------------
 
 using System.Diagnostics.CodeAnalysis;
+using NoMercy.Rune;
 
-namespace NoMercy.Rune;
+namespace NoMercy.Components;
 
 // EVERYTHING ABOUT THE FORM (NMForm) AND ITS TEXT FIELD (NMTextField) IS IN THIS FILE.
 //

@@ -6,7 +6,9 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-namespace NoMercy.Rune;
+using NoMercy.Rune;
+
+namespace NoMercy.Components;
 
 // EVERYTHING ABOUT THE LIST (NMList) IS IN THIS FILE.
 // Components under each other: the tracks of an album. Its title, its items and its parts: ItemList.cs.

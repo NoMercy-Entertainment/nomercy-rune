@@ -6,7 +6,9 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-namespace NoMercy.Rune;
+using NoMercy.Rune;
+
+namespace NoMercy.Components;
 
 // EVERYTHING ABOUT THE MEDIA CARD (NMCard) IS IN THIS FILE.
 //
@@ -99,10 +101,10 @@ public sealed class Card(string mediaId, string mediaType, string title, Uri lin
     public Card WithCreatedAt(DateTime? createdAt) => With(() => CreatedAt = createdAt);
 
     /// <summary>A click starts playback. The page of the title stays in Link.</summary>
-    public Card WithWatch() => WithActions(UiActions.Play(Link).Primary());
+    public Card WithWatch() => WithActions(PlayActions.Play(Link).Primary());
 
     /// <summary>The same for sound: a radio station is listened to, not watched. A click starts playback.</summary>
-    public Card WithListen() => WithActions(UiActions.Play(Link).Primary());
+    public Card WithListen() => WithActions(PlayActions.Play(Link).Primary());
 
     // 3. THE DEFAULTS: no buttons, no menu. A page or an app gives them: WithMenu(...).
 }

@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using NoMercy.Api.Components;
 using NoMercy.Api.Navigation;
 using NoMercy.Api.Services;
+using NoMercy.Components;
 using NoMercy.Rune;
 using NoMercy.Database.Models;
 
@@ -62,7 +63,12 @@ public class SetupController(SetupService setup, PageNavigation navigation) : Pa
     // From the pages: every page in the Browse group that this user may open.
     [Slot("navigation/browse")]
     [UpdateOn<Library>]
-    public Task<IReadOnlyList<NavItem>> Browse() => navigation.Group(NavGroups.Browse);
+    public async Task<IReadOnlyList<NavItem>> Browse()
+    {
+        IReadOnlyList<NavEntry> entries = await navigation.Group(NavGroups.Browse);
+
+        return [.. entries.Select(entry => Component.NavItem(entry.Title, entry.Icon, entry.Link))];
+    }
 
     // GET /setup/navigation/plugins
     // From data: the pages the plugins add. Empty when there are none. The place is there all the same.
@@ -79,7 +85,12 @@ public class SetupController(SetupService setup, PageNavigation navigation) : Pa
     // From the pages: every page in the Music group that this user may open.
     [Slot("navigation/music")]
     [UpdateOn<Library>]
-    public Task<IReadOnlyList<NavItem>> Music() => navigation.Group(NavGroups.Music);
+    public async Task<IReadOnlyList<NavItem>> Music()
+    {
+        IReadOnlyList<NavEntry> entries = await navigation.Group(NavGroups.Music);
+
+        return [.. entries.Select(entry => Component.NavItem(entry.Title, entry.Icon, entry.Link))];
+    }
 
     // ---- THE PIECES ----
 

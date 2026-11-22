@@ -6,7 +6,9 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-namespace NoMercy.Rune;
+using NoMercy.Rune;
+
+namespace NoMercy.Components;
 
 // EVERYTHING ABOUT THE GRID (NMGrid) IS IN THIS FILE.
 // Many components in rows and columns. The client decides how many columns fit.

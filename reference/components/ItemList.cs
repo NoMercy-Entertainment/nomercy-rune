@@ -7,8 +7,9 @@
 // -----------------------------------------------------------------------------
 
 using System.Diagnostics.CodeAnalysis;
+using NoMercy.Rune;
 
-namespace NoMercy.Rune;
+namespace NoMercy.Components;
 
 // WHAT A GRID AND A LIST SHARE: a title, the items, and the way a long list comes in parts.
 //
@@ -19,13 +20,6 @@ namespace NoMercy.Rune;
 //   the answer has   next: "/libraries/01HMOVIES/Titles?after=9124"
 //   the client asks that address when the user gets near the end, and adds the items it gets.
 //   no "next" in the answer: that was the last part.
-
-/// <summary>Behind the scenes: what the library needs to give a list the address of its next part.</summary>
-internal interface IHasNext
-{
-    string? After { get; }
-    void SetNext(Uri next);
-}
 
 public abstract class ItemList<TSelf> : Component<TSelf>, IHasNext
     where TSelf : ItemList<TSelf>
