@@ -16,9 +16,17 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories {
         mavenCentral()
+        // Compose depends on a few androidx libraries that are published only here.
+        google {
+            content {
+                includeGroupByRegex("androidx.*")
+                includeGroupByRegex("com\\.google.*")
+            }
+        }
     }
 }
 
 rootProject.name = "rune"
 
 include(":core")
+include(":compose")
