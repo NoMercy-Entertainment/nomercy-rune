@@ -229,7 +229,7 @@ foreach (string slot in new[] { "interactions", "accessibility", "focus", "field
     await Save($"abilities.{slot}.json", HttpMethod.Get, $"/api/v1/abilities/{slot}");
 
 // What the engine must refuse. One that is not refused stops the run with an error.
-List<(bool Ok, string Line)> refusals = [.. Rune.Tests.Refusals.Run()];
+List<(bool Ok, string Line)> refusals = [.. Rune.Tests.Refusals.Run(), .. Rune.Tests.ProblemChecks.Run()];
 foreach ((bool _, string line) in refusals)
     Console.WriteLine("check: " + line);
 if (refusals.Any(refusal => !refusal.Ok))

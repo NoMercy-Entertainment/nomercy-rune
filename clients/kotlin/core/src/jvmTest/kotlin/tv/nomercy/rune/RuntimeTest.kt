@@ -323,8 +323,8 @@ class RuntimeTest {
 
         val result = world.client.run(create)
 
-        assertEquals("error", result.status)
-        assertEquals(mapOf("name" to Text.Keyed("Give the playlist a name")), result.errors)
+        assertEquals("failed", result.status)
+        assertEquals(listOf(ProblemError("Give the playlist a name", "#/name")), result.problem?.errors)
         assertEquals(listOf("/test", "/music/playlists"), world.server.urls())
     }
 
@@ -568,13 +568,13 @@ class FailureModelTest {
             "POST",
             "/music/playlists",
             422,
-            parseRune("""{"status":"error","errors":{"name":"Give the playlist a name"},"change":{"changed":["Playlist"]}}"""),
+            parseRune("""{"status":422,"errors":[{"detail":"Give the playlist a name","pointer":"#/name"}],"change":{"changed":["Playlist"]}}"""),
         )
         world.server.serveJson("GET", "/music/playlists/new/Details", 200, findSlot("playlist.new.json"))
 
         val failed = world.client.run(create)
 
-        assertEquals(mapOf("name" to Text.Plain("Give the playlist a name")), failed.errors)
+        assertEquals(listOf(ProblemError("Give the playlist a name", "#/name")), failed.problem?.errors)
         assertEquals(listOf("/test", "/music/playlists"), world.server.urls())
 
         world.server.serveJson(

@@ -336,8 +336,8 @@ describe('the abilities the runtime proves', () => {
 
     const result = await client.run(create);
 
-    expect(result.status).toBe('error');
-    expect(result.errors).toEqual({ name: { key: 'Give the playlist a name' } });
+    expect(result.status).toBe('failed');
+    expect(result.problem?.errors).toEqual([{ detail: 'Give the playlist a name', pointer: '#/name' }]);
     expect(server.urls()).toEqual(['/test', '/music/playlists']);
   });
 
@@ -558,8 +558,8 @@ describe('the failure model', () => {
     const create = actionIn('playlist.new.json', '/music/playlists');
 
     server.serveJson('POST', '/music/playlists', 422, {
-      status: 'error',
-      errors: { name: 'Give the playlist a name' },
+      status: 422,
+      errors: [{ detail: 'Give the playlist a name', pointer: '#/name' }],
       change: { changed: ['Playlist'] },
     });
 
@@ -567,7 +567,7 @@ describe('the failure model', () => {
 
     const failed = await client.run(create);
 
-    expect(failed.errors).toEqual({ name: 'Give the playlist a name' });
+    expect(failed.problem?.errors).toEqual([{ detail: 'Give the playlist a name', pointer: '#/name' }]);
     expect(server.urls()).toEqual(['/test', '/music/playlists']);
 
     server.serveJson('POST', '/music/playlists', 200, { status: 'ok', change: { changed: ['Playlist'] } });

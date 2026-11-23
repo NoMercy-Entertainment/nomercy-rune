@@ -11,7 +11,17 @@ change.removed	one thing is gone from every slot	change.removed	remove-continue.
 change.updated	one thing changed	change.updated	like.answer.json	web-core:runtime.test.ts#change.updated	kotlin-core:RuntimeTest.kt#change.updated
 change.changed	a kind of data changed	change.changed	playlist.create.answer.json	web-core:runtime.test.ts#change.changed	kotlin-core:RuntimeTest.kt#change.changed
 confirm	the client asks the user first	confirm	home.ContinueWatching.before.json	web-core:runtime.test.ts#confirm	kotlin-core:RuntimeTest.kt#confirm
-errors	a text for each wrong field	errors	playlist.create.empty-name.answer.json	web-core:runtime.test.ts#errors	kotlin-core:RuntimeTest.kt#errors
+errors	a text for each wrong field: the errors of the problem	errors	playlist.create.empty-name.answer.json	web-core:runtime.test.ts#errors	kotlin-core:RuntimeTest.kt#errors
+problem.type	what kind of problem it is (absent means about:blank)	type	host.conflict.json	web-core:problem.test.ts#problem.type	kotlin-core:ProblemTest.kt#problem.type
+problem.title	a short summary, in the language of the user	title	playlist.create.empty-name.answer.json	web-core:problem.test.ts#problem.title	kotlin-core:ProblemTest.kt#problem.title
+problem.detail	what went wrong this time, in the language of the user	detail	playlist.create.empty-name.answer.json	web-core:problem.test.ts#problem.detail	kotlin-core:ProblemTest.kt#problem.detail
+problem.instance	which occurrence it was	instance	playlist.create.empty-name.answer.json	web-core:problem.test.ts#problem.instance	kotlin-core:ProblemTest.kt#problem.instance
+problem.status	the HTTP status, as a number	status	playlist.create.empty-name.answer.json	web-core:problem.test.ts#problem.status	kotlin-core:ProblemTest.kt#problem.status
+problem.traceId	the trace id for support	traceId	playlist.create.empty-name.answer.json	web-core:problem.test.ts#problem.traceId	kotlin-core:ProblemTest.kt#problem.traceId
+problem.errors.pointer	the errors as a list of detail and pointer (RFC 9457 section 3)	errors.pointer	playlist.create.empty-name.answer.json	web-core:problem.test.ts#problem.errors.pointer	kotlin-core:ProblemTest.kt#problem.errors.pointer
+problem.errors.object	the errors as an object from a field name to its texts (read too)	errors	host.validation.json	web-core:problem.test.ts#problem.errors.object	kotlin-core:ProblemTest.kt#problem.errors.object
+problem.extension	a member this client does not know is ignored	conflictsWith	host.conflict.json	web-core:problem.test.ts#problem.extension	kotlin-core:ProblemTest.kt#problem.extension
+problem.unreadable	a failed answer that is no problem details	error	host.not-a-problem.json	web-core:problem.test.ts#problem.unreadable	kotlin-core:ProblemTest.kt#problem.unreadable
 on	what happens on each trigger	on	abilities.interactions.json	web-vue:interactions.test.ts#on	kotlin-compose:InteractionsTest.kt#on
 trigger.press	click, tap or select key	on.press	abilities.interactions.json	web-vue:interactions.test.ts#trigger.press	kotlin-compose:InteractionsTest.kt#trigger.press
 trigger.longPress	hold the press	on.longPress	abilities.interactions.json	web-vue:interactions.test.ts#trigger.longPress	kotlin-compose:InteractionsTest.kt#trigger.longPress
