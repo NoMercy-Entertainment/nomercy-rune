@@ -11,6 +11,7 @@ package tv.nomercy.rune.compose
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.requestFocus
 import kotlin.test.Test
@@ -61,6 +62,24 @@ class FocusTest {
     }
 
     @Test
+    fun `focus_group_ the arrow keys in a focused text field stay in the field`() {
+        val root = "/abilities/fields#TestGroup"
+        val focusable = mapOf("focus" to jsonObject("""{"focusable":true}"""))
+        val answer = withProps(
+            withProps(withProps(Slots.fields, root, mapOf("focus" to jsonObject("""{"group":true}"""))), "$root/TestInput", focusable),
+            "$root/TestInput~2",
+            focusable,
+        )
+
+        mountPage(pageOf(answer)) {
+            node("$root/TestInput").requestFocus()
+            node("$root/TestInput").performKeyInput { keyDown(Key.DirectionDown); keyUp(Key.DirectionDown) }
+            waitForIdle()
+            node("$root/TestInput").assertIsFocused()
+        }
+    }
+
+    @Test
     fun `focus_entry_ the group gives focus to its entry first`() = mountGroup {
         node(FIRST).requestFocus()
         node(FIRST).assertIsFocused()
@@ -104,7 +123,7 @@ class FocusTest {
     }
 }
 
-private fun androidx.compose.ui.test.SemanticsNodeInteraction.isPresent(): Boolean = fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+private fun androidx.compose.ui.test.SemanticsNodeInteraction.isPresent(): Boolean = runCatching { fetchSemanticsNode() }.isSuccess
 
 private fun <T> androidx.compose.ui.semantics.SemanticsConfiguration.getOrNull(key: androidx.compose.ui.semantics.SemanticsPropertyKey<T>): T? =
     if (contains(key)) get(key) else null

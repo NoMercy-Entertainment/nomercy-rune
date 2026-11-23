@@ -138,6 +138,11 @@ fun mountPage(
 
 fun ComposeUiTest.node(id: String): SemanticsNodeInteraction = onNodeWithTag(id, useUnmergedTree = true)
 
+// The test host takes a description first and a Long for the time: this keeps the short call of the tests.
+fun ComposeUiTest.waitUntil(timeoutMillis: Int, condition: () -> Boolean) {
+    waitUntil(null, timeoutMillis.toLong(), condition)
+}
+
 fun ComposeUiTest.waitForTrigger(page: Page, trigger: String) {
     waitUntil(5_000) { trigger in page.triggers }
 }

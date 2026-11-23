@@ -11,7 +11,9 @@ package tv.nomercy.rune.compose
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
@@ -104,6 +106,10 @@ class InteractionsTest {
             waitForIdle()
 
             assertFalse("longPress" in page.triggers)
+
+            // The short tap was a click: it ran the press. Only the press of the long gesture is under test.
+            waitForTrigger(page, "press")
+            page.triggers.clear()
 
             node(TILE).performTouchInput { down(center) }
             time.advance(499)

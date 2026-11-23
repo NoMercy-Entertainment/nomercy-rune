@@ -75,7 +75,7 @@ public fun RuneNode(data: ReadComponent) {
     val context = remember(id, submits, trap, group, parentForm, parentFocus) {
         NodeContext(
             form = if (submits) FormScope() else null,
-            focus = if (trap || group) FocusScope(group = group, trap = trap) else null,
+            focus = if (trap || group) FocusScope(group = group, trap = trap, parent = parentFocus) else null,
             parentForm = parentForm,
             parentFocus = parentFocus,
         )

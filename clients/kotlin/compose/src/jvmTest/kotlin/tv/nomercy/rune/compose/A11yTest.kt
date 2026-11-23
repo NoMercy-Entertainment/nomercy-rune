@@ -101,7 +101,7 @@ class A11yTest {
     @Test
     fun `a11y_hidden_ the hidden state is on the node, the node is left out for a screen reader`() = mountA11y {
         assertEquals(true, config(STATES).getOrNull(RuneSemantics.Hidden))
-        assertTrue(config(STATES).contains(SemanticsProperties.InvisibleToUser))
+        assertTrue(config(STATES).contains(SemanticsProperties.HideFromAccessibility))
     }
 
     @Test

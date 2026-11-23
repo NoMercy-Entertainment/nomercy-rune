@@ -168,10 +168,13 @@ internal class FormEntry(
     val requester: FocusRequester,
     val touch: () -> Unit,
     val place: Int,
+    val focused: () -> Boolean,
 ) {
-    var focused: Boolean = false
+    // Enter in this field sends the form.
     var singleLine: Boolean = true
 }
+
+private val NO_ENTER = setOf(RuneInputKind.Toggle, RuneInputKind.Choice, RuneInputKind.File, RuneInputKind.Range, RuneInputKind.Color, RuneInputKind.LongText)
 
 // The nearest component with `on.submit` above a field.
 internal class FormScope {
@@ -265,7 +268,6 @@ public class RuneField internal constructor(private val rule: FieldRule?, privat
         state.commit()
     }
 
-    internal val modifier: androidx.compose.ui.Modifier get() = androidx.compose.ui.Modifier
     internal fun info(): RuneFieldInfo? = rule?.let {
         RuneFieldInfo(
             it.name, kind.input, it.required == true, it.readOnly == true, it.multiple == true, placeholder, it.accept, it.min, it.max, it.minDate,
@@ -287,6 +289,7 @@ internal class FieldState(
     var touched by mutableStateOf(false)
     var own by mutableStateOf<String?>(null)
     var dirty = false
+    var focused = false
 
     fun server(): String? = own ?: serverText()
 
@@ -336,10 +339,11 @@ internal fun rememberFieldState(
                 requester = requester,
                 touch = { state.touched = true },
                 place = form.places++,
+                focused = { state.focused },
             )
         }
 
-        entry.singleLine = fieldKindOf(rule?.type).singleLine
+        entry.singleLine = fieldKindOf(rule?.type).input !in NO_ENTER
 
         DisposableEffect(form, entry) {
             form.entries.add(entry)

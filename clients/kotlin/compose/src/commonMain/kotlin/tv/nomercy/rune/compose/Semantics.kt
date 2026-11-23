@@ -17,7 +17,7 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.invisibleToUser
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -92,7 +92,7 @@ public fun Modifier.runeSemantics(a11y: Accessibility?, translate: RuneTranslate
             rule.hidden?.let {
                 this[RuneSemantics.Hidden] = it
 
-                if (it) invisibleToUser()
+                if (it) hideFromAccessibility()
             }
 
             when (rule.live) {

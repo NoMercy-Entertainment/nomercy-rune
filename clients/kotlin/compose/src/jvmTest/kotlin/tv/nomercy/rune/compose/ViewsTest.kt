@@ -10,10 +10,12 @@ package tv.nomercy.rune.compose
 
 import androidx.compose.ui.test.runComposeUiTest
 import kotlin.test.Test
+import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import tv.nomercy.rune.ProblemKind
 
+@Suppress("DEPRECATION")
 class ViewsTest {
     @Test
     fun `id_ the id of a component is the id of its node`() = mountPage(pageOf(Slots.accessibility)) {
@@ -37,13 +39,9 @@ class ViewsTest {
 
     @Test
     fun `rune gives a clear error outside the provider`() = runComposeUiTest {
-        var message = ""
+        val failure = assertFailsWith<IllegalStateException> { setContent { rune() } }
 
-        setContent {
-            message = runCatching { rune() }.exceptionOrNull()?.message.orEmpty()
-        }
-
-        assertTrue("RuneProvider" in message, message)
+        assertTrue("RuneProvider" in failure.message.orEmpty(), failure.message)
     }
 
     @Test
