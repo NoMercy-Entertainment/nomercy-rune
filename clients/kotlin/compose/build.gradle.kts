@@ -71,7 +71,7 @@ tasks.named<Test>("jvmTest") {
     afterSuite(
         KotlinClosure2<TestDescriptor, TestResult, Unit>({ suite, result ->
             if (suite.parent == null) {
-                println("Tests: ${result.testCount}, failures: ${result.failedTestCount}, skipped: ${result.skippedTestCount}")
+                println("Compose tests: ${result.testCount}, failures: ${result.failedTestCount}, skipped: ${result.skippedTestCount}")
             }
         }),
     )

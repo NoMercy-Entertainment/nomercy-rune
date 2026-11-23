@@ -40,7 +40,7 @@ class ActionsTest {
     }
 
     @Test
-    fun `actions_ a disabled button says so and does not run`() = mountPage(pageOf(Slots.actions), WRITE) { page ->
+    fun `actions_isDisabled_ a disabled button says so and does not run`() = mountPage(pageOf(Slots.actions), WRITE) { page ->
         assertTrue(node("action:open").fetchSemanticsNode().config.contains(SemanticsProperties.Disabled))
 
         node("action:open").performClick()
@@ -50,7 +50,7 @@ class ActionsTest {
     }
 
     @Test
-    fun `actions_ the key runs the button, and the button names the key`() = mountPage(pageOf(Slots.actions), WRITE) { page ->
+    fun `actions_key_ the key runs the button, and the button names the key`() = mountPage(pageOf(Slots.actions), WRITE) { page ->
         assertEquals("delete", node("action:delete").fetchSemanticsNode().config[RuneSemantics.KeyShortcut])
 
         node("action:delete").requestFocus()

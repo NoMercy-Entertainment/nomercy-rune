@@ -91,7 +91,7 @@ The behavior under every view lives once, in plain TypeScript with no DOM and no
 
 ## The Kotlin client
 
-`clients/kotlin/` is a Gradle build with one Kotlin Multiplatform module, `core` (`tv.nomercy.rune:rune-core`, no UI).
+`clients/kotlin/` is a Gradle build with two Kotlin Multiplatform modules: `core` (`tv.nomercy.rune:rune-core`, no UI) and `compose` (see "The Compose layer").
 It is the twin of the web core: the same rules, read from the same saved answers, with the same ability ids in the test names.
 
 - `Json.kt`, `Contract.kt`, `Read.kt`, `Rewrite.kt`, `Store.kt`, `Client.kt` are the files of `clients/web/core/src`, in Kotlin.
@@ -129,6 +129,31 @@ no color, no size, no component of its own. A kit (buttons, inputs) is built on 
 - The tests run in a real headless Chromium (vitest browser mode): `cd clients/web/vue && npm ci && npm run check && npm test`.
 
 The rule: this package has no looks. It names no component and draws no element of its own.
+
+## The Compose layer
+
+`clients/kotlin/compose/` is the module `compose` (`tv.nomercy.rune:rune-compose`): the twin of the Vue layer for phone, TV and desktop.
+It uses Compose `runtime`, `foundation` and `ui`, and no material: no color, no size, no component of its own.
+
+- `RuneRegistry` maps a wire name to a composable. `RuneProvider(client, registry, translate, timers)` gives them to the tree; `rune()` reads them.
+- `RunePage`, `RuneSlot` and `RuneNode` draw the page from the store. The id of a component is the test tag of its node.
+- `rememberAbilities(props)` is the one call of a kit view. It gives `modifier` (triggers, semantics, focus), `field`, `state`, `actions` and `menu`.
+- `RuneNode` makes the form scope (`on.submit`) and the focus scope (`group`, `trap`); the rules are those of the Vue layer.
+- `RuneSemantics` holds the keys Compose has no property for (`Expanded`, `Busy`, `Current`, `Level`, `LabelledBy` and more). A test or an accessibility adapter reads them.
+- `tv.nomercy.rune.compose.testing` has `runRuneTest` and `fakeTimers()` for the tests of a kit. No test sleeps.
+- Run the tests: `node tools/check-kotlin-client.mjs` (both modules). They run on the JVM with the Compose test host.
+
+| Trigger | Touch | Remote | Mouse and keyboard |
+|---|---|---|---|
+| `press` | tap | center key | click, Enter, Space |
+| `longPress` | hold | hold the center key | hold the button, hold Enter or Space |
+| `secondary` | none | Menu key | right click |
+| `hover` | none | none | the pointer enters |
+| `swipe:<direction>` | swipe | none | drag over the threshold |
+| `focus`, `blur` | none | D-pad | Tab and the arrow keys |
+
+Different from the web, on purpose: the D-pad center key and the Menu key are triggers; a held key is a long press;
+with a `longPress` rule, `press` runs on release. Drag and drop works inside the app only. The Android target is not in the build yet.
 
 ## Look at the pages
 

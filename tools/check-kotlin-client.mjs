@@ -10,11 +10,11 @@
 //
 // Usage: node check-kotlin-client.mjs
 //
-// Runs "gradlew --no-daemon :core:cleanJvmTest :core:jvmTest" in clients/kotlin, so the tests run every time.
+// Runs the JVM tests of the modules core and compose in clients/kotlin, cleaned first, so the tests run every time.
 // The environment variable RUNE_HEAVY_RUN names a launcher script (a PowerShell file that takes -Name, -WorkDir
 // and -Command, runs the command detached and writes done.txt and log.txt). When it is set, Gradle starts through
 // it, as on a machine with little memory. Else Gradle starts directly, as CI does.
-// The last line is the test count of the Gradle log.
+// The last lines are the test counts of the two modules.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -23,7 +23,10 @@ import { fileURLToPath } from 'node:url';
 
 const KOTLIN = join(dirname(dirname(fileURLToPath(import.meta.url))), 'clients', 'kotlin');
 const isWindows = process.platform === 'win32';
-const GRADLE = [isWindows ? './gradlew.bat' : './gradlew', '--no-daemon', ':core:cleanJvmTest', ':core:jvmTest'];
+const GRADLE = [
+    isWindows ? './gradlew.bat' : './gradlew', '--no-daemon',
+    ':core:cleanJvmTest', ':core:jvmTest', ':compose:cleanJvmTest', ':compose:jvmTest',
+];
 const WAIT_MINUTES = 30;
 
 function fail(step, output) {
@@ -63,10 +66,19 @@ function runThroughLauncher(launcher) {
 
 const launcher = process.env.RUNE_HEAVY_RUN;
 const { exit, log } = launcher ? runThroughLauncher(launcher) : runDirect();
-const counts = /^Tests: (\d+), failures: (\d+), skipped: (\d+)$/m.exec(log);
+const MODULES = [
+    { name: 'kotlin core', line: /^Tests: (\d+), failures: (\d+), skipped: (\d+)$/m },
+    { name: 'kotlin compose', line: /^Compose tests: (\d+), failures: (\d+), skipped: (\d+)$/m },
+];
 
 if (exit !== 0) fail(`gradle exit ${exit}`, log);
-if (counts === null) fail('no test count line in the Gradle log', log);
-if (Number(counts[2]) > 0) fail(`${counts[2]} tests failed`, log);
 
-console.log(`kotlin core: ${counts[0]}`);
+for (const module of MODULES) {
+    const counts = module.line.exec(log);
+
+    if (counts === null) fail(`no test count line of ${module.name} in the Gradle log`, log);
+    if (Number(counts[1]) === 0) fail(`${module.name} ran no test`, log);
+    if (Number(counts[2]) > 0) fail(`${module.name}: ${counts[2]} tests failed`, log);
+
+    console.log(`${module.name}: Tests: ${counts[1]}, failures: ${counts[2]}, skipped: ${counts[3]}`);
+}

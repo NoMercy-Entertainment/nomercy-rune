@@ -125,37 +125,43 @@ for (const row of rows) {
 }
 
 // 6. the Kotlin tests: the same ability ids, with "_" for "." in the test name
-const KOTLIN_TESTS = join(ROOT, 'clients', 'kotlin', 'core', 'src', 'jvmTest', 'kotlin', 'tv', 'nomercy', 'rune');
+const KOTLIN_TESTS = {
+    'kotlin-core': join(ROOT, 'clients', 'kotlin', 'core', 'src', 'jvmTest', 'kotlin', 'tv', 'nomercy', 'rune'),
+    'kotlin-compose': join(ROOT, 'clients', 'kotlin', 'compose', 'src', 'jvmTest', 'kotlin', 'tv', 'nomercy', 'rune', 'compose'),
+};
 const kotlinTitles = new Map();
-const kotlinTitlesOf = file => {
-    if (!kotlinTitles.has(file)) {
-        const path = join(KOTLIN_TESTS, file);
+const kotlinTitlesOf = (module, file) => {
+    const path = join(KOTLIN_TESTS[module], file);
+    if (!kotlinTitles.has(path)) {
         const text = existsSync(path) ? readFileSync(path, 'utf8') : null;
-        kotlinTitles.set(file, text === null ? null : [...text.matchAll(/fun `(.*?)`/g)].map(match => match[1]));
+        kotlinTitles.set(path, text === null ? null : [...text.matchAll(/fun `(.*?)`/g)].map(match => match[1]));
     }
-    return kotlinTitles.get(file);
+    return kotlinTitles.get(path);
 };
 let withKotlinTest = 0;
+let withComposeTest = 0;
 for (const row of rows) {
     if (row.kotlinTest === undefined) {
         failures.push(`${row.id}: the row has no kotlin-test column`);
         continue;
     }
     if (row.kotlinTest === '-') {
-        if (row.clientTest?.startsWith('web-core:')) failures.push(`${row.id}: the web core proves it and the row has no kotlin test`);
+        failures.push(`${row.id}: the row has no kotlin test`);
         continue;
     }
-    const match = /^kotlin-core:([^#]+)#(.+)$/.exec(row.kotlinTest);
+    const match = /^(kotlin-core|kotlin-compose):([^#]+)#(.+)$/.exec(row.kotlinTest);
     if (match === null) {
-        failures.push(`${row.id}: the kotlin test '${row.kotlinTest}' is not 'kotlin-core:<test file>#<ability id>'`);
+        failures.push(`${row.id}: the kotlin test '${row.kotlinTest}' is not 'kotlin-core:<test file>#<ability id>' or 'kotlin-compose:...'`);
         continue;
     }
-    const [, file, id] = match;
-    const titles = kotlinTitlesOf(file);
-    const named = new RegExp(`(?<![\\w.])${id.replaceAll('.', '_')}(?![\\w.])`);
+    const [, module, file, id] = match;
+    const titles = kotlinTitlesOf(module, file);
+    // A JVM test name cannot hold ":", so "trigger_press_ the tap" stands for "trigger.press: the tap".
+    const named = new RegExp(`(?<![\\w.])${id.replaceAll('.', '_')}(?:_ |(?![\\w.]))`);
     if (id !== row.id) failures.push(`${row.id}: the kotlin test names '${id}', not the ability`);
-    else if (titles === null) failures.push(`${row.id}: the test file '${file}' does not exist in clients/kotlin/core/src/jvmTest`);
+    else if (titles === null) failures.push(`${row.id}: the test file '${file}' does not exist in the jvmTest folder of ${module}`);
     else if (!titles.some(title => named.test(title))) failures.push(`${row.id}: no test in ${file} has '${id.replaceAll('.', '_')}' in its name`);
+    else if (module === 'kotlin-compose') withComposeTest += 1;
     else withKotlinTest += 1;
 }
 
@@ -206,5 +212,5 @@ for (const name of files.sort()) unnamed(readJson(join(answers, name)), name);
 
 for (const failure of failures) console.log('FAIL ' + failure);
 console.log(
-    `abilities: ${rows.length}; with a server test: ${withServerTest}; with a client test: ${withClientTest}; without a client test: ${rows.filter(row => row.clientTest === '-').length}; with a kotlin test: ${withKotlinTest}; failures: ${failures.length}`);
+    `abilities: ${rows.length}; with a server test: ${withServerTest}; with a client test: ${withClientTest}; without a client test: ${rows.filter(row => row.clientTest === '-').length}; with a kotlin test: ${withKotlinTest + withComposeTest} (core ${withKotlinTest}, compose ${withComposeTest}); without a kotlin test: ${rows.length - withKotlinTest - withComposeTest}; failures: ${failures.length}`);
 process.exit(failures.length ? 1 : 0);
