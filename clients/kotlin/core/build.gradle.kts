@@ -11,6 +11,7 @@ import org.gradle.api.tasks.testing.TestResult
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kmp.library)
 }
 
 group = "tv.nomercy.rune"
@@ -24,6 +25,13 @@ kotlin {
     }
 
     jvm()
+
+    // The SDK path comes from ANDROID_HOME or the ignored local.properties (sdk.dir).
+    android {
+        namespace = "tv.nomercy.rune.core"
+        compileSdk = 36
+        minSdk = 29
+    }
 
     // These two build on a Mac only. On other machines Gradle leaves them out.
     iosArm64()

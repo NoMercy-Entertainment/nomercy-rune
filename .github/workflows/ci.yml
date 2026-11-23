@@ -32,6 +32,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      # The Android target of the Kotlin modules needs the SDK platform of compileSdk.
+      - uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: platforms;android-36 build-tools;36.0.0
+
+      - name: Android compile of the Kotlin modules
+        run: ./gradlew --no-daemon :core:compileAndroidMain :compose:compileAndroidMain
+        working-directory: clients/kotlin
+
       # The tests of the Vue layer run in a headless Chromium: it needs its system libraries.
       - name: Chromium for the Vue layer tests
         run: |

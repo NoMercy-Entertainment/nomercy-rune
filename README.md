@@ -107,6 +107,7 @@ The behavior under every view lives once, in plain TypeScript with no DOM and no
 ## The Kotlin client
 
 `clients/kotlin/` is a Gradle build with two Kotlin Multiplatform modules: `core` (`tv.nomercy.rune:rune-core`, no UI) and `compose` (see "The Compose layer").
+Both modules build for JVM, iOS and Android (plugin `com.android.kotlin.multiplatform.library` 9.3.3, `compileSdk` 36, `minSdk` 29; the SDK comes from `ANDROID_HOME` or an ignored `local.properties`).
 It is the twin of the web core: the same rules, read from the same saved answers, with the same ability ids in the test names.
 
 - `Json.kt`, `Contract.kt`, `Read.kt`, `Rewrite.kt`, `Store.kt`, `Client.kt` are the files of `clients/web/core/src`, in Kotlin.
