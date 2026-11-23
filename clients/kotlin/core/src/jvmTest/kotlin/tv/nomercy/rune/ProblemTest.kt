@@ -117,7 +117,7 @@ class ProblemTest {
 
         server.serve(CONFLICT)
 
-        val result = client.run(WRITE)
+        val result = client.run(WRITE.copy(target = "/host/conflict"))
 
         assertEquals("failed", result.status)
         assertEquals(saved(CONFLICT)["title"].asString(), result.problem?.title)

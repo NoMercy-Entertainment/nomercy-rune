@@ -93,6 +93,23 @@ public val wireShapes: Map<String, ShapeSpec> = mapOf(
             "update" to FieldSpec("list<UpdateRule>"),
         ),
     ),
+    "Problem" to ShapeSpec(
+        mapOf(
+            "detail" to FieldSpec("string"),
+            "errors" to FieldSpec("list<ProblemError>"),
+            "instance" to FieldSpec("string"),
+            "status" to FieldSpec("integer", required = true),
+            "title" to FieldSpec("string"),
+            "traceId" to FieldSpec("string"),
+            "type" to FieldSpec("string"),
+        ),
+    ),
+    "ProblemError" to ShapeSpec(
+        mapOf(
+            "detail" to FieldSpec("string", required = true),
+            "pointer" to FieldSpec("string", required = true),
+        ),
+    ),
     "Removed" to ShapeSpec(
         mapOf(
             "data" to FieldSpec("string"),
@@ -127,7 +144,6 @@ public val wireShapes: Map<String, ShapeSpec> = mapOf(
     "WriteAnswer" to ShapeSpec(
         mapOf(
             "change" to FieldSpec("Change"),
-            "errors" to FieldSpec("map<text>"),
             "message" to FieldSpec("text"),
             "status" to FieldSpec("string", required = true),
         ),
@@ -380,6 +396,48 @@ public data class PageSlot(
     }
 }
 
+public data class Problem(
+    val detail: String? = null,
+    val errors: List<ProblemError>? = null,
+    val instance: String? = null,
+    val status: Long,
+    val title: String? = null,
+    val traceId: String? = null,
+    val type: String? = null,
+) {
+    public companion object {
+        public fun fromJson(json: JsonElement?): Problem? {
+            val obj = json as? JsonObject ?: return null
+
+            return Problem(
+                detail = obj["detail"].asString(),
+                errors = obj["errors"].asList { v1 -> ProblemError.fromJson(v1) },
+                instance = obj["instance"].asString(),
+                status = obj["status"].asLong() ?: return null,
+                title = obj["title"].asString(),
+                traceId = obj["traceId"].asString(),
+                type = obj["type"].asString(),
+            )
+        }
+    }
+}
+
+public data class ProblemError(
+    val detail: String,
+    val pointer: String,
+) {
+    public companion object {
+        public fun fromJson(json: JsonElement?): ProblemError? {
+            val obj = json as? JsonObject ?: return null
+
+            return ProblemError(
+                detail = obj["detail"].asString() ?: return null,
+                pointer = obj["pointer"].asString() ?: return null,
+            )
+        }
+    }
+}
+
 public data class Removed(
     val data: String? = null,
     val shows: String,
@@ -460,7 +518,6 @@ public data class UpdateRule(
 
 public data class WriteAnswer(
     val change: Change? = null,
-    val errors: Map<String, Text>? = null,
     val message: Text? = null,
     val status: String,
 ) {
@@ -470,7 +527,6 @@ public data class WriteAnswer(
 
             return WriteAnswer(
                 change = Change.fromJson(obj["change"]),
-                errors = obj["errors"].asMap { v1 -> Text.fromJson(v1) },
                 message = Text.fromJson(obj["message"]),
                 status = obj["status"].asString() ?: return null,
             )

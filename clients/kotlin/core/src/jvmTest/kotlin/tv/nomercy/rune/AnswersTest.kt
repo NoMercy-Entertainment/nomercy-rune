@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
-private enum class Outcome { Page, Slot, WriteAnswer, Skipped }
+private enum class Outcome { Page, Slot, WriteAnswer, Problem, Skipped }
 
 private class Rule(val says: String, val has: String, val outcome: Outcome)
 
@@ -26,15 +26,22 @@ private val RULES = listOf(
     Rule("a page has \"slots\"", "slots", Outcome.Page),
     Rule("a write answer has \"status\"", "status", Outcome.WriteAnswer),
     Rule("a slot has \"components\"", "components", Outcome.Slot),
+    Rule("a body that is no problem details has \"error\" (ProblemTest.kt reads it)", "error", Outcome.Skipped),
 )
 
-private fun decide(json: JsonElement): Rule? {
-    val keys = (json as? JsonObject)?.keys ?: emptySet()
+// A failed request is problem details (RFC 9457): its "status" is the HTTP number, a write answer's is "ok".
+private val PROBLEM = Rule("problem details have \"status\" as a number", "status", Outcome.Problem)
 
-    return RULES.firstOrNull { it.has in keys }
+private fun decide(json: JsonElement): Rule? {
+    val obj = json as? JsonObject
+
+    if (obj?.get("status").asString() == null && obj?.get("status") != null) return PROBLEM
+
+    return RULES.firstOrNull { it.has in (obj?.keys ?: emptySet()) }
 }
 
-private fun problemsOf(outcome: Outcome, json: JsonElement, contract: Contract): List<Problem> = when (outcome) {
+private fun problemsOf(outcome: Outcome, json: JsonElement, contract: Contract): List<ReadProblem> = when (outcome) {
+    Outcome.Problem -> emptyList()
     Outcome.Page -> readPage(json, contract).problems
     Outcome.Slot -> readSlot(json, contract).problems
     Outcome.WriteAnswer -> readWriteAnswer(json, contract).problems

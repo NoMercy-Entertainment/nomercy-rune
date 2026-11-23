@@ -140,7 +140,7 @@ export async function mountRune(options: MountOptions): Promise<MountedRune> {
   const transport: Transport = async (request) =>
     request.method === 'GET' && request.url === link
       ? { status: 200, json: answer }
-      : await options.transport?.(request) ?? { status: 404, json: { status: 'error' } };
+      : await options.transport?.(request) ?? { status: 404, json: { title: 'Not Found', status: 404 } };
 
   const client = createRuneClient({
     transport,

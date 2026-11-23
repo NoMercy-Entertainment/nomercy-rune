@@ -7,6 +7,7 @@
 // -----------------------------------------------------------------------------
 
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NoMercy.Rune;
 using NoMercy.Rune.Engine;
@@ -43,5 +44,5 @@ public class PluginPagesController(PluginPageRepository plugins, PageRenderer re
     private static Uri MountOf(string pluginId) => ApiLink.To<PluginPagesController>(pluginId, string.Empty);
 
     // The one answer for a thing that does not exist: 404, the same as a page of the server.
-    private NotFoundObjectResult Missing() => NotFound(new WriteAnswer { Status = "error", Message = "Not found" });
+    private NotFoundObjectResult Missing() => NotFound(NoMercy.Rune.Problem.Plain(StatusCodes.Status404NotFound, "Not found"));
 }

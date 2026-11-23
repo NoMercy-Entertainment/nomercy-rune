@@ -14,9 +14,11 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 public data class TransportRequest(
     val method: String,
@@ -54,11 +56,11 @@ public typealias ActionHandler = suspend (ActionData, ActionContext) -> Unit
 public typealias ConfirmHandler = suspend (Text, ActionData) -> Boolean
 
 public data class RunResult(
-    // The server's status ("ok", "error"), or "failed", "canceled" or "unhandled" when no answer was used.
+    // The server's status ("ok"), or "failed", "canceled" or "unhandled" when no answer was used.
     val status: String,
     val message: Text? = null,
-    // A text for each wrong field, by field name.
-    val errors: Map<String, Text>? = null,
+    // A failed request: the problem details of the server (RFC 9457). Null for a network failure.
+    val problem: ProblemDetails? = null,
 )
 
 public class ClientOptions<Handle>(
@@ -85,7 +87,17 @@ public fun fetchTransport(fetchFunction: FetchFunction, baseUrl: String): Transp
     val response = fetchFunction("$baseUrl${request.url}", FetchInit(request.method, headers, body?.toString()))
     val text = response.text()
 
-    TransportResponse(response.status, if (text == "") JsonNull else parseRune(text))
+    TransportResponse(response.status, bodyOfText(text))
+}
+
+// An answer that is no JSON (a proxy's HTML page) is kept as its text: the reader of a problem makes a problem of it.
+private fun bodyOfText(text: String): JsonElement = when {
+    text == "" -> JsonNull
+    else -> try {
+        parseRune(text)
+    } catch (error: SerializationException) {
+        JsonPrimitive(text)
+    }
 }
 
 private sealed interface Reply {
@@ -93,6 +105,8 @@ private sealed interface Reply {
 
     class Failure(val message: String) : Reply
 }
+
+private class Failure(val message: String, val problem: ProblemDetails?)
 
 private class Ticket(val epoch: Int, val address: String, val seq: Int)
 
@@ -161,20 +175,21 @@ public class RuneClient internal constructor(
     private suspend fun send(method: String, url: String, body: JsonElement? = null): Reply = try {
         val response = transport(TransportRequest(method, url, body, headers))
 
-        if (response.status >= SERVER_ERROR) {
-            Reply.Failure("the server answered ${response.status}")
-        } else {
-            Reply.Answer(response.status, response.json)
-        }
+        Reply.Answer(response.status, response.json)
     } catch (error: CancellationException) {
         throw error
     } catch (error: Exception) {
         Reply.Failure(error.message ?: "the request failed")
     }
 
-    private fun failure(outcome: Reply): String? = when {
-        outcome is Reply.Failure -> outcome.message
-        outcome is Reply.Answer && !isSuccess(outcome.status) -> "the server answered ${outcome.status}"
+    // Why a request did not give an answer to use: no answer at all, or a status of 300 or more, read as problem details.
+    private fun failure(outcome: Reply): Failure? = when {
+        outcome is Reply.Failure -> Failure(outcome.message, null)
+        outcome is Reply.Answer && !isSuccess(outcome.status) -> {
+            val problem = readProblem(outcome.json, outcome.status)
+
+            Failure(problem.title, problem)
+        }
         else -> null
     }
 
@@ -190,10 +205,10 @@ public class RuneClient internal constructor(
 
         if (!isCurrent(ticket)) return
 
-        val problem = failure(outcome)
+        val failed = failure(outcome)
 
-        if (problem != null || outcome !is Reply.Answer) {
-            store.markSlotFailed(link, problem ?: "the request failed", retry)
+        if (failed != null || outcome !is Reply.Answer) {
+            store.markSlotFailed(link, failed?.message ?: "the request failed", retry, failed?.problem)
 
             return
         }
@@ -233,10 +248,10 @@ public class RuneClient internal constructor(
 
         if (!isCurrent(ticket)) return
 
-        val problem = failure(outcome)
+        val failed = failure(outcome)
 
-        if (problem != null || outcome !is Reply.Answer) {
-            store.markPageFailed(problem ?: "the request failed", retry)
+        if (failed != null || outcome !is Reply.Answer) {
+            store.markPageFailed(failed?.message ?: "the request failed", retry, failed?.problem)
 
             return
         }
@@ -273,6 +288,9 @@ public class RuneClient internal constructor(
 
         if (outcome !is Reply.Answer) return RunResult("failed", Text.Plain((outcome as Reply.Failure).message))
 
+        // A failed write did not happen: it is the problem details of the server, and no change is applied.
+        if (!isSuccess(outcome.status)) return RunResult("failed", problem = readProblem(outcome.json, outcome.status))
+
         val answer = try {
             readWriteAnswer(outcome.json, contract)
         } catch (error: RuneReadError) {
@@ -284,10 +302,7 @@ public class RuneClient internal constructor(
         }
 
         val written = answer.value
-        val result = RunResult(written.status, written.message, written.errors)
-
-        // A write with wrong fields did not happen: its change is not applied.
-        if (!written.errors.isNullOrEmpty()) return result
+        val result = RunResult(written.status, written.message)
 
         written.change?.let { applyChange(it) }
 
@@ -304,7 +319,7 @@ public class RuneClient internal constructor(
 
             if (ask == null) {
                 store.addProblem(
-                    Problem(
+                    ReadProblem(
                         ProblemKind.NoConfirmHandler,
                         action.target,
                         "the action '${action.kind}' asks for a confirm and no confirm handler is set",
@@ -331,7 +346,7 @@ public class RuneClient internal constructor(
 
         if (handler == null) {
             store.addProblem(
-                Problem(ProblemKind.UnknownAction, action.target, "no handler for the action kind '${action.kind}'"),
+                ReadProblem(ProblemKind.UnknownAction, action.target, "no handler for the action kind '${action.kind}'"),
             )
 
             return RunResult("unhandled")
@@ -363,10 +378,10 @@ public class RuneClient internal constructor(
 
         if (!isCurrent(ticket) || sequence[link] != slotSeq) return
 
-        val problem = failure(outcome)
+        val failed = failure(outcome)
 
-        if (problem != null || outcome !is Reply.Answer) {
-            store.markSlotFailed(link, problem ?: "the request failed", retry)
+        if (failed != null || outcome !is Reply.Answer) {
+            store.markSlotFailed(link, failed?.message ?: "the request failed", retry, failed?.problem)
 
             return
         }
@@ -388,9 +403,5 @@ public class RuneClient internal constructor(
 
     public fun onConfirm(handler: ConfirmHandler) {
         confirm = handler
-    }
-
-    private companion object {
-        const val SERVER_ERROR = 500
     }
 }

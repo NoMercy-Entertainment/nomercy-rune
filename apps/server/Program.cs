@@ -84,6 +84,12 @@ builder.Services.AddCors(cors => cors.AddDefaultPolicy(policy =>
 
 WebApplication app = builder.Build();
 app.UseCors();
+// A saved answer is the same on every run: the trace id of a request is fixed here (a real host makes it per request).
+app.Use((http, next) =>
+{
+    http.TraceIdentifier = "rune-dev-trace";
+    return next();
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
@@ -212,6 +218,11 @@ await Save("album.unknown-id.json", HttpMethod.Get, "/api/v1/music/albums/nope")
 await Save("playlist.new.json", HttpMethod.Get, "/api/v1/music/playlists/new");
 await Save("playlist.create.empty-name.answer.json", HttpMethod.Post, "/api/v1/music/playlists", body: """{"name":" "}""");
 await Save("playlist.create.answer.json", HttpMethod.Post, "/api/v1/music/playlists", body: """{"name":"Road trip"}""");
+
+// Errors as a host sends them: a problem with a type and an extension, a validation problem, and one that is no problem.
+await Save("host.conflict.json", HttpMethod.Post, "/api/v1/host/conflict", body: """{"name":"Road trip"}""");
+await Save("host.validation.json", HttpMethod.Post, "/api/v1/host/validation", body: """{"name":" "}""");
+await Save("host.not-a-problem.json", HttpMethod.Post, "/api/v1/host/not-a-problem", body: """{"name":"Road trip"}""");
 
 // A page that a plugin gives, and one slot of it.
 await Save("plugin.radiostation.stations.json", HttpMethod.Get, "/api/v1/plugins/01K0000000000000000000RD01/stations");

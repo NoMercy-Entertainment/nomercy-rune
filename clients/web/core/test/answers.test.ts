@@ -8,10 +8,11 @@
 
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { readPage, readSlot, readWriteAnswer, type Contract, type Problem, type RuneJson } from '../src/index.ts';
+import { readPage, readSlot, readWriteAnswer, type Contract, type ReadProblem, type RuneJson } from '../src/index.ts';
+import { isRecord } from '../src/json.ts';
 import { ANSWERS, readAnswerFile, referenceContract } from './support.ts';
 
-type Outcome = 'page' | 'slot' | 'write answer' | 'skipped';
+type Outcome = 'page' | 'slot' | 'write answer' | 'problem' | 'skipped';
 
 interface Rule {
   readonly says: string;
@@ -51,9 +52,24 @@ const RULES = [
     has: 'components',
     outcome: 'slot',
   },
+  {
+    says: 'a body that is no problem details has "error" (problem.test.ts reads it)',
+    has: 'error',
+    outcome: 'skipped',
+  },
 ] as const satisfies readonly Rule[];
 
+// A failed request is problem details (RFC 9457): its "status" is the HTTP number, a write answer's is "ok".
+const PROBLEM = {
+  says: 'problem details have "status" as a number',
+  has: 'status',
+  outcome: 'problem',
+} as const satisfies Rule;
+
 function decide(json: unknown): Rule | undefined {
+  if (isRecord(json) && typeof json.status === 'number')
+    return PROBLEM;
+
   const keys = typeof json === 'object' && json !== null
     ? Object.keys(json)
     : [];
@@ -71,7 +87,7 @@ function problemsOf(outcome: Outcome, json: RuneJson, contract: Contract) {
   if (outcome === 'write answer')
     return readWriteAnswer(json, contract).problems;
 
-  return [] as const satisfies readonly Problem[];
+  return [] as const satisfies readonly ReadProblem[];
 }
 
 describe('every saved answer of the repo is read', () => {
@@ -89,6 +105,7 @@ describe('every saved answer of the repo is read', () => {
       page: [],
       slot: [],
       'write answer': [],
+      problem: [],
       skipped: [],
     };
     const found: string[] = [];
@@ -109,7 +126,7 @@ describe('every saved answer of the repo is read', () => {
     const skipped = counts.skipped.map((name) => `${name} (${decide(readAnswerFile(name))?.says})`);
 
     console.log(`read: ${counts.page.length} pages, ${counts.slot.length} slots, ` +
-      `${counts['write answer'].length} write answers; skipped: ${skipped.join('; ')}; problems: ${found.length}`);
+      `${counts['write answer'].length} write answers, ${counts.problem.length} problems; skipped: ${skipped.join('; ')}; problems: ${found.length}`);
 
     expect(found).toEqual([]);
     expect(counts.page.length + counts.slot.length + counts['write answer'].length).toBeGreaterThan(40);

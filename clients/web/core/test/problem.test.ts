@@ -42,7 +42,11 @@ const settle = async (): Promise<void> => {
   }
 };
 
-const WRITE: ActionData = { kind: 'request', target: '/music/playlists', method: 'POST' };
+const WRITE: ActionData = {
+  kind: 'request',
+  target: '/music/playlists',
+  method: 'POST',
+};
 
 function setup() {
   const server = createFakeServer();
@@ -99,18 +103,22 @@ describe('problem details (RFC 9457)', () => {
     const problem = readProblem(readAnswerFile(VALIDATION), 400);
 
     expect(problem.errors).toEqual([{ detail: 'Give the playlist a name', pointer: '#/name' }]);
-    expect(fieldErrors(problem)).toEqual(fieldErrors(readProblem(readAnswerFile(PLAYLIST), 422)));
+    const pointerForm = readProblem(readAnswerFile(PLAYLIST), 422);
+
+    expect(fieldErrors(problem)).toEqual(fieldErrors(pointerForm));
   });
 
   it('problem.extension: an unknown extension is ignored, and the known members are still read', async () => {
     const { server, client } = setup();
 
     expect(saved(CONFLICT).conflictsWith).toBe('playlist/7');
-    expect(readProblem(readAnswerFile(CONFLICT), 409)).toMatchObject({ status: 409, title: saved(CONFLICT).title });
+    const problem = readProblem(readAnswerFile(CONFLICT), 409);
+
+    expect(problem).toMatchObject({ status: 409, title: saved(CONFLICT).title });
 
     server.serve(CONFLICT);
 
-    const result = await client.run(WRITE);
+    const result = await client.run({ ...WRITE, target: '/host/conflict' });
 
     expect(result.status).toBe('failed');
     expect(result.problem?.title).toBe(saved(CONFLICT).title);
@@ -118,7 +126,12 @@ describe('problem details (RFC 9457)', () => {
   });
 
   it('problem.unreadable: a failed answer that is no problem details gives a problem from the status alone, and never throws', async () => {
-    const fromStatus = { status: 502, title: 'the server answered 502', type: 'about:blank', errors: [] };
+    const fromStatus = {
+      status: 502,
+      title: 'the server answered 502',
+      type: 'about:blank',
+      errors: [],
+    };
 
     expect(readProblem(readAnswerFile(NOT_A_PROBLEM), 502)).toEqual(fromStatus);
     expect(readProblem('<html><body>Bad Gateway</body></html>', 502)).toEqual(fromStatus);
@@ -126,7 +139,12 @@ describe('problem details (RFC 9457)', () => {
     expect(readProblem([1, 2], 502)).toEqual(fromStatus);
 
     const html: FetchFunction = async () => ({ status: 502, text: async () => '<html><body>Bad Gateway</body></html>' });
-    const { json } = await fetchTransport(html, 'https://server.test')({ method: 'GET', url: '/x', body: undefined, headers: {} });
+    const { json } = await fetchTransport(html, 'https://server.test')({
+      method: 'GET',
+      url: '/x',
+      body: undefined,
+      headers: {},
+    });
 
     expect(readProblem(json, 502)).toEqual(fromStatus);
   });
@@ -148,6 +166,7 @@ describe('the client reads the problem on every failed request', () => {
       detail: saved(CONFLICT).detail,
       traceId: saved(CONFLICT).traceId,
     });
+
     expect(state.status === 'failed' && typeof state.retry === 'function').toBe(true);
   });
 
@@ -156,11 +175,22 @@ describe('the client reads the problem on every failed request', () => {
 
     server.serveJson('GET', '/test', 200, {
       key: ['t'],
-      slots: [{ key: ['t', 'a'], link: '/a', update: [{ when: 'pageLoad' }], components: [] }],
+      slots: [{
+        key: ['t', 'a'],
+        link: '/a',
+        update: [{ when: 'pageLoad' }],
+        components: [],
+      }],
     });
+
     await client.open('/test');
 
-    server.serveJson('GET', '/a', 503, { title: 'Down for a moment', detail: 'Try again soon', traceId: 'trace-1' });
+    server.serveJson('GET', '/a', 503, {
+      title: 'Down for a moment',
+      detail: 'Try again soon',
+      traceId: 'trace-1',
+    });
+
     await client.shown();
     await settle();
 

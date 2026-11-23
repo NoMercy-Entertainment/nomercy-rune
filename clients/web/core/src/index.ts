@@ -8,6 +8,7 @@
 
 export * from './client.ts';
 export * from './contract.ts';
+export * from './problem.ts';
 export * from './store.ts';
 export * from './read.ts';
 export * from './wire.ts';

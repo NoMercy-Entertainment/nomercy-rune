@@ -8,6 +8,7 @@
 
 import type { Contract } from './contract.ts';
 import { isRecord, parseRune, plain, type JsonValue, type RuneJson } from './json.ts';
+import { readProblem, type ProblemDetails } from './problem.ts';
 import { RuneReadError, readWriteAnswer, type ReadComponent } from './read.ts';
 import { createPageStore, type PageStore } from './store.ts';
 import type { ActionData, Change, Text } from './wire.ts';
@@ -57,11 +58,11 @@ export type ActionHandler = (action: ActionData, context: ActionContext) => void
 export type ConfirmHandler = (text: Text, action: ActionData) => boolean | Promise<boolean>;
 
 export interface RunResult {
-  // The server's status ("ok", "error"), or "failed", "canceled" or "unhandled" when no answer was used.
+  // The server's status ("ok"), or "failed", "canceled" or "unhandled" when no answer was used.
   readonly status: string;
   readonly message?: Text;
-  // A text for each wrong field, by field name.
-  readonly errors?: Readonly<Record<string, Text>>;
+  // A failed request: the problem details of the server (RFC 9457). Not there for a network failure.
+  readonly problem?: ProblemDetails;
 }
 
 export interface ClientOptions<Handle> {
@@ -111,10 +112,20 @@ export function fetchTransport(fetchFunction: FetchFunction, baseUrl: string): T
         });
     const text = await response.text();
 
-    return { status: response.status, json: text === ''
-      ? null
-      : parseRune(text) };
+    return { status: response.status, json: bodyOfText(text) };
   };
+}
+
+// An answer that is no JSON (a proxy's HTML page) is kept as its text: the reader of a problem makes a problem of it.
+function bodyOfText(text: string): RuneJson {
+  if (text === '')
+    return null;
+
+  try {
+    return parseRune(text);
+  } catch {
+    return text;
+  }
 }
 
 type Outcome =
@@ -124,6 +135,11 @@ type Outcome =
     readonly json: RuneJson;
   } |
   { readonly ok: false; readonly message: string };
+
+interface Failure {
+  readonly message: string;
+  readonly problem?: ProblemDetails;
+}
 
 interface Ticket {
   readonly epoch: number;
@@ -191,9 +207,6 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
         headers,
       });
 
-      if (response.status >= 500)
-        return { ok: false, message: `the server answered ${response.status}` };
-
       return {
         ok: true,
         status: response.status,
@@ -206,13 +219,17 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     }
   }
 
-  const failure = (outcome: Outcome): string | undefined => {
+  // Why a request did not give an answer to use: no answer at all, or a status of 300 or more, read as problem details.
+  const failure = (outcome: Outcome): Failure | undefined => {
     if (!outcome.ok)
-      return outcome.message;
+      return { message: outcome.message };
 
-    return isSuccess(outcome.status)
-      ? undefined
-      : `the server answered ${outcome.status}`;
+    if (isSuccess(outcome.status))
+      return undefined;
+
+    const problem = readProblem(outcome.json, outcome.status);
+
+    return { message: problem.title, problem };
   };
 
   const slotOf = (link: string) =>
@@ -233,10 +250,10 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
 
     if (!isCurrent(ticket)) return;
 
-    const problem = failure(outcome);
+    const failed = failure(outcome);
 
-    if (problem !== undefined || !outcome.ok) {
-      store.markSlotFailed(link, problem ?? 'the request failed', retry);
+    if (failed !== undefined || !outcome.ok) {
+      store.markSlotFailed(link, failed?.message ?? 'the request failed', retry, failed?.problem);
 
       return;
     }
@@ -289,10 +306,10 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
 
     if (!isCurrent(ticket)) return;
 
-    const problem = failure(outcome);
+    const failed = failure(outcome);
 
-    if (problem !== undefined || !outcome.ok) {
-      store.markPageFailed(problem ?? 'the request failed', retry);
+    if (failed !== undefined || !outcome.ok) {
+      store.markPageFailed(failed?.message ?? 'the request failed', retry, failed?.problem);
 
       return;
     }
@@ -335,6 +352,10 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     if (!outcome.ok)
       return { status: 'failed', message: outcome.message };
 
+    // A failed write did not happen: it is the problem details of the server, and no change is applied.
+    if (!isSuccess(outcome.status))
+      return { status: 'failed', problem: readProblem(outcome.json, outcome.status) };
+
     try {
       const answer = readWriteAnswer(outcome.json, contract);
 
@@ -342,20 +363,13 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
         store.addProblem({ ...problem, path: `${action.target}:${problem.path}` });
       }
 
-      const { status, message, errors, change } = answer.value;
+      const { status, message, change } = answer.value;
       const result = {
         status,
         ...(message === undefined
           ? {}
           : { message }),
-        ...(errors === undefined
-          ? {}
-          : { errors }),
       } as const satisfies RunResult;
-
-      // A write with wrong fields did not happen: its change is not applied.
-      if (errors !== undefined && Object.keys(errors).length > 0)
-        return result;
 
       if (change !== undefined) {
         await applyChange(change);
@@ -439,10 +453,10 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
 
     if (!isCurrent(ticket) || sequence.get(link) !== slotSeq) return;
 
-    const problem = failure(outcome);
+    const failed = failure(outcome);
 
-    if (problem !== undefined || !outcome.ok) {
-      store.markSlotFailed(link, problem ?? 'the request failed', retry);
+    if (failed !== undefined || !outcome.ok) {
+      store.markSlotFailed(link, failed?.message ?? 'the request failed', retry, failed?.problem);
 
       return;
     }

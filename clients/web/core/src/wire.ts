@@ -101,6 +101,23 @@ export const wireShapes = {
       update: { type: 'list<UpdateRule>' },
     },
   },
+  Problem: {
+    fields: {
+      detail: { type: 'string' },
+      errors: { type: 'list<ProblemError>' },
+      instance: { type: 'string' },
+      status: { type: 'integer', required: true },
+      title: { type: 'string' },
+      traceId: { type: 'string' },
+      type: { type: 'string' },
+    },
+  },
+  ProblemError: {
+    fields: {
+      detail: { type: 'string', required: true },
+      pointer: { type: 'string', required: true },
+    },
+  },
   Removed: {
     fields: {
       data: { type: 'string' },
@@ -135,7 +152,6 @@ export const wireShapes = {
   WriteAnswer: {
     fields: {
       change: { type: 'Change' },
-      errors: { type: 'map<text>' },
       message: { type: 'text' },
       status: { type: 'string', required: true },
     },
@@ -199,6 +215,7 @@ export type FieldRule = WireTypes['FieldRule'];
 export type FocusRule = WireTypes['FocusRule'];
 export type PageAnswer = WireTypes['PageAnswer'];
 export type PageSlot = WireTypes['PageSlot'];
+export type ProblemError = WireTypes['ProblemError'];
 export type Removed = WireTypes['Removed'];
 export type Translations = WireTypes['Translations'];
 export type UiAction = WireTypes['UiAction'];

@@ -9,6 +9,8 @@
     "FocusRule",
     "PageAnswer",
     "PageSlot",
+    "Problem",
+    "ProblemError",
     "Removed",
     "Text",
     "Translations",
@@ -1098,6 +1100,44 @@
         }
       }
     },
+    "Problem": {
+      "fields": {
+        "detail": {
+          "type": "string"
+        },
+        "errors": {
+          "type": "list<ProblemError>"
+        },
+        "instance": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer",
+          "required": true
+        },
+        "title": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "ProblemError": {
+      "fields": {
+        "detail": {
+          "type": "string",
+          "required": true
+        },
+        "pointer": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
     "Removed": {
       "fields": {
         "data": {
@@ -1180,9 +1220,6 @@
       "fields": {
         "change": {
           "type": "Change"
-        },
-        "errors": {
-          "type": "map<text>"
         },
         "message": {
           "type": "text"

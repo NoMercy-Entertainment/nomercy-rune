@@ -55,15 +55,9 @@ public abstract class ComponentController : ControllerBase
     /// The user typed something wrong. 422, with a text for the field. Nothing was written.
     ///   return Invalid("The playlist was not created", "name", "Give the playlist a name");
     /// </summary>
-    protected ActionResult<WriteAnswer> Invalid([ConstantExpected] string message, string field, [ConstantExpected] string error) =>
-        UnprocessableEntity(
-            new WriteAnswer
-            {
-                Status = "error",
-                Message = message,
-                Errors = new Dictionary<string, Text> { [field] = error },
-            }
-        );
+    protected ActionResult<WriteAnswer> Invalid(string message, string field, string error) =>
+        // Qualified: inside a controller, "Problem" is the method of ControllerBase.
+        UnprocessableEntity(NoMercy.Rune.Problem.Invalid(message, ProblemError.On(field, error)));
 
     // The same change goes to this device (in the answer) and to the user's other devices (over the socket).
     private async Task<WriteAnswer> Answer(string message, Change change)

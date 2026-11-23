@@ -47,7 +47,7 @@ public static class ContractManifest
         }
 
         // The answers themselves: a page, a slot, the answer of a write, the texts.
-        foreach (Type answer in new[] { typeof(PageAnswer), typeof(PageSlot), typeof(ComponentData), typeof(WriteAnswer), typeof(Translations) })
+        foreach (Type answer in new[] { typeof(PageAnswer), typeof(PageSlot), typeof(ComponentData), typeof(WriteAnswer), typeof(Problem), typeof(Translations) })
             NameOf(answer, shapes);
 
         // What every component can have, named once: the shapes, the triggers and the roles.

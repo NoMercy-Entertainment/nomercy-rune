@@ -26,9 +26,10 @@ public enum class ProblemKind(public val id: String) {
     NoConfirmHandler("noConfirmHandler"),
 }
 
-public data class Problem(val kind: ProblemKind, val path: String, val message: String)
+// A thing wrong in an answer that was read (not the problem details of a failed request: see Problem.kt).
+public data class ReadProblem(val kind: ProblemKind, val path: String, val message: String)
 
-public data class ReadResult<T>(val value: T, val problems: List<Problem>)
+public data class ReadResult<T>(val value: T, val problems: List<ReadProblem>)
 
 public sealed interface ReadComponent {
     public val component: String
@@ -58,7 +59,7 @@ public data class ReadPage(val key: List<String>, val slots: List<ReadSlot>, val
 public class RuneReadError(message: String) : Exception(message)
 
 private class Walk(val contract: Contract) {
-    val problems = mutableListOf<Problem>()
+    val problems = mutableListOf<ReadProblem>()
 }
 
 private class Part(val value: JsonElement, val ok: Boolean)
@@ -73,7 +74,7 @@ private fun typeName(value: JsonElement): String = when {
 }
 
 private fun report(walk: Walk, kind: ProblemKind, path: String, message: String) {
-    walk.problems.add(Problem(kind, path, message))
+    walk.problems.add(ReadProblem(kind, path, message))
 }
 
 private fun bad(walk: Walk, path: String, message: String, value: JsonElement): Part {
@@ -262,8 +263,6 @@ private fun isChange(value: JsonElement?): Boolean {
         (removed == null || (removed is JsonArray && removed.all(::isRemoved)))
 }
 
-private fun isTextMap(value: JsonElement?): Boolean = value is JsonObject && value.values.all(::isTextValue)
-
 private fun slotOf(props: JsonObject): ReadSlot {
     val update = props["update"]
 
@@ -320,14 +319,12 @@ public fun readWriteAnswer(json: JsonElement, contract: Contract): ReadResult<Wr
     val walk = Walk(contract)
     val props = readTop(json, contract, "WriteAnswer", walk)
     val message = props["message"]
-    val errors = props["errors"]
     val change = props["change"]
 
     return ReadResult(
         WriteAnswer(
             status = props["status"].asString() ?: "",
             message = if (isTextValue(message)) Text.fromJson(message) else null,
-            errors = if (isTextMap(errors)) errors.asMap { Text.fromJson(it) } else null,
             change = if (isChange(change)) Change.fromJson(change) else null,
         ),
         walk.problems,

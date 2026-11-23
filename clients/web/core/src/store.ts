@@ -8,11 +8,12 @@
 
 import type { Contract } from './contract.ts';
 import { isList, type JsonValue, type RuneJson } from './json.ts';
+import type { ProblemDetails } from './problem.ts';
 import {
   readPage,
   readSlot,
-  type Problem,
   type ProblemKind,
+  type ReadProblem,
   type ReadPage,
   type ReadSlot,
 } from './read.ts';
@@ -31,7 +32,11 @@ export type LoadState =
   | { readonly status: 'ready' } |
   {
     readonly status: 'failed';
+    // The title of the problem, or what the transport said.
     readonly message: string;
+    // The detail and the trace id of the problem: a view can show them to the user and to support.
+    readonly detail?: string;
+    readonly traceId?: string;
     readonly retry: () => void;
   };
 
@@ -58,18 +63,35 @@ export interface PageStore {
   // Adds the items of the next part of a list. False when nothing was there to add to.
   appendNext: (componentId: string, json: RuneJson) => boolean;
   applyChange: (change: Change) => ChangeResult;
-  markPageFailed: (message: string, retry: () => void) => void;
-  markSlotFailed: (link: string, message: string, retry: () => void) => void;
+  markPageFailed: (message: string, retry: () => void, problem?: ProblemDetails) => void;
+  markSlotFailed: (
+    link: string,
+    message: string,
+    retry: () => void,
+    problem?: ProblemDetails,
+  ) => void;
   addProblem: (problem: RuneProblem) => void;
   slotLinkOf: (componentId: string) => string | undefined;
 }
 
 const READY = { status: 'ready' } as const satisfies LoadState;
 
+const failedState = (message: string, retry: () => void, problem: ProblemDetails | undefined) => ({
+  status: 'failed',
+  message,
+  retry,
+  ...(problem?.detail === undefined
+    ? {}
+    : { detail: problem.detail }),
+  ...(problem?.traceId === undefined
+    ? {}
+    : { traceId: problem.traceId }),
+}) as const satisfies LoadState;
+
 const hasChangedRule = (slot: ReadSlot, data: string): boolean =>
   slot.update?.some((rule) => rule.when === 'changed' && rule.data === data) ?? false;
 
-const slotProblems = (link: string, problems: readonly Problem[]): RuneProblem[] =>
+const slotProblems = (link: string, problems: readonly ReadProblem[]): RuneProblem[] =>
   problems.map((problem) => ({ ...problem, path: `${link}:${problem.path}` }));
 
 const isComponentList = (value: JsonValue | undefined): value is readonly JsonValue[] =>
@@ -259,20 +281,14 @@ export function createPageStore(contract: Contract) {
       return { slotsToReload: slots.map((slot) => slot.link).filter((link) => reload.has(link)) };
     },
 
-    markPageFailed(message, retry) {
-      publish({ ...snapshot, state: {
-        status: 'failed',
-        message,
-        retry,
-      } });
+    markPageFailed(message: string, retry: () => void, problem?: ProblemDetails) {
+      publish({ ...snapshot, state: failedState(message, retry, problem) });
     },
 
-    markSlotFailed(link, message, retry) {
-      publish({ ...snapshot, slots: { ...snapshot.slots, [link]: {
-        status: 'failed',
-        message,
-        retry,
-      } } });
+    markSlotFailed(link: string, message: string, retry: () => void, problem?: ProblemDetails) {
+      const state = failedState(message, retry, problem);
+
+      publish({ ...snapshot, slots: { ...snapshot.slots, [link]: state } });
     },
 
     addProblem(problem) {

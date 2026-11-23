@@ -239,7 +239,8 @@ class FieldsTest {
             enter("name")
             waitUntil(5_000) { "server" in errorsOf("name") }
 
-            assertEquals("message=t:Give the playlist a name", SemanticsText(node("message:name")))
+            // A problem's detail is plain text in the user's language (RFC 9457): it is shown, not translated.
+            assertEquals("message=Give the playlist a name", SemanticsText(node("message:name")))
             assertEquals("errors=", errorsOf("count"))
             assertEquals(1, page.sent("POST", "/music/playlists").size)
         }

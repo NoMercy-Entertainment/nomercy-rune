@@ -298,17 +298,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/WriteAnswer"
+                  "$ref": "#/components/schemas/Problem"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WriteAnswer"
+                  "$ref": "#/components/schemas/Problem"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WriteAnswer"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -772,6 +772,42 @@
         }
       }
     },
+    "/api/v1/host/conflict": {
+      "post": {
+        "tags": [
+          "HostProblems"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/host/validation": {
+      "post": {
+        "tags": [
+          "HostProblems"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/host/not-a-problem": {
+      "post": {
+        "tags": [
+          "HostProblems"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/dashboard/libraries": {
       "get": {
         "tags": [
@@ -1033,17 +1069,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/WriteAnswer"
+                  "$ref": "#/components/schemas/Problem"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WriteAnswer"
+                  "$ref": "#/components/schemas/Problem"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WriteAnswer"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -1887,17 +1923,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/WriteAnswer"
+                  "$ref": "#/components/schemas/Problem"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WriteAnswer"
+                  "$ref": "#/components/schemas/Problem"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WriteAnswer"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -2332,6 +2368,64 @@
         },
         "additionalProperties": false
       },
+      "Problem": {
+        "required": [
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "traceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProblemError"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProblemError": {
+        "required": [
+          "detail",
+          "pointer"
+        ],
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "pointer": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "Removed": {
         "required": [
           "shows"
@@ -2439,13 +2533,6 @@
           },
           "change": {
             "$ref": "#/components/schemas/Change"
-          },
-          "errors": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/Text"
-            },
-            "nullable": true
           }
         },
         "additionalProperties": false
@@ -2488,6 +2575,9 @@
     },
     {
       "name": "Home"
+    },
+    {
+      "name": "HostProblems"
     },
     {
       "name": "LibrariesDashboard"

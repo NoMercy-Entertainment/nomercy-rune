@@ -163,24 +163,26 @@ for (const [prop, kind] of Object.entries(manifest.base?.props ?? {})) {
     if (!knownKind(kind)) fail(`base.props.${prop}`, `type word '${kind}' is not in the list of types`);
 }
 
-// An answer is one of 4 shapes. The field that only that shape has tells which one.
+// An answer is one of 5 shapes. The field that only that shape has tells which one.
 function shapeOf(answer) {
     if (!isObject(answer)) return null;
     if ('slots' in answer) return 'PageAnswer';
     if ('components' in answer) return 'PageSlot';
     if ('texts' in answer) return 'Translations';
-    if ('status' in answer) return 'WriteAnswer';
+    // A write that worked has status "ok". A failed request is problem details (RFC 9457): status is the HTTP number.
+    if ('status' in answer) return typeof answer.status === 'string' ? 'WriteAnswer' : 'Problem';
     return null;
 }
 
+// host.*: what another server sends (a client must read it, the contract does not describe it).
 const files = readdirSync(answers)
-    .filter(name => name.endsWith('.json') && !name.startsWith('openapi') && !name.startsWith('rune-contract'))
+    .filter(name => name.endsWith('.json') && !name.startsWith('openapi') && !name.startsWith('rune-contract') && !name.startsWith('host.'))
     .sort();
 
 for (const name of files) {
     const answer = readJson(join(answers, name));
     const shape = shapeOf(answer);
-    if (shape === null) fail(name, 'is none of the 4 answer shapes');
+    if (shape === null) fail(name, 'is none of the 5 answer shapes');
     else check(answer, shape, name);
 }
 

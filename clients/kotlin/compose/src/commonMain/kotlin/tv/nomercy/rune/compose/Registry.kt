@@ -11,8 +11,8 @@ package tv.nomercy.rune.compose
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.serialization.json.JsonObject
-import tv.nomercy.rune.Problem
 import tv.nomercy.rune.ProblemKind
+import tv.nomercy.rune.ReadProblem
 import tv.nomercy.rune.asString
 
 // What a view draws children with: the components inside one prop of the component.
@@ -33,7 +33,7 @@ private val reportingFallback: RuneView = { props ->
 
     LaunchedEffect(Unit) {
         rune.client.store.addProblem(
-            Problem(
+            ReadProblem(
                 ProblemKind.UnknownComponent,
                 props["id"].asString() ?: component,
                 "no usable view is registered for the component '$component'",

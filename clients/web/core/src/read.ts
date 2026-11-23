@@ -31,7 +31,8 @@ import type {
 // badChild: a component in a place whose parent does not take it (the field's "accepts"). It is kept, and reported.
 export type ProblemKind = 'unknownComponent' | 'unknownField' | 'badField' | 'badChild';
 
-export interface Problem {
+// A thing wrong in an answer that was read (not the problem details of a failed request: see problem.ts).
+export interface ReadProblem {
   readonly kind: ProblemKind;
   readonly path: string;
   readonly message: string;
@@ -39,7 +40,7 @@ export interface Problem {
 
 export interface ReadResult<T> {
   readonly value: T;
-  readonly problems: readonly Problem[];
+  readonly problems: readonly ReadProblem[];
 }
 
 export interface UnknownReadComponent extends ComponentData {
@@ -71,7 +72,7 @@ export class RuneReadError extends Error {
 
 interface Walk {
   readonly contract: Contract;
-  readonly problems: Problem[];
+  readonly problems: ReadProblem[];
 }
 
 interface Part {
@@ -299,9 +300,6 @@ function isReadComponent(value: unknown): value is ReadComponent {
 
 const NOTHING: JsonRecord = {};
 
-const isTextMap = (value: unknown): value is Readonly<Record<string, Text>> =>
-  isRecord(value) && Object.values(value).every(isTextValue);
-
 const isRemoved = (value: unknown): value is Removed =>
   isRecord(value) && typeof value.shows === 'string' &&
   (value.data === undefined || typeof value.data === 'string');
@@ -402,7 +400,7 @@ export function readWriteAnswer(json: RuneJson, contract: Contract) {
 
   const walk = walkOf(contract);
   const read = readFields(json, shapeOf(contract, 'WriteAnswer'), '$', walk);
-  const { status, message, errors, change } = isRecord(read.value)
+  const { status, message, change } = isRecord(read.value)
     ? read.value
     : NOTHING;
 
@@ -413,9 +411,6 @@ export function readWriteAnswer(json: RuneJson, contract: Contract) {
         : '',
       ...(isTextValue(message)
         ? { message }
-        : {}),
-      ...(isTextMap(errors)
-        ? { errors }
         : {}),
       ...(isChange(change)
         ? { change }

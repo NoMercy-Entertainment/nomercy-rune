@@ -105,7 +105,7 @@ public sealed record ActionData
     public Text? Confirm { get; init; }
 }
 
-/// <summary>The answer of every write (POST, PUT, PATCH, DELETE). One shape.</summary>
+/// <summary>The answer of a write that worked (POST, PUT, PATCH, DELETE). A write that failed answers with a Problem.</summary>
 public sealed record WriteAnswer
 {
     public string Status { get; init; } = "ok";
@@ -115,9 +115,6 @@ public sealed record WriteAnswer
 
     /// <summary>What the write did to the data. The server sends the same over the socket to other devices.</summary>
     public Change? Change { get; init; }
-
-    /// <summary>For a form with a wrong value: a text per field name. The client shows it under that field.</summary>
-    public IReadOnlyDictionary<string, Text>? Errors { get; init; }
 }
 
 /// <summary>

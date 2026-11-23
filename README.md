@@ -68,6 +68,21 @@ The answers come from `tests/pages/AbilitiesPage.cs`, built with plain component
 
 The rule: a new ability needs a row and a test.
 
+## Errors
+
+One error shape: [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details (it replaces RFC 7807), media type `application/problem+json`.
+A failed request (400 or more) has this body. A write that worked is `{ "status": "ok", ... }`; the string `"error"` is not on the wire.
+
+```json
+{ "title": "Unprocessable Entity", "status": 422, "detail": "The playlist was not created", "instance": "/api/v1/music/playlists",
+  "traceId": "rune-dev-trace", "errors": [{ "detail": "Give the playlist a name", "pointer": "#/name" }] }
+```
+
+- The server: `Problem.Plain(status, detail)` and `Problem.Invalid(detail, ProblemError.On(field, text))`. The library fills in `instance` and `traceId`.
+- `title` and `detail` are plain text in the language of the user. `errors` is the list of the spec, with a JSON Pointer into the body.
+- A client reads it with `readProblem` on every failed request, also a 5xx; the object form of `errors` (`{ "name": ["text"] }`) and an unknown extension are read too.
+- A body that is no problem details gives the problem `the server answered <status>`. A view of a failed page shows `message`, `detail` and `traceId`.
+
 ## The web client
 
 `clients/web/core/` is a TypeScript package (`@nomercy-entertainment/rune`) with no framework in it.

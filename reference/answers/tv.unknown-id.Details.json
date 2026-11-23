@@ -1,6 +1,7 @@
 {
-  "status": "error",
-  "message": {
-    "key": "Not found"
-  }
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Not found",
+  "instance": "/api/v1/tv/999/Details",
+  "traceId": "rune-dev-trace"
 }

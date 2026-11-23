@@ -41,7 +41,19 @@ internal sealed class RuneJsonFilter : IResultFilter
 {
     public void OnResultExecuting(ResultExecutingContext context)
     {
-        if (context.Result is ObjectResult { Value: PageAnswer or PageSlot or WriteAnswer or Translations } answer)
+        // RFC 9457 4.2 and 3: a problem is application/problem+json. The request fills in what only the request knows.
+        if (context.Result is ObjectResult { Value: Problem problem } failed)
+            context.Result = new ContentResult
+            {
+                Content = RuneJson.Write(problem with
+                {
+                    Instance = problem.Instance ?? context.HttpContext.Request.Path.Value,
+                    TraceId = problem.TraceId ?? context.HttpContext.TraceIdentifier,
+                }),
+                ContentType = "application/problem+json",
+                StatusCode = failed.StatusCode ?? problem.Status,
+            };
+        else if (context.Result is ObjectResult { Value: PageAnswer or PageSlot or WriteAnswer or Translations } answer)
             context.Result = new ContentResult
             {
                 Content = RuneJson.Write(answer.Value),

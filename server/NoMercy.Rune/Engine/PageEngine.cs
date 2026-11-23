@@ -73,7 +73,7 @@ internal sealed class PageConvention : IControllerModelConvention
             // For the API description (Swagger): a slot method returns a component, the answer is a slot.
             action.Filters.Add(new ProducesResponseTypeAttribute(typeof(PageSlot), StatusCodes.Status200OK));
             if (action.Attributes.OfType<NotFoundWhenEmptyAttribute>().Any())
-                action.Filters.Add(new ProducesResponseTypeAttribute(typeof(WriteAnswer), StatusCodes.Status404NotFound));
+                action.Filters.Add(new ProducesResponseTypeAttribute(typeof(Problem), StatusCodes.Status404NotFound));
 
             // A slot is asked with GET. A slot that takes a body (a search, a filter) is also asked with QUERY.
             bool takesBody = action.Parameters.Any(parameter => parameter.Attributes.OfType<FromBodyAttribute>().Any());
@@ -268,7 +268,7 @@ public sealed class PageRenderer(ClientInfo client)
     }
 
     /// <summary>The one answer for a thing that does not exist: 404.</summary>
-    internal static NotFoundObjectResult NotFound() => new(new WriteAnswer { Status = "error", Message = "Not found" });
+    internal static NotFoundObjectResult NotFound() => new(Problem.Plain(StatusCodes.Status404NotFound, "Not found"));
 
     internal static bool IsForThisScreen(MethodInfo method, ClientInfo client) =>
         method.GetCustomAttributes<ShowForAttribute>().All(showFor => showFor.Fits(client));

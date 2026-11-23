@@ -35,7 +35,7 @@ class ReadTest {
 
     private fun usableOf(component: ReadComponent?): Boolean? = (component as? ReadComponent.Known)?.usable
 
-    private fun kindsAndPaths(problems: List<Problem>) = problems.map { it.kind to it.path }
+    private fun kindsAndPaths(problems: List<ReadProblem>) = problems.map { it.kind to it.path }
 
     @Test
     fun `reads a good slot with no problems`() {

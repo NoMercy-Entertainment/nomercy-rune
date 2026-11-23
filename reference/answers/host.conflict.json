@@ -1,0 +1,9 @@
+{
+  "type": "https://example.test/problems/playlist-exists",
+  "title": "The playlist exists",
+  "status": 409,
+  "detail": "A playlist with that name is already there.",
+  "instance": "/api/v1/host/conflict",
+  "traceId": "rune-dev-trace",
+  "conflictsWith": "playlist/7"
+}

@@ -19,6 +19,7 @@ import type {
   Text,
   UiAction,
 } from '@nomercy-entertainment/rune';
+import { fieldErrors } from '@nomercy-entertainment/rune';
 import {
   computed,
   getCurrentInstance,
@@ -1303,12 +1304,18 @@ export function useAbilities(
         : client.run(action, context),
     disabled: a11y.disabled,
     onResult: (result, trigger) => {
+      // The field errors of the problem details of a failed write (RFC 9457), by the name of the field.
+      const errors = fieldErrors(result.problem);
+      const given = Object.keys(errors).length > 0
+        ? errors
+        : undefined;
+
       if (trigger === 'submit') {
-        answered.value = result.errors;
+        answered.value = given;
       }
 
-      if (result.errors !== undefined) {
-        field.setErrors(result.errors);
+      if (given !== undefined) {
+        field.setErrors(given);
       }
     },
   }, { timers, ...options });

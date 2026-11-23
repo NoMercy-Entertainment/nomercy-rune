@@ -18,7 +18,14 @@ import kotlinx.serialization.json.JsonPrimitive
 public sealed interface LoadState {
     public data object Ready : LoadState
 
-    public data class Failed(val message: String, val retry: () -> Unit) : LoadState
+    // `message` is the title of the problem, or what the transport said. `detail` and `traceId` are the problem's:
+    // a view can show them to the user and to support.
+    public data class Failed(
+        val message: String,
+        val retry: () -> Unit,
+        val detail: String? = null,
+        val traceId: String? = null,
+    ) : LoadState
 }
 
 public data class PageSnapshot(
@@ -27,7 +34,7 @@ public data class PageSnapshot(
     val state: LoadState,
     // The state of each slot, by link.
     val slots: Map<String, LoadState>,
-    val problems: List<Problem>,
+    val problems: List<ReadProblem>,
 )
 
 public data class ChangeResult(
@@ -38,7 +45,7 @@ public data class ChangeResult(
 private fun hasChangedRule(slot: ReadSlot, data: String): Boolean =
     slot.update?.any { it.`when` == "changed" && it.data == data } ?: false
 
-private fun slotProblems(link: String, problems: List<Problem>): List<Problem> =
+private fun slotProblems(link: String, problems: List<ReadProblem>): List<ReadProblem> =
     problems.map { it.copy(path = "$link:${it.path}") }
 
 private fun isComponentList(value: JsonElement?): Boolean =
@@ -191,17 +198,19 @@ public class PageStore internal constructor(private val contract: Contract) {
         return ChangeResult(slots.map { it.link }.filter { it in reload })
     }
 
-    public fun markPageFailed(message: String, retry: () -> Unit) {
-        publish(state.value.copy(state = LoadState.Failed(message, retry)))
+    public fun markPageFailed(message: String, retry: () -> Unit, problem: ProblemDetails? = null) {
+        publish(state.value.copy(state = LoadState.Failed(message, retry, problem?.detail, problem?.traceId)))
     }
 
-    public fun markSlotFailed(link: String, message: String, retry: () -> Unit) {
+    public fun markSlotFailed(link: String, message: String, retry: () -> Unit, problem: ProblemDetails? = null) {
         val current = state.value
 
-        publish(current.copy(slots = current.slots + (link to LoadState.Failed(message, retry))))
+        publish(
+            current.copy(slots = current.slots + (link to LoadState.Failed(message, retry, problem?.detail, problem?.traceId))),
+        )
     }
 
-    public fun addProblem(problem: Problem) {
+    public fun addProblem(problem: ReadProblem) {
         val current = state.value
 
         publish(current.copy(problems = current.problems + problem))

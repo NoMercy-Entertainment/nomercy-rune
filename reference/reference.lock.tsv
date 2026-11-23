@@ -6,7 +6,7 @@ abilities.focus.json	200	GET	/api/v1/abilities/focus		7f963e290e847026f0e6e8f1ab
 abilities.interactions.json	200	GET	/api/v1/abilities/interactions		37ea0c482c4f79a30f57fbbd709c62b47cd1410bddea18c228a856d69564217e
 abilities.json	200	GET	/api/v1/abilities		17fde54ef29dcca57fbc2b3d64ab9e4221ffbfea9c66a73f2179f29ea83431b7
 album.json	200	GET	/api/v1/music/albums/album-1		33cae912a8a7eb1b462f0203360cf094bd31d786fc4e2e2fd02fce7c002bc6ed
-album.unknown-id.json	404	GET	/api/v1/music/albums/nope		b6825d167c94081576894af1c54b616916cb04d7d684ab514b31cabbc7a48bca
+album.unknown-id.json	404	GET	/api/v1/music/albums/nope		30e541cda8fa82510f915eeb4c13cdda8a2c38af53f9f8d8f498a37ba5b0bc98
 delete-title.answer.json	200	DELETE	/api/v1/titles/movie/17473		2f84ae4d0babf4ec30574c06fb190e7825b3134d0cad9c16e10bfb382c6e9cfb
 home.ContinueWatching.after-like.json	200	GET	/api/v1/home/continue		0ed5534919bf4525756743ba607f0bb417f7608472d09c368032c0cd6c98b482
 home.ContinueWatching.after.json	200	GET	/api/v1/home/continue		cd91d9324f68023262703f386b4ff14f3009616510a0254d3bfe025657c71f4c
@@ -24,6 +24,9 @@ home.scanning.NothingToShow.after-scan.json	200	GET	/api/v1/home/NothingToShow		
 home.scanning.json	200	GET	/api/v1/home		e45c7a2ea9aabe33b84ccb3962e53977ee4e201b939880b58e5a2bd2004ac214
 home.scanning.latest.after-scan.json	200	GET	/api/v1/libraries/latest		d5c426b78965642c0c2fbb7bada9ddf2a564141ee15b69c0472146e73ad52a5a
 home.tv.json	200	GET	/api/v1/home	screen=tv; input=dpad	332e8ecdd1f4685e51755b479e8967ccfc52e003a99e48bf511315391d1194cb
+host.conflict.json	409	POST	/api/v1/host/conflict		4d973974007dd61110e87e38acfe68fbeecdb6a8c486fa842d9d91f264d423d3
+host.not-a-problem.json	502	POST	/api/v1/host/not-a-problem		5fd82eedf369bb5b934389202c848bc8f2ba45842d18fbf6c538f3e1c9716c3b
+host.validation.json	400	POST	/api/v1/host/validation		cef24f7b414888ac71eac8d15041fd53f9007f82037a8809a4b81d75e35b15a9
 libraries.latest.json	200	GET	/api/v1/libraries/latest		d5c426b78965642c0c2fbb7bada9ddf2a564141ee15b69c0472146e73ad52a5a
 libraries.latest.tv.json	200	GET	/api/v1/libraries/latest	screen=tv; input=dpad	ab67c6bd525e8104f746e48f36784e295b7474b14a91b83715d0008986ecd8c4
 library.empty.json	200	GET	/api/v1/libraries/01HEMPTY		25353598a9f15fc863e5095307e7f33ed5db0c71838013bb9c8891c994463fe4
@@ -31,17 +34,17 @@ library.movies.Titles.next.json	200	GET	/api/v1/libraries/01HMOVIES/Titles?after
 library.movies.json	200	GET	/api/v1/libraries/01HMOVIES		e330faa54407a7024211b76fd2ef0262e3d1ea511d49c5c59f6236383d872dbe
 library.movies.tv.json	200	GET	/api/v1/libraries/01HMOVIES	screen=tv; input=dpad	66c842fa4c6101903f46caf478546f1993018ddfc22d68383d404dbefd373313
 like.answer.json	200	POST	/api/v1/tv/37136/like		ee268de9024a78d01763099d7129c8cbe866055040d453ecf39ed1e52d20d520
-openapi.json	200	GET	/swagger/v1/swagger.json		fffd7bfa94eccbf601eac41e258e6c398e1088894ad0873af988ffa36b78d52f
+openapi.json	200	GET	/swagger/v1/swagger.json		918218dbade45af9aa4071eb0ef47ba92a93553bcf83283a987a631e280609ea
 playlist.create.answer.json	200	POST	/api/v1/music/playlists		fa482d8e23f1bb9acd4b7533077a16b77131272f71f61ac8dd8f1d08d92e1f92
-playlist.create.empty-name.answer.json	422	POST	/api/v1/music/playlists		787042b486b1bac2b7986f68014d60a41c90d788cb88f9b2fbc826881ac7b19f
+playlist.create.empty-name.answer.json	422	POST	/api/v1/music/playlists		83dd8e5f36e0b8ccd92af8869caff3c7590338ecd8e594c5c3886e074e7e8734
 playlist.new.json	200	GET	/api/v1/music/playlists/new		f3d382a50deff5b8e7717753e3a175d5b723950ab31405a93ed0ddf3112c55ce
 plugin.radiostation.stations.Stations.json	200	GET	/api/v1/plugins/01K0000000000000000000RD01/stations/Stations		605aab42bceb7576fb3b18295d1990b3186f4db08152f4093ca471e045bfac3d
 plugin.radiostation.stations.json	200	GET	/api/v1/plugins/01K0000000000000000000RD01/stations		c2cb2bd39a03d9ed0e5a166989e49c89992880411199b85e7e32e0464be3c3d7
 plugin.radiostation.stations.manager.json	200	GET	/api/v1/plugins/01K0000000000000000000RD01/stations		389c0d5afed63f0c0c4af08fc9c2b39fdc1279ae8d912269f20be0934e37b862
-plugin.unknown.json	404	GET	/api/v1/plugins/nope/stations		b6825d167c94081576894af1c54b616916cb04d7d684ab514b31cabbc7a48bca
+plugin.unknown.json	404	GET	/api/v1/plugins/nope/stations		34a37e66719b5fc36f3aecce14c1aedc433378aa5978a5cd0bfa828fd6b703a3
 remove-continue.answer.json	200	DELETE	/api/v1/userData/continue		26da8aaa5ead7d18c1db313dcb79e08589368151c6bc431748c757110ad41a8a
 remove-continue.last.answer.json	200	DELETE	/api/v1/userData/continue		b066d57769a55e302bf46bcde2e668da153904133b2c22fb9024705bbdcd7ebf
-rune-contract.json	-	-	-		1980659eb258e56db29e0b543b3fc9ada0bcb939cf30d65d56e43cf7bf7b3e84
+rune-contract.json	-	-	-		031f5a9f2cbfcf3bdaa81507146073fbe9259822c2b3d8e34b7024ee8b8f207d
 search.hits.Results.json	200	QUERY	/api/v1/search/Results		2a3a25e61ec0b572590f116de1572b5844e28727626c8cc88902d50d8162cdc1
 search.hits.json	200	QUERY	/api/v1/search		43efdb9ef0fc6ed40f9278a93264f86d1004feb0acc62afa3ca213f745d9c0a4
 search.no-hits.json	200	QUERY	/api/v1/search		252b9e798466f99f2f6a49734b5cfb57d1c6cc63a1754fc83f4221c4ce049fd6
@@ -54,7 +57,7 @@ setup.translations.nl.json	200	GET	/api/v1/setup/translations		2aef8ad8ea3df9716
 tv.37136.Seasons.json	200	GET	/api/v1/tv/37136/Seasons		f388d01b82bf5b915dd95e475946c515f6f60802b67c34a4e510663534c1f8ce
 tv.37136.Similar.json	200	GET	/api/v1/tv/37136/Similar		07772eea56cba951b107432d9c6c6d03e020e450c49c5f8a534a9be09574862c
 tv.37136.json	200	GET	/api/v1/tv/37136		d0f0b2bdde94b4a8bcf534e28ae88de925f5ef3af25f24b01cc51185a67bda72
-tv.unknown-id.Details.json	404	GET	/api/v1/tv/999/Details		b6825d167c94081576894af1c54b616916cb04d7d684ab514b31cabbc7a48bca
-tv.unknown-id.Similar.json	404	GET	/api/v1/tv/999/Similar		b6825d167c94081576894af1c54b616916cb04d7d684ab514b31cabbc7a48bca
-tv.unknown-id.json	404	GET	/api/v1/tv/999		b6825d167c94081576894af1c54b616916cb04d7d684ab514b31cabbc7a48bca
+tv.unknown-id.Details.json	404	GET	/api/v1/tv/999/Details		9d7fc756d6ee7efefc55d4be6a8443a5969c0aa195fc486c8519b40c53ca54d8
+tv.unknown-id.Similar.json	404	GET	/api/v1/tv/999/Similar		15108c58d509b33b15b5c187795b90184db4ddb06f418649b4bbdedbcbc4704b
+tv.unknown-id.json	404	GET	/api/v1/tv/999		c4789f4071afd4888dfcc128df7e1b2f59c39830f199f609b70011b7c0585c8c
 unlike.answer.json	200	POST	/api/v1/tv/37136/like		7f5173b58dec846698c4e68f7acac19dc9736eba3b769895450e20b07b6727e5

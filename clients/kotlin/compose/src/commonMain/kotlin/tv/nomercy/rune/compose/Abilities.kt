@@ -39,6 +39,7 @@ import tv.nomercy.rune.FocusRule
 import tv.nomercy.rune.RunResult
 import tv.nomercy.rune.UiAction
 import tv.nomercy.rune.asString
+import tv.nomercy.rune.fieldErrors
 
 // One button of the `actions` of a component, or one item of its `menu`. A kit draws it and puts `modifier` on it.
 public class RuneActionBinding internal constructor(
@@ -251,7 +252,8 @@ public fun rememberAbilities(props: JsonObject, options: RuneInteractionOptions 
             }
 
             if (result != null) {
-                val errors = result.errors
+                // The field errors of the problem details of a failed write (RFC 9457), by the name of the field.
+                val errors = result.problem?.let(::fieldErrors)
 
                 if (ownForm != null && trigger == "submit") ownForm.answered = errors
 
