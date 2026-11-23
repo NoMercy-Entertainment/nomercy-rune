@@ -13,6 +13,8 @@
 package tv.nomercy.rune.compose.testing
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.geometry.Size
@@ -105,6 +107,12 @@ public fun runRuneTest(
     translate: RuneTranslate = PlainTranslate,
     link: String = "/",
     setup: (RuneClient) -> Unit = {},
+    // The window in pixels and its density: a kit measures a view as a phone or a TV draws it.
+    windowWidth: Float = 1024f,
+    windowHeight: Float = 4096f,
+    density: Float = 1f,
+    // What a kit puts around the page: its theme, its own composition locals.
+    around: @Composable (page: @Composable () -> Unit) -> Unit = { page -> page() },
     block: ComposeUiTest.(RuneTestHost) -> Unit,
 ) {
     val requests = Collections.synchronizedList(mutableListOf<TransportRequest>())
@@ -128,15 +136,15 @@ public fun runRuneTest(
 
     setup(client)
 
-    // A window tall enough for a long page: nothing is cut off, so a test can reach every component.
-    runSkikoComposeUiTest(size = Size(1024f, 4096f)) {
+    // The default window is tall enough for a long page: nothing is cut off, so a test can reach every component.
+    runSkikoComposeUiTest(size = Size(windowWidth, windowHeight), density = Density(density)) {
         var focus: FocusManager? = null
 
         setContent {
             focus = LocalFocusManager.current
 
             Column {
-                RuneProvider(client, registry, translate, timers) { RunePage(link) }
+                RuneProvider(client, registry, translate, timers) { around { RunePage(link) } }
             }
         }
 

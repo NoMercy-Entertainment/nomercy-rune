@@ -8,18 +8,55 @@
 
 package tv.nomercy.rune.compose
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.IntSize
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import tv.nomercy.rune.ProblemKind
+import tv.nomercy.rune.compose.testing.runRuneTest
 
+@OptIn(ExperimentalTestApi::class)
 @Suppress("DEPRECATION")
 class ViewsTest {
     @Test
     fun `id_ the id of a component is the id of its node`() = mountPage(pageOf(Slots.accessibility)) {
         node("/abilities/accessibility#TestTile:item/1").assertExists()
+    }
+
+    @Test
+    fun `the test host draws at the window size and density given, inside what the kit puts around the page`() {
+        val registry = RuneRegistry()
+        var seen = 0f
+        var window = IntSize.Zero
+
+        registry.register("TestTile", TestTile)
+        registry.register("TestGroup", TestGroup)
+        registry.register("TestInput", TestInput)
+
+        runRuneTest(
+            answer = pageOf(Slots.accessibility),
+            contract = contract,
+            registry = registry,
+            windowWidth = 1920f,
+            windowHeight = 1080f,
+            density = 2f,
+            around = { page ->
+                seen = LocalDensity.current.density
+                window = LocalWindowInfo.current.containerSize
+                page()
+            },
+        ) {
+            node("/abilities/accessibility#TestTile:item/1").assertExists()
+            assertEquals(2f, seen)
+            // 1920 pixels at density 2: the page is 960 dp wide, as a TV draws it.
+            assertEquals(IntSize(1920, 1080), window)
+        }
     }
 
     @Test
