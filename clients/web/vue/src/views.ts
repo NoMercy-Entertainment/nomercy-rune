@@ -124,6 +124,7 @@ export const RuneSlot = defineComponent((props: { slot: ReadSlot }) => () =>
 
 // A page: opens its link on mount, calls `shown`, and closes on unmount.
 // Slots: `loading` while there is no page, `failed` with `{ message, retry }` when it did not open.
+// `default` with `{ slots }`: the app lays the page's slots out itself (each with RuneSlot); with none, they follow each other.
 export const RunePage = defineComponent((props: { link: string }, { slots }) => {
   const { client } = useRune();
   const snapshot = usePageSnapshot(client.store);
@@ -149,7 +150,7 @@ export const RunePage = defineComponent((props: { link: string }, { slots }) => 
     const { page, state } = snapshot.value;
 
     if (page !== undefined) {
-      return page.slots.map((slot) => h(RuneSlot, { slot, key: slot.link }));
+      return slots.default?.({ slots: page.slots }) ?? page.slots.map((slot) => h(RuneSlot, { slot, key: slot.link }));
     }
 
     return state.status === 'failed'
