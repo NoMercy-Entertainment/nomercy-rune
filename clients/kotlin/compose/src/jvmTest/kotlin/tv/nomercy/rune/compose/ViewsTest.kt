@@ -8,17 +8,27 @@
 
 package tv.nomercy.rune.compose
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.IntSize
+import java.util.Collections
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import tv.nomercy.rune.ClientOptions
+import tv.nomercy.rune.Clock
 import tv.nomercy.rune.ProblemKind
+import tv.nomercy.rune.TransportResponse
+import tv.nomercy.rune.createRuneClient
 import tv.nomercy.rune.compose.testing.runRuneTest
 
 @OptIn(ExperimentalTestApi::class)
@@ -88,5 +98,25 @@ class ViewsTest {
         mountPage(answer) { page ->
             waitUntil(5_000) { page.client.store.snapshot.value.problems.any { it.kind == ProblemKind.UnknownComponent } }
         }
+    }
+
+    @Test
+    fun `a page opens again when the app gives the provider another client`() = runComposeUiTest {
+        val asked = Collections.synchronizedList(mutableListOf<String>())
+        val still = object : Clock<Unit> {
+            override fun setInterval(handler: () -> Unit, ms: Long) {}
+
+            override fun clearInterval(handle: Unit) {}
+        }
+        val clientOf = { name: String ->
+            createRuneClient(ClientOptions({ request -> asked.add("$name ${request.url}"); TransportResponse(200, pageOf()) }, contract, still, CoroutineScope(Dispatchers.Unconfined)))
+        }
+        var client by mutableStateOf(clientOf("first"))
+
+        setContent { RuneProvider(client, RuneRegistry(), translate) { RunePage("/home") } }
+        waitUntil(5_000) { "first /home" in asked }
+
+        client = clientOf("second")
+        waitUntil(5_000) { "second /home" in asked }
     }
 }

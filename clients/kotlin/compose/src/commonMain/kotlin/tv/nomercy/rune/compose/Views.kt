@@ -109,13 +109,16 @@ public fun RunePage(
     val rune = rune()
     val snapshot by rune.client.store.snapshot.collectAsState()
 
-    LaunchedEffect(link) {
-        rune.client.open(link)
-        rune.client.shown()
+    // Another client (the app moved to another server address) opens the page again.
+    val client = rune.client
+
+    LaunchedEffect(client, link) {
+        client.open(link)
+        client.shown()
     }
 
-    DisposableEffect(link) {
-        onDispose { rune.client.close() }
+    DisposableEffect(client, link) {
+        onDispose { client.close() }
     }
 
     val page = snapshot.page
