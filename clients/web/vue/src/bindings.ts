@@ -1021,11 +1021,14 @@ function useActionList(source: UiActionList, ran?: () => void) {
 
     const isOn = isOnOf(item);
     const undoes = isOn === true && item.undo !== undefined;
-    const result = await client.run(undoes ? item.undo : item.action, { trigger, action: item.id });
+    const result = await client.run(undoes
+      ? item.undo
+      : item.action, { trigger, action: item.id });
 
     // A toggle that is on and has no `undo` runs its action again and stays on.
-    if (result.status === 'ok' && (isOn === false || undoes))
+    if (result.status === 'ok' && (isOn === false || undoes)) {
       flipped.value = new Map(flipped.value).set(item.id, !isOn);
+    }
 
     return result;
   };

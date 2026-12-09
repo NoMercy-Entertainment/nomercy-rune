@@ -1191,6 +1191,9 @@
         "isDisabled": {
           "type": "boolean"
         },
+        "isOn": {
+          "type": "boolean"
+        },
         "isPrimary": {
           "type": "boolean"
         },
@@ -1199,6 +1202,9 @@
         },
         "title": {
           "type": "text"
+        },
+        "undo": {
+          "type": "ActionData"
         }
       }
     },

@@ -198,14 +198,27 @@ describe('a toggle of a component', () => {
     id: 'like',
     title: 'Like',
     isOn: false,
-    action: { kind: 'request', target: ADDRESS, method: 'POST', body: { value: true } },
-    undo: { kind: 'request', target: ADDRESS, method: 'POST', body: { value: false } },
+    action: {
+      kind: 'request',
+      target: ADDRESS,
+      method: 'POST',
+      body: { value: true },
+    },
+    undo: {
+      kind: 'request',
+      target: ADDRESS,
+      method: 'POST',
+      body: { value: false },
+    },
   } as const satisfies Json;
   const LIKED = { [`POST ${ADDRESS}`]: { status: 200, json: { status: 'ok' } } } as const;
 
   const pressed = (): string | null => button('like').getAttribute('aria-pressed');
   const values = (page: Page): (Json | undefined)[] =>
-    page.bodies.filter((_, index) => page.requests[index]?.method === 'POST');
+    page.requests.flatMap((request, index) =>
+      request.method === 'POST'
+        ? [page.bodies[index]]
+        : []);
 
   it('actions.isOn: a toggle says whether it is on, and a plain button says nothing', async () => {
     await mountActions({ actions: [OPEN, LIKE] });
@@ -215,14 +228,17 @@ describe('a toggle of a component', () => {
   });
 
   it('actions.undo: a press runs the action, the next press its undo, and the toggle flips after each ok', async () => {
-    const page = await mountPage(pageOf(withProps(slots.actions, TILE, { actions: [LIKE] })), LIKED);
+    const tile = withProps(slots.actions, TILE, { actions: [LIKE] });
+    const page = await mountPage(pageOf(tile), LIKED);
 
     await userEvent.click(button('like'));
+
     await vi.waitFor(() => {
       expect(pressed()).toBe('true');
     });
 
     await userEvent.click(button('like'));
+
     await vi.waitFor(() => {
       expect(pressed()).toBe('false');
     });
@@ -234,9 +250,11 @@ describe('a toggle of a component', () => {
     const page = await mountActions({ actions: [LIKE] });
 
     await userEvent.click(button('like'));
+
     await vi.waitFor(() => {
       expect(values(page)).toHaveLength(1);
     });
+
     await settle();
 
     expect(pressed()).toBe('false');

@@ -44,7 +44,7 @@ plugin.radiostation.stations.manager.json	200	GET	/api/v1/plugins/01K00000000000
 plugin.unknown.json	404	GET	/api/v1/plugins/nope/stations		34a37e66719b5fc36f3aecce14c1aedc433378aa5978a5cd0bfa828fd6b703a3
 remove-continue.answer.json	200	DELETE	/api/v1/userData/continue		26da8aaa5ead7d18c1db313dcb79e08589368151c6bc431748c757110ad41a8a
 remove-continue.last.answer.json	200	DELETE	/api/v1/userData/continue		b066d57769a55e302bf46bcde2e668da153904133b2c22fb9024705bbdcd7ebf
-rune-contract.json	-	-	-		031f5a9f2cbfcf3bdaa81507146073fbe9259822c2b3d8e34b7024ee8b8f207d
+rune-contract.json	-	-	-		479dba45d4dfc5a1d232cd4860ff4c447bad0276740d07ea49e42602edacc852
 search.hits.Results.json	200	QUERY	/api/v1/search/Results		2a3a25e61ec0b572590f116de1572b5844e28727626c8cc88902d50d8162cdc1
 search.hits.json	200	QUERY	/api/v1/search		43efdb9ef0fc6ed40f9278a93264f86d1004feb0acc62afa3ca213f745d9c0a4
 search.no-hits.json	200	QUERY	/api/v1/search		252b9e798466f99f2f6a49734b5cfb57d1c6cc63a1754fc83f4221c4ce049fd6

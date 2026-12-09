@@ -150,7 +150,9 @@ export const RunePage = defineComponent((props: { link: string }, { slots }) => 
     const { page, state } = snapshot.value;
 
     if (page !== undefined) {
-      return slots.default?.({ slots: page.slots }) ?? page.slots.map((slot) => h(RuneSlot, { slot, key: slot.link }));
+      const own = slots.default?.({ slots: page.slots });
+
+      return own ?? page.slots.map((slot) => h(RuneSlot, { slot, key: slot.link }));
     }
 
     return state.status === 'failed'
