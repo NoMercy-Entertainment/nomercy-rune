@@ -111,12 +111,17 @@ public sealed class ClientInfoReader(IAccountPermissions permissions, IEnumerabl
 
         Dictionary<string, string> fields = ParseFields(header.ToString());
 
-        Screen screen = Enum.Parse<Screen>(fields.GetValueOrDefault("screen", "desktop"), ignoreCase: true);
-        Input input = Enum.Parse<Input>(fields.GetValueOrDefault("input", "pointer"), ignoreCase: true);
+        Screen screen = WordOr(fields.GetValueOrDefault("screen"), Screen.Desktop);
+        Input input = WordOr(fields.GetValueOrDefault("input"), Input.Pointer);
         HashSet<string> abilities = [.. fields.GetValueOrDefault("abilities", "").Split(',', StringSplitOptions.RemoveEmptyEntries)];
 
         return new(screen, input, abilities);
     }
+
+    // A newer app may send a word this server does not know yet: the page still answers, for the default.
+    private static T WordOr<T>(string? word, T otherwise)
+        where T : struct, Enum =>
+        word is { Length: > 0 } && char.IsLetter(word[0]) && Enum.TryParse(word, ignoreCase: true, out T known) && Enum.IsDefined(known) ? known : otherwise;
 
     private static string ReadLanguage(HttpRequest request) =>
         request.Headers.AcceptLanguage.FirstOrDefault()?.Split('_', '-', ',').FirstOrDefault() ?? "en";
