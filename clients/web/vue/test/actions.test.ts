@@ -191,3 +191,54 @@ describe('the menu of a component', () => {
     expect(deletes(page)).toBe(0);
   });
 });
+
+describe('a toggle of a component', () => {
+  const ADDRESS = '/abilities/items/1/like';
+  const LIKE = {
+    id: 'like',
+    title: 'Like',
+    isOn: false,
+    action: { kind: 'request', target: ADDRESS, method: 'POST', body: { value: true } },
+    undo: { kind: 'request', target: ADDRESS, method: 'POST', body: { value: false } },
+  } as const satisfies Json;
+  const LIKED = { [`POST ${ADDRESS}`]: { status: 200, json: { status: 'ok' } } } as const;
+
+  const pressed = (): string | null => button('like').getAttribute('aria-pressed');
+  const values = (page: Page): (Json | undefined)[] =>
+    page.bodies.filter((_, index) => page.requests[index]?.method === 'POST');
+
+  it('actions.isOn: a toggle says whether it is on, and a plain button says nothing', async () => {
+    await mountActions({ actions: [OPEN, LIKE] });
+
+    expect(pressed()).toBe('false');
+    expect(button('open').hasAttribute('aria-pressed')).toBe(false);
+  });
+
+  it('actions.undo: a press runs the action, the next press its undo, and the toggle flips after each ok', async () => {
+    const page = await mountPage(pageOf(withProps(slots.actions, TILE, { actions: [LIKE] })), LIKED);
+
+    await userEvent.click(button('like'));
+    await vi.waitFor(() => {
+      expect(pressed()).toBe('true');
+    });
+
+    await userEvent.click(button('like'));
+    await vi.waitFor(() => {
+      expect(pressed()).toBe('false');
+    });
+
+    expect(values(page)).toEqual([{ value: true }, { value: false }]);
+  });
+
+  it('actions.isOn: a write that fails leaves the toggle as it was', async () => {
+    const page = await mountActions({ actions: [LIKE] });
+
+    await userEvent.click(button('like'));
+    await vi.waitFor(() => {
+      expect(values(page)).toHaveLength(1);
+    });
+    await settle();
+
+    expect(pressed()).toBe('false');
+  });
+});

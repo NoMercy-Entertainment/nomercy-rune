@@ -137,9 +137,11 @@ export const wireShapes = {
       id: { type: 'string', required: true },
       isDestructive: { type: 'boolean' },
       isDisabled: { type: 'boolean' },
+      isOn: { type: 'boolean' },
       isPrimary: { type: 'boolean' },
       key: { type: 'string' },
       title: { type: 'text' },
+      undo: { type: 'ActionData' },
     },
   },
   UpdateRule: {

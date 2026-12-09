@@ -983,7 +983,9 @@ export interface ActionBinding {
   readonly isPrimary: boolean;
   readonly isDestructive: boolean;
   readonly isDisabled: boolean;
-  // `disabled`, `aria-disabled` and `aria-keyshortcuts`: v-bind it on the button.
+  // A toggle: whether it is on now. A plain button has `undefined`.
+  readonly isOn: boolean | undefined;
+  // `disabled`, `aria-disabled`, `aria-pressed` and `aria-keyshortcuts`: v-bind it on the button.
   readonly attrs: Attrs;
   // Runs the action on press: v-bind it on the button.
   readonly listeners: Listeners;
@@ -999,17 +1001,38 @@ const isTextEntry = (target: EventTarget | null): boolean =>
 function useActionList(source: UiActionList, ran?: () => void) {
   const { client, translate } = useRune();
 
+  // The toggles the user flipped, by id. A new list from the server drops them: its `isOn` wins.
+  const flipped = shallowRef<ReadonlyMap<string, boolean>>(new Map());
+
+  watch(() => toValue(source), () => {
+    flipped.value = new Map();
+  });
+
+  const isOnOf = (item: UiAction): boolean | undefined =>
+    item.isOn === undefined
+      ? undefined
+      : flipped.value.get(item.id) ?? item.isOn;
+
   const run = async (item: UiAction, trigger: string): Promise<RunResult | undefined> => {
     if (item.isDisabled === true)
       return undefined;
 
     ran?.();
 
-    return client.run(item.action, { trigger, action: item.id });
+    const isOn = isOnOf(item);
+    const undoes = isOn === true && item.undo !== undefined;
+    const result = await client.run(undoes ? item.undo : item.action, { trigger, action: item.id });
+
+    // A toggle that is on and has no `undo` runs its action again and stays on.
+    if (result.status === 'ok' && (isOn === false || undoes))
+      flipped.value = new Map(flipped.value).set(item.id, !isOn);
+
+    return result;
   };
 
   const items = computed<ActionBinding[]>(() => (toValue(source) ?? []).map((item) => {
     const isDisabled = item.isDisabled === true;
+    const isOn = isOnOf(item);
     const press = async (): Promise<RunResult | undefined> => run(item, 'press');
 
     return {
@@ -1021,6 +1044,7 @@ function useActionList(source: UiActionList, ran?: () => void) {
       isPrimary: item.isPrimary === true,
       isDestructive: item.isDestructive === true,
       isDisabled,
+      isOn,
       attrs: {
         disabled: isDisabled
           ? true
@@ -1028,6 +1052,9 @@ function useActionList(source: UiActionList, ran?: () => void) {
         'aria-disabled': isDisabled
           ? 'true'
           : undefined,
+        'aria-pressed': isOn === undefined
+          ? undefined
+          : String(isOn),
         'aria-keyshortcuts': item.key,
       },
       listeners: {

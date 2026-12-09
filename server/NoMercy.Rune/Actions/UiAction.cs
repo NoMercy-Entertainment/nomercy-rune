@@ -35,6 +35,15 @@ public sealed record UiAction
     /// <summary>The key that runs it: "delete".</summary>
     public string? Key { get; init; }
 
+    /// <summary>A toggle, and whether it is on: a like. A plain button has none.</summary>
+    public bool? IsOn { get; init; }
+
+    /// <summary>For a toggle: what runs when it is on. The client flips the toggle itself after an "ok".</summary>
+    public ActionData? Undo { get; init; }
+
+    /// <summary>A toggle: like.AsToggle(isLiked, unlike). This action runs when it is off, the other when it is on.</summary>
+    public UiAction AsToggle(bool isOn, UiAction? whenOn = null) => this with { IsOn = isOn, Undo = whenOn?.Action };
+
     public UiAction WithTitle([ConstantExpected] string key, object? values = null) =>
         this with { Title = new(key, values) };
 

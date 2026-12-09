@@ -129,9 +129,11 @@ public val wireShapes: Map<String, ShapeSpec> = mapOf(
             "id" to FieldSpec("string", required = true),
             "isDestructive" to FieldSpec("boolean"),
             "isDisabled" to FieldSpec("boolean"),
+            "isOn" to FieldSpec("boolean"),
             "isPrimary" to FieldSpec("boolean"),
             "key" to FieldSpec("string"),
             "title" to FieldSpec("text"),
+            "undo" to FieldSpec("ActionData"),
         ),
     ),
     "UpdateRule" to ShapeSpec(
@@ -476,9 +478,11 @@ public data class UiAction(
     val id: String,
     val isDestructive: Boolean? = null,
     val isDisabled: Boolean? = null,
+    val isOn: Boolean? = null,
     val isPrimary: Boolean? = null,
     val key: String? = null,
     val title: Text? = null,
+    val undo: ActionData? = null,
 ) {
     public companion object {
         public fun fromJson(json: JsonElement?): UiAction? {
@@ -490,9 +494,11 @@ public data class UiAction(
                 id = obj["id"].asString() ?: return null,
                 isDestructive = obj["isDestructive"].asBoolean(),
                 isDisabled = obj["isDisabled"].asBoolean(),
+                isOn = obj["isOn"].asBoolean(),
                 isPrimary = obj["isPrimary"].asBoolean(),
                 key = obj["key"].asString(),
                 title = Text.fromJson(obj["title"]),
+                undo = ActionData.fromJson(obj["undo"]),
             )
         }
     }
