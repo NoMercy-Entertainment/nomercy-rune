@@ -11,5 +11,7 @@ export * from './contract.ts';
 export * from './problem.ts';
 export * from './store.ts';
 export * from './read.ts';
+export * from './realtime/envelope.ts';
+export * from './realtime/realtime.ts';
 export * from './wire.ts';
 export { Fraction, parseRune, type JsonValue, type RuneJson } from './json.ts';
