@@ -23,14 +23,14 @@ import kotlinx.serialization.json.JsonPrimitive
 // Every error is RFC 9457 problem details: the twin of clients/web/core/test/problem.test.ts, on the same saved answers.
 // A test name cannot hold a dot on the JVM: the ability problem.errors.pointer is the word problem_errors_pointer.
 
-private const val PLAYLIST = "playlist.create.empty-name.answer.json"
+private const val PLAYLIST = "shop.lists.create.empty-name.answer.json"
 private const val CONFLICT = "host.conflict.json"
 private const val VALIDATION = "host.validation.json"
 private const val NOT_A_PROBLEM = "host.not-a-problem.json"
 
 private fun saved(file: String): JsonObject = readAnswerFile(file) as JsonObject
 
-private val WRITE = ActionData(kind = "request", target = "/music/playlists", method = "POST")
+private val WRITE = ActionData(kind = "request", target = "/lists", method = "POST")
 
 private fun TestScope.setup(): Pair<FakeServer, RuneClient> {
     val server = FakeServer()
@@ -57,7 +57,7 @@ class ProblemTest {
 
     @Test
     fun `problem_detail the detail is the text of the server and a detail that is no string is ignored`() {
-        assertEquals("The playlist was not created", readProblem(readAnswerFile(PLAYLIST), 422).detail)
+        assertEquals("The list was not created", readProblem(readAnswerFile(PLAYLIST), 422).detail)
         assertNull(readProblem(parseRune("""{"detail":7}"""), 422).detail)
     }
 
@@ -88,8 +88,8 @@ class ProblemTest {
     fun `problem_errors_pointer the list form gives a detail and a pointer and the field of a pointer is its name`() {
         val problem = readProblem(readAnswerFile(PLAYLIST), 422)
 
-        assertEquals(listOf(ProblemError("Give the playlist a name", "#/name")), problem.errors)
-        assertEquals(mapOf("name" to Text.Plain("Give the playlist a name")), fieldErrors(problem))
+        assertEquals(listOf(ProblemError("Give the list a name", "#/name")), problem.errors)
+        assertEquals(mapOf("name" to Text.Plain("Give the list a name")), fieldErrors(problem))
         assertEquals(
             mapOf("a/b" to Text.Plain("x")),
             fieldErrors(readProblem(parseRune("""{"errors":[{"detail":"x","pointer":"#/a~1b"}]}"""), 422)),
@@ -104,7 +104,7 @@ class ProblemTest {
     fun `problem_errors_object the object form of a host framework gives the same field errors`() {
         val problem = readProblem(readAnswerFile(VALIDATION), 400)
 
-        assertEquals(listOf(ProblemError("Give the playlist a name", "#/name")), problem.errors)
+        assertEquals(listOf(ProblemError("Give the list a name", "#/name")), problem.errors)
         assertEquals(fieldErrors(readProblem(readAnswerFile(PLAYLIST), 422)), fieldErrors(problem))
     }
 
@@ -184,23 +184,23 @@ class ProblemClientTest {
 
         assertEquals("failed", result.status)
         assertEquals(422, result.problem?.status)
-        assertEquals(listOf(ProblemError("Give the playlist a name", "#/name")), result.problem?.errors)
+        assertEquals(listOf(ProblemError("Give the list a name", "#/name")), result.problem?.errors)
     }
 
     @Test
     fun `a status of 500 or more is read like a 4xx and a network failure has its own message and no problem`() = runTest {
         val (server, client) = setup()
 
-        server.serveJson("POST", "/music/playlists", 503, JsonPrimitive("<html>Service Unavailable</html>") as JsonElement)
+        server.serveJson("POST", "/lists", 503, JsonPrimitive("<html>Service Unavailable</html>") as JsonElement)
 
         val down = client.run(WRITE)
 
         assertEquals(503, down.problem?.status)
         assertEquals("the server answered 503", down.problem?.title)
 
-        server.rejectAll("PUT", "/music/playlists", "offline")
+        server.rejectAll("PUT", "/lists", "offline")
 
-        val offline = client.run(ActionData(kind = "request", target = "/music/playlists", method = "PUT"))
+        val offline = client.run(ActionData(kind = "request", target = "/lists", method = "PUT"))
 
         assertEquals("failed", offline.status)
         assertNull(offline.problem)

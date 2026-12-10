@@ -27,10 +27,10 @@ import { readAnswerFile, referenceContract } from './support.ts';
 
 const contract = referenceContract();
 
-const CONTINUE = 'home.ContinueWatching.before.json';
-const GENRES = 'home.scanning.Genres.after-scan.json';
-const HERO = 'home.Hero.no-title.json';
-const LINK_CONTINUE = '/home/continue';
+const CONTINUE = 'shop.recent.before.json';
+const GENRES = 'shop.departments.json';
+const HERO = 'shop.featured.none.json';
+const LINK_CONTINUE = '/shop/recent';
 
 // Lets every promise that is waiting on the fake server finish: the chain is promises only, so it drains in microtasks.
 const settle = async (): Promise<void> => {
@@ -141,11 +141,11 @@ describe('the abilities the runtime proves', () => {
   it('update.pageLoad: shown() loads again the slots with a pageLoad rule, and no other', async () => {
     const { server, client } = await openPage(CONTINUE, HERO, GENRES);
 
-    server.serve('home.ContinueWatching.after.json', 'home.scanning.Hero.after-scan.json');
+    server.serve('shop.recent.after.json', 'shop.featured.json');
     await client.shown();
 
-    expect(server.urls()).toEqual(['/test', LINK_CONTINUE, '/home/Hero']);
-    expect(slotAt(client, LINK_CONTINUE).components).toEqual(savedSlot('home.ContinueWatching.after.json').components);
+    expect(server.urls()).toEqual(['/test', LINK_CONTINUE, '/shop/featured']);
+    expect(slotAt(client, LINK_CONTINUE).components).toEqual(savedSlot('shop.recent.after.json').components);
   });
 
   it('update.interval: the timer starts on open, runs on the passed-in clock, and stops on close', async () => {
@@ -178,41 +178,41 @@ describe('the abilities the runtime proves', () => {
   it('update.changed: a change loads again the slots that listen to that data, and no other', async () => {
     const { server, client } = await openPage(CONTINUE, GENRES);
 
-    server.serve('home.ContinueWatching.after.json');
+    server.serve('shop.recent.after.json');
 
     await client.applyChange({ changed: ['Nothing'] });
 
     expect(server.urls()).toEqual(['/test']);
 
-    await client.applyChange({ changed: ['UserData'] });
+    await client.applyChange({ changed: ['Viewed'] });
 
     expect(server.urls()).toEqual(['/test', LINK_CONTINUE]);
   });
 
   it('change.removed: a thing leaves the slots with that data, with no request', async () => {
     const { server, client } = await openPage(CONTINUE, GENRES);
-    const remove = actionIn(CONTINUE, '/userData/continue', '17473');
+    const remove = actionIn(CONTINUE, '/shop/recent', '1');
 
-    server.serve('remove-continue.answer.json');
+    server.serve('shop.recent-remove.answer.json');
     client.onConfirm(() => true);
 
     const result = await client.run(remove);
     const items = slotAt(client, LINK_CONTINUE).components[0]?.props.items;
 
     expect(result.status).toBe('ok');
-    expect(server.urls()).toEqual(['/test', '/userData/continue']);
-    expect(JSON.stringify(items)).not.toContain('movie/17473');
-    expect(JSON.stringify(items)).toContain('tv/37136');
+    expect(server.urls()).toEqual(['/test', '/shop/recent']);
+    expect(JSON.stringify(items)).not.toContain('product/1');
+    expect(JSON.stringify(items)).toContain('product/2');
   });
 
   it('change.removed: the last thing of a slot makes the slot load again, one time', async () => {
     const { server, client } = await openPage(CONTINUE);
 
-    server.serve('remove-continue.answer.json', 'remove-continue.last.answer.json', 'home.ContinueWatching.empty.json');
+    server.serve('shop.recent-remove.answer.json', 'shop.recent-remove.last.answer.json', 'shop.recent.empty.json');
     client.onConfirm(() => true);
 
-    await client.run(actionIn(CONTINUE, '/userData/continue', '17473'));
-    await client.run(actionIn(CONTINUE, '/userData/continue', '37136'));
+    await client.run(actionIn(CONTINUE, '/shop/recent', '1'));
+    await client.run(actionIn(CONTINUE, '/shop/recent', '2'));
 
     expect(server.urls().filter((url) => url === LINK_CONTINUE)).toHaveLength(1);
     expect(slotAt(client, LINK_CONTINUE).components).toEqual([]);
@@ -224,7 +224,7 @@ describe('the abilities the runtime proves', () => {
     store.setPage(pageOf(CONTINUE, GENRES));
 
     const before = store.getSnapshot().page;
-    const result = store.applyChange({ removed: [{ shows: 'movie/17473', data: 'Library' }] });
+    const result = store.applyChange({ removed: [{ shows: 'product/1', data: 'Catalog' }] });
 
     expect(result.slotsToReload).toEqual([]);
     expect(store.getSnapshot().page).toBe(before);
@@ -233,40 +233,40 @@ describe('the abilities the runtime proves', () => {
   it('change.updated: the slots that show the thing load again, the others do not', async () => {
     const { server, client } = await openPage(CONTINUE, GENRES);
 
-    server.serve('like.answer.json', 'home.ContinueWatching.after-like.json');
+    server.serve('shop.like.answer.json', 'shop.recent.after-like.json');
 
-    const like = actionIn(CONTINUE, '/tv/37136/like');
+    const like = actionIn(CONTINUE, '/products/2/like');
     const result = await client.run(like);
 
     expect(result.status).toBe('ok');
-    expect(server.urls()).toEqual(['/test', '/tv/37136/like', LINK_CONTINUE]);
+    expect(server.urls()).toEqual(['/test', '/products/2/like', LINK_CONTINUE]);
 
     expect(slotAt(client, LINK_CONTINUE).components)
-      .toEqual(savedSlot('home.ContinueWatching.after-like.json').components);
+      .toEqual(savedSlot('shop.recent.after-like.json').components);
   });
 
   it('change.changed: a write that changed a kind of data loads again the slots that listen to it', async () => {
-    const { server, client } = await openSaved('playlist.new.json');
-    const create = actionIn('playlist.new.json', '/music/playlists');
+    const { server, client } = await openSaved('shop.lists.new.json');
+    const create = actionIn('shop.lists.new.json', '/lists');
 
-    server.serve('playlist.create.answer.json');
-    server.serveJson('GET', '/music/playlists/new/Details', 200, findSlot('playlist.new.json'));
+    server.serve('shop.lists.create.answer.json');
+    server.serveJson('GET', '/lists/new/Details', 200, findSlot('shop.lists.new.json'));
 
     const result = await client.run(create);
 
     expect(result.status).toBe('ok');
-    expect(server.urls()).toEqual(['/test', '/music/playlists', '/music/playlists/new/Details']);
+    expect(server.urls()).toEqual(['/test', '/lists', '/lists/new/Details']);
   });
 
   it('next: a list asks its next address, adds the items, and ends when there is no next', async () => {
-    const { server, client } = await openSaved('library.movies.json');
+    const { server, client } = await openSaved('shop.department.json');
 
-    server.serve('library.movies.Titles.next.json');
+    server.serve('shop.department.Products.next.json');
 
     const first = slotsOf(client)[0]?.components[0];
-    const second = savedSlot('library.movies.Titles.next.json').components[0];
+    const second = savedSlot('shop.department.Products.next.json').components[0];
 
-    expect(first?.props.next).toBe(lockRow('library.movies.Titles.next.json').url);
+    expect(first?.props.next).toBe(lockRow('shop.department.Products.next.json').url);
 
     if (first === undefined)
       throw new Error('no list');
@@ -283,22 +283,22 @@ describe('the abilities the runtime proves', () => {
 
     await client.loadNext(joined);
 
-    expect(server.urls()).toEqual(['/test', lockRow('library.movies.Titles.next.json').url]);
+    expect(server.urls()).toEqual(['/test', lockRow('shop.department.Products.next.json').url]);
   });
 
   it('next: an answer that comes after the slot was loaded again is dropped', async () => {
-    const { server, client } = await openSaved('library.movies.json');
+    const { server, client } = await openSaved('shop.department.json');
     const list = slotsOf(client)[0]?.components[0];
-    const release = server.hold('library.movies.Titles.next.json');
+    const release = server.hold('shop.department.Products.next.json');
 
-    server.serveJson('GET', '/libraries/01HMOVIES/Titles', 200, findSlot('library.movies.json'));
+    server.serveJson('GET', '/departments/garden/Products', 200, findSlot('shop.department.json'));
 
     if (list === undefined)
       throw new Error('no list');
 
     const pending = client.loadNext(list);
 
-    await client.applyChange({ changed: ['Library'] });
+    await client.applyChange({ changed: ['Catalog'] });
     release();
     await pending;
 
@@ -307,10 +307,10 @@ describe('the abilities the runtime proves', () => {
 
   it('confirm: the action runs only when the confirm handler says yes', async () => {
     const { server, client } = await openPage(CONTINUE);
-    const remove = actionIn(CONTINUE, '/userData/continue', '17473');
+    const remove = actionIn(CONTINUE, '/shop/recent', '1');
     const asked: string[] = [];
 
-    server.serve('remove-continue.answer.json');
+    server.serve('shop.recent-remove.answer.json');
 
     client.onConfirm((text) => {
       asked.push(JSON.stringify(text));
@@ -325,41 +325,41 @@ describe('the abilities the runtime proves', () => {
     client.onConfirm(() => true);
 
     expect((await client.run(remove)).status).toBe('ok');
-    expect(server.urls()).toEqual(['/test', '/userData/continue']);
+    expect(server.urls()).toEqual(['/test', '/shop/recent']);
   });
 
   it('errors: a wrong field comes back by its name and the change is not applied', async () => {
-    const { server, client } = await openSaved('playlist.new.json');
-    const create = actionIn('playlist.new.json', '/music/playlists');
+    const { server, client } = await openSaved('shop.lists.new.json');
+    const create = actionIn('shop.lists.new.json', '/lists');
 
-    server.serve('playlist.create.empty-name.answer.json');
+    server.serve('shop.lists.create.empty-name.answer.json');
 
     const result = await client.run(create);
 
     expect(result.status).toBe('failed');
-    expect(result.problem?.errors).toEqual([{ detail: 'Give the playlist a name', pointer: '#/name' }]);
-    expect(server.urls()).toEqual(['/test', '/music/playlists']);
+    expect(result.problem?.errors).toEqual([{ detail: 'Give the list a name', pointer: '#/name' }]);
+    expect(server.urls()).toEqual(['/test', '/lists']);
   });
 
   it('actions: navigate, request and an app kind each run by the handler for their kind', async () => {
     const { server, client } = await openPage(CONTINUE);
     const calls: string[] = [];
-    const play = actionIn(CONTINUE, '/tv/37136');
+    const share = actionIn(CONTINUE, '/products/2');
 
     client.onNavigate((target, context) => {
       calls.push(`navigate ${target} ${JSON.stringify(context)}`);
     });
 
-    client.onAction('play', (action) => {
+    client.onAction('share', (action) => {
       calls.push(`${action.kind} ${action.target}`);
     });
 
-    server.serve('like.answer.json');
+    server.serve('shop.like.answer.json');
 
-    expect((await client.run({ kind: 'navigate', target: '/tv/37136' }, { from: 'card' })).status).toBe('ok');
-    expect((await client.run(play)).status).toBe('ok');
-    expect((await client.run(actionIn(CONTINUE, '/tv/37136/like'))).status).toBe('ok');
-    expect(calls).toEqual(['navigate /tv/37136 {"from":"card"}', 'play /tv/37136']);
+    expect((await client.run({ kind: 'navigate', target: '/products/2' }, { from: 'card' })).status).toBe('ok');
+    expect((await client.run(share)).status).toBe('ok');
+    expect((await client.run(actionIn(CONTINUE, '/products/2/like'))).status).toBe('ok');
+    expect(calls).toEqual(['navigate /products/2 {"from":"card"}', 'share /products/2']);
     expect(server.requests.at(1)?.method).toBe('POST');
     expect(server.requests.at(1)?.body).toEqual({ value: true });
   });
@@ -369,14 +369,14 @@ describe('the abilities the runtime proves', () => {
 
     store.setPage(pageOf(CONTINUE, GENRES));
 
-    expect(store.applyChange({ updated: ['tv/37136'] }).slotsToReload).toEqual([LINK_CONTINUE]);
-    expect(store.applyChange({ updated: ['tv/0'] }).slotsToReload).toEqual([]);
+    expect(store.applyChange({ updated: ['product/2'] }).slotsToReload).toEqual([LINK_CONTINUE]);
+    expect(store.applyChange({ updated: ['product/0'] }).slotsToReload).toEqual([]);
 
-    store.applyChange({ removed: [{ shows: 'movie/17473', data: 'Library' }] });
-    expect(JSON.stringify(slotOfStore(store, LINK_CONTINUE))).toContain('movie/17473');
+    store.applyChange({ removed: [{ shows: 'product/1', data: 'Catalog' }] });
+    expect(JSON.stringify(slotOfStore(store, LINK_CONTINUE))).toContain('product/1');
 
-    store.applyChange({ removed: [{ shows: 'movie/17473' }] });
-    expect(JSON.stringify(slotOfStore(store, LINK_CONTINUE))).not.toContain('movie/17473');
+    store.applyChange({ removed: [{ shows: 'product/1' }] });
+    expect(JSON.stringify(slotOfStore(store, LINK_CONTINUE))).not.toContain('product/1');
   });
 });
 
@@ -384,13 +384,13 @@ describe('the values of a submit', () => {
   const SEND = {
     kind: 'request',
     method: 'POST',
-    target: '/music/playlists',
+    target: '/lists',
   } as const satisfies ActionData;
 
   async function submit(action: ActionData, context: Parameters<RuneClient['run']>[1]) {
     const { server, client } = await openPage(CONTINUE);
 
-    server.serveJson('POST', '/music/playlists', 200, { status: 'ok' });
+    server.serveJson('POST', '/lists', 200, { status: 'ok' });
 
     const result = await client.run(action, context);
 
@@ -449,7 +449,7 @@ describe('the failure model', () => {
     const kept = slotAt(client, LINK_CONTINUE);
 
     server.rejectAll('GET', LINK_CONTINUE, 'offline');
-    server.serve('home.ContinueWatching.after.json');
+    server.serve('shop.recent.after.json');
     await client.shown();
 
     const state = client.store.getSnapshot().slots[LINK_CONTINUE];
@@ -500,7 +500,7 @@ describe('the failure model', () => {
     const { server, client } = await openPage(CONTINUE);
     const release = server.hold(CONTINUE);
 
-    server.serve('home.ContinueWatching.after.json');
+    server.serve('shop.recent.after.json');
 
     const slow = client.shown();
     const fast = client.shown();
@@ -509,12 +509,12 @@ describe('the failure model', () => {
     release();
     await slow;
 
-    expect(slotAt(client, LINK_CONTINUE).components).toEqual(savedSlot('home.ContinueWatching.after.json').components);
+    expect(slotAt(client, LINK_CONTINUE).components).toEqual(savedSlot('shop.recent.after.json').components);
   });
 
   it('failure (c): an action kind with no handler gives the problem unknownAction and does not throw', async () => {
     const { client } = await openPage(CONTINUE);
-    const result = await client.run({ kind: 'play', target: '/tv/37136' });
+    const result = await client.run({ kind: 'share', target: '/products/2' });
 
     expect(result.status).toBe('unhandled');
     expect(problemKinds(client)).toContain('unknownAction');
@@ -522,7 +522,7 @@ describe('the failure model', () => {
 
   it('failure (d): a confirm with no confirm handler does not run the action and gives noConfirmHandler', async () => {
     const { server, client } = await openPage(CONTINUE);
-    const result = await client.run(actionIn(CONTINUE, '/userData/continue', '17473'));
+    const result = await client.run(actionIn(CONTINUE, '/shop/recent', '1'));
 
     expect(result.status).toBe('unhandled');
     expect(server.urls()).toEqual(['/test']);
@@ -532,7 +532,7 @@ describe('the failure model', () => {
   it('failure (e): close() while a load is pending drops the answer', async () => {
     const { server, client } = await openPage(CONTINUE);
     const kept = slotAt(client, LINK_CONTINUE);
-    const release = server.hold('home.ContinueWatching.after.json');
+    const release = server.hold('shop.recent.after.json');
     const pending = client.shown();
 
     client.close();
@@ -543,8 +543,8 @@ describe('the failure model', () => {
     expect(client.store.getSnapshot().slots[LINK_CONTINUE]?.status).toBe('ready');
 
     const second = setup(pageOf(CONTINUE));
-    const releasePage = second.server.hold('home.desktop.json');
-    const opening = second.client.open('/home');
+    const releasePage = second.server.hold('shop.json');
+    const opening = second.client.open('/shop');
 
     second.client.close();
     releasePage();
@@ -554,44 +554,44 @@ describe('the failure model', () => {
   });
 
   it('failure (f): a write answer with errors changes nothing; a change is applied once', async () => {
-    const { server, client } = await openSaved('playlist.new.json');
-    const create = actionIn('playlist.new.json', '/music/playlists');
+    const { server, client } = await openSaved('shop.lists.new.json');
+    const create = actionIn('shop.lists.new.json', '/lists');
 
-    server.serveJson('POST', '/music/playlists', 422, {
+    server.serveJson('POST', '/lists', 422, {
       status: 422,
-      errors: [{ detail: 'Give the playlist a name', pointer: '#/name' }],
-      change: { changed: ['Playlist'] },
+      errors: [{ detail: 'Give the list a name', pointer: '#/name' }],
+      change: { changed: ['ShoppingList'] },
     });
 
-    server.serveJson('GET', '/music/playlists/new/Details', 200, findSlot('playlist.new.json'));
+    server.serveJson('GET', '/lists/new/Details', 200, findSlot('shop.lists.new.json'));
 
     const failed = await client.run(create);
 
-    expect(failed.problem?.errors).toEqual([{ detail: 'Give the playlist a name', pointer: '#/name' }]);
-    expect(server.urls()).toEqual(['/test', '/music/playlists']);
+    expect(failed.problem?.errors).toEqual([{ detail: 'Give the list a name', pointer: '#/name' }]);
+    expect(server.urls()).toEqual(['/test', '/lists']);
 
-    server.serveJson('POST', '/music/playlists', 200, { status: 'ok', change: { changed: ['Playlist'] } });
+    server.serveJson('POST', '/lists', 200, { status: 'ok', change: { changed: ['ShoppingList'] } });
     await client.run(create);
 
-    expect(server.urls().filter((url) => url === '/music/playlists/new/Details')).toHaveLength(1);
+    expect(server.urls().filter((url) => url === '/lists/new/Details')).toHaveLength(1);
   });
 
   it('failure (g): a 404 for a slot fails that slot and the rest of the page stays', async () => {
     const { server, client } = await openPage(CONTINUE, HERO);
-    const hero = slotAt(client, '/home/Hero');
+    const hero = slotAt(client, '/shop/featured');
 
     server.serveJson('GET', LINK_CONTINUE, 404, { status: 'error' });
-    await client.applyChange({ changed: ['UserData'] });
+    await client.applyChange({ changed: ['Viewed'] });
 
     expect(client.store.getSnapshot().slots[LINK_CONTINUE]?.status).toBe('failed');
-    expect(client.store.getSnapshot().slots['/home/Hero']?.status).toBe('ready');
-    expect(slotAt(client, '/home/Hero')).toBe(hero);
+    expect(client.store.getSnapshot().slots['/shop/featured']?.status).toBe('ready');
+    expect(slotAt(client, '/shop/featured')).toBe(hero);
   });
 });
 
 describe('the pieces the runtime is made of', () => {
   it('the header Rune-Device is sent in the form the saved answers were asked with', async () => {
-    expect(deviceHeader({ screen: 'tv', input: 'dpad' })).toBe(lockRow('home.tv.json').client);
+    expect(deviceHeader({ screen: 'tv', input: 'dpad' })).toBe(lockRow('shop.tv.json').client);
 
     expect(deviceHeader({
       screen: 'tv',

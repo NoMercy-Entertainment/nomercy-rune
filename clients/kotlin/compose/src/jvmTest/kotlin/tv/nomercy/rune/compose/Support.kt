@@ -45,7 +45,7 @@ object Slots {
     val actions: JsonElement = readAnswerFile("abilities.actions.json")
 }
 
-val emptyNameAnswer: JsonElement = readAnswerFile("playlist.create.empty-name.answer.json")
+val emptyNameAnswer: JsonElement = readAnswerFile("shop.lists.create.empty-name.answer.json")
 
 // The same answer with new props on the component that has this id.
 fun withProps(node: JsonElement, id: String, change: Map<String, JsonElement>): JsonElement = when (node) {

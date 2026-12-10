@@ -31,10 +31,10 @@ import kotlinx.serialization.json.put
 // A test name cannot hold a dot or a colon on the JVM. The ability id of a test name has "_" for ".":
 // the ability update.pageLoad is the word update_pageLoad (tools/check-abilities.mjs reads it so).
 
-private const val CONTINUE = "home.ContinueWatching.before.json"
-private const val GENRES = "home.scanning.Genres.after-scan.json"
-private const val HERO = "home.Hero.no-title.json"
-private const val LINK_CONTINUE = "/home/continue"
+private const val CONTINUE = "shop.recent.before.json"
+private const val GENRES = "shop.departments.json"
+private const val HERO = "shop.featured.none.json"
+private const val LINK_CONTINUE = "/shop/recent"
 
 private val contract = referenceContract()
 
@@ -120,11 +120,11 @@ class RuntimeTest {
     fun `update_pageLoad shown loads again the slots with a pageLoad rule and no other`() = runTest {
         val world = openPage(CONTINUE, HERO, GENRES)
 
-        world.server.serve("home.ContinueWatching.after.json", "home.scanning.Hero.after-scan.json")
+        world.server.serve("shop.recent.after.json", "shop.featured.json")
         world.client.shown()
 
-        assertEquals(listOf("/test", LINK_CONTINUE, "/home/Hero"), world.server.urls())
-        assertEquals(savedSlot("home.ContinueWatching.after.json").components, world.slotAt(LINK_CONTINUE).components)
+        assertEquals(listOf("/test", LINK_CONTINUE, "/shop/featured"), world.server.urls())
+        assertEquals(savedSlot("shop.recent.after.json").components, world.slotAt(LINK_CONTINUE).components)
     }
 
     @Test
@@ -159,13 +159,13 @@ class RuntimeTest {
     fun `update_changed a change loads again the slots that listen to that data and no other`() = runTest {
         val world = openPage(CONTINUE, GENRES)
 
-        world.server.serve("home.ContinueWatching.after.json")
+        world.server.serve("shop.recent.after.json")
 
         world.client.applyChange(changeOf(changed = listOf("Nothing")))
 
         assertEquals(listOf("/test"), world.server.urls())
 
-        world.client.applyChange(changeOf(changed = listOf("UserData")))
+        world.client.applyChange(changeOf(changed = listOf("Viewed")))
 
         assertEquals(listOf("/test", LINK_CONTINUE), world.server.urls())
     }
@@ -173,18 +173,18 @@ class RuntimeTest {
     @Test
     fun `change_removed a thing leaves the slots with that data with no request`() = runTest {
         val world = openPage(CONTINUE, GENRES)
-        val remove = actionIn(CONTINUE, "/userData/continue", "17473")
+        val remove = actionIn(CONTINUE, "/shop/recent", "1")
 
-        world.server.serve("remove-continue.answer.json")
+        world.server.serve("shop.recent-remove.answer.json")
         world.client.onConfirm { _, _ -> true }
 
         val result = world.client.run(remove)
         val items = world.slotAt(LINK_CONTINUE).components[0].props["items"].toString()
 
         assertEquals("ok", result.status)
-        assertEquals(listOf("/test", "/userData/continue"), world.server.urls())
-        assertFalse(items.contains("movie/17473"))
-        assertTrue(items.contains("tv/37136"))
+        assertEquals(listOf("/test", "/shop/recent"), world.server.urls())
+        assertFalse(items.contains("product/1"))
+        assertTrue(items.contains("product/2"))
     }
 
     @Test
@@ -192,14 +192,14 @@ class RuntimeTest {
         val world = openPage(CONTINUE)
 
         world.server.serve(
-            "remove-continue.answer.json",
-            "remove-continue.last.answer.json",
-            "home.ContinueWatching.empty.json",
+            "shop.recent-remove.answer.json",
+            "shop.recent-remove.last.answer.json",
+            "shop.recent.empty.json",
         )
         world.client.onConfirm { _, _ -> true }
 
-        world.client.run(actionIn(CONTINUE, "/userData/continue", "17473"))
-        world.client.run(actionIn(CONTINUE, "/userData/continue", "37136"))
+        world.client.run(actionIn(CONTINUE, "/shop/recent", "1"))
+        world.client.run(actionIn(CONTINUE, "/shop/recent", "2"))
 
         assertEquals(1, world.server.urls().count { it == LINK_CONTINUE })
         assertEquals(emptyList(), world.slotAt(LINK_CONTINUE).components)
@@ -212,7 +212,7 @@ class RuntimeTest {
         store.setPage(pageOf(CONTINUE, GENRES))
 
         val before = store.snapshot.value.page
-        val result = store.applyChange(changeOf(removed = listOf(Removed(shows = "movie/17473", data = "Library"))))
+        val result = store.applyChange(changeOf(removed = listOf(Removed(shows = "product/1", data = "Catalog"))))
 
         assertEquals(emptyList(), result.slotsToReload)
         assertSame(before, store.snapshot.value.page)
@@ -222,41 +222,41 @@ class RuntimeTest {
     fun `change_updated the slots that show the thing load again and the others do not`() = runTest {
         val world = openPage(CONTINUE, GENRES)
 
-        world.server.serve("like.answer.json", "home.ContinueWatching.after-like.json")
+        world.server.serve("shop.like.answer.json", "shop.recent.after-like.json")
 
-        val result = world.client.run(actionIn(CONTINUE, "/tv/37136/like"))
+        val result = world.client.run(actionIn(CONTINUE, "/products/2/like"))
 
         assertEquals("ok", result.status)
-        assertEquals(listOf("/test", "/tv/37136/like", LINK_CONTINUE), world.server.urls())
+        assertEquals(listOf("/test", "/products/2/like", LINK_CONTINUE), world.server.urls())
         assertEquals(
-            savedSlot("home.ContinueWatching.after-like.json").components,
+            savedSlot("shop.recent.after-like.json").components,
             world.slotAt(LINK_CONTINUE).components,
         )
     }
 
     @Test
     fun `change_changed a write that changed a kind of data loads again the slots that listen to it`() = runTest {
-        val world = openSaved("playlist.new.json")
-        val create = actionIn("playlist.new.json", "/music/playlists")
+        val world = openSaved("shop.lists.new.json")
+        val create = actionIn("shop.lists.new.json", "/lists")
 
-        world.server.serve("playlist.create.answer.json")
-        world.server.serveJson("GET", "/music/playlists/new/Details", 200, findSlot("playlist.new.json"))
+        world.server.serve("shop.lists.create.answer.json")
+        world.server.serveJson("GET", "/lists/new/Details", 200, findSlot("shop.lists.new.json"))
 
         val result = world.client.run(create)
 
         assertEquals("ok", result.status)
-        assertEquals(listOf("/test", "/music/playlists", "/music/playlists/new/Details"), world.server.urls())
+        assertEquals(listOf("/test", "/lists", "/lists/new/Details"), world.server.urls())
     }
 
     @Test
     fun `next a list asks its next address and adds the items and ends when there is no next`() = runTest {
-        val world = openSaved("library.movies.json")
-        val nextUrl = lockRow("library.movies.Titles.next.json").url
+        val world = openSaved("shop.department.json")
+        val nextUrl = lockRow("shop.department.Products.next.json").url
 
-        world.server.serve("library.movies.Titles.next.json")
+        world.server.serve("shop.department.Products.next.json")
 
         val first = world.slots()[0].components[0]
-        val second = savedSlot("library.movies.Titles.next.json").components[0]
+        val second = savedSlot("shop.department.Products.next.json").components[0]
 
         assertEquals(JsonPrimitive(nextUrl), first.props["next"])
 
@@ -274,16 +274,16 @@ class RuntimeTest {
 
     @Test
     fun `next an answer that comes after the slot was loaded again is dropped`() = runTest {
-        val world = openSaved("library.movies.json")
+        val world = openSaved("shop.department.json")
         val list = world.slots()[0].components[0]
-        val release = world.server.hold("library.movies.Titles.next.json")
+        val release = world.server.hold("shop.department.Products.next.json")
 
-        world.server.serveJson("GET", "/libraries/01HMOVIES/Titles", 200, findSlot("library.movies.json"))
+        world.server.serveJson("GET", "/departments/garden/Products", 200, findSlot("shop.department.json"))
 
         val pending = async { world.client.loadNext(list) }
 
         runCurrent()
-        world.client.applyChange(changeOf(changed = listOf("Library")))
+        world.client.applyChange(changeOf(changed = listOf("Catalog")))
         release()
         pending.await()
 
@@ -293,10 +293,10 @@ class RuntimeTest {
     @Test
     fun `confirm the action runs only when the confirm handler says yes`() = runTest {
         val world = openPage(CONTINUE)
-        val remove = actionIn(CONTINUE, "/userData/continue", "17473")
+        val remove = actionIn(CONTINUE, "/shop/recent", "1")
         val asked = mutableListOf<Text?>()
 
-        world.server.serve("remove-continue.answer.json")
+        world.server.serve("shop.recent-remove.answer.json")
 
         world.client.onConfirm { text, _ ->
             asked.add(text)
@@ -311,39 +311,39 @@ class RuntimeTest {
         world.client.onConfirm { _, _ -> true }
 
         assertEquals("ok", world.client.run(remove).status)
-        assertEquals(listOf("/test", "/userData/continue"), world.server.urls())
+        assertEquals(listOf("/test", "/shop/recent"), world.server.urls())
     }
 
     @Test
     fun `errors a wrong field comes back by its name and the change is not applied`() = runTest {
-        val world = openSaved("playlist.new.json")
-        val create = actionIn("playlist.new.json", "/music/playlists")
+        val world = openSaved("shop.lists.new.json")
+        val create = actionIn("shop.lists.new.json", "/lists")
 
-        world.server.serve("playlist.create.empty-name.answer.json")
+        world.server.serve("shop.lists.create.empty-name.answer.json")
 
         val result = world.client.run(create)
 
         assertEquals("failed", result.status)
-        assertEquals(listOf(ProblemError("Give the playlist a name", "#/name")), result.problem?.errors)
-        assertEquals(listOf("/test", "/music/playlists"), world.server.urls())
+        assertEquals(listOf(ProblemError("Give the list a name", "#/name")), result.problem?.errors)
+        assertEquals(listOf("/test", "/lists"), world.server.urls())
     }
 
     @Test
     fun `actions navigate and request and an app kind each run by the handler for their kind`() = runTest {
         val world = openPage(CONTINUE)
         val calls = mutableListOf<String>()
-        val play = actionIn(CONTINUE, "/tv/37136")
+        val share = actionIn(CONTINUE, "/products/2")
 
         world.client.onNavigate { target, context -> calls.add("navigate $target ${JsonObject(context)}") }
-        world.client.onAction("play") { action, _ -> calls.add("${action.kind} ${action.target}") }
-        world.server.serve("like.answer.json")
+        world.client.onAction("share") { action, _ -> calls.add("${action.kind} ${action.target}") }
+        world.server.serve("shop.like.answer.json")
 
         val card = mapOf("from" to JsonPrimitive("card"))
 
-        assertEquals("ok", world.client.run(ActionData(kind = "navigate", target = "/tv/37136"), card).status)
-        assertEquals("ok", world.client.run(play).status)
-        assertEquals("ok", world.client.run(actionIn(CONTINUE, "/tv/37136/like")).status)
-        assertEquals(listOf("navigate /tv/37136 {\"from\":\"card\"}", "play /tv/37136"), calls)
+        assertEquals("ok", world.client.run(ActionData(kind = "navigate", target = "/products/2"), card).status)
+        assertEquals("ok", world.client.run(share).status)
+        assertEquals("ok", world.client.run(actionIn(CONTINUE, "/products/2/like")).status)
+        assertEquals(listOf("navigate /products/2 {\"from\":\"card\"}", "share /products/2"), calls)
         assertEquals("POST", world.server.requests[1].method)
         assertEquals(buildJsonObject { put("value", true) }, world.server.requests[1].body)
     }
@@ -356,26 +356,26 @@ class RuntimeTest {
 
         fun continueSlot() = store.snapshot.value.page?.slots?.firstOrNull { it.link == LINK_CONTINUE }.toString()
 
-        assertEquals(listOf(LINK_CONTINUE), store.applyChange(changeOf(updated = listOf("tv/37136"))).slotsToReload)
-        assertEquals(emptyList(), store.applyChange(changeOf(updated = listOf("tv/0"))).slotsToReload)
+        assertEquals(listOf(LINK_CONTINUE), store.applyChange(changeOf(updated = listOf("product/2"))).slotsToReload)
+        assertEquals(emptyList(), store.applyChange(changeOf(updated = listOf("product/0"))).slotsToReload)
 
-        store.applyChange(changeOf(removed = listOf(Removed(shows = "movie/17473", data = "Library"))))
-        assertTrue(continueSlot().contains("movie/17473"))
+        store.applyChange(changeOf(removed = listOf(Removed(shows = "product/1", data = "Catalog"))))
+        assertTrue(continueSlot().contains("product/1"))
 
-        store.applyChange(changeOf(removed = listOf(Removed(shows = "movie/17473"))))
-        assertFalse(continueSlot().contains("movie/17473"))
+        store.applyChange(changeOf(removed = listOf(Removed(shows = "product/1"))))
+        assertFalse(continueSlot().contains("product/1"))
     }
 }
 
 class SubmitValuesTest {
-    private val send = ActionData(kind = "request", method = "POST", target = "/music/playlists")
+    private val send = ActionData(kind = "request", method = "POST", target = "/lists")
 
     private class Sent(val result: RunResult, val sent: TransportRequest?)
 
     private suspend fun TestScope.submit(action: ActionData, context: ActionContext): Sent {
         val world = openPage(CONTINUE)
 
-        world.server.serveJson("POST", "/music/playlists", 200, parseRune("""{"status":"ok"}"""))
+        world.server.serveJson("POST", "/lists", 200, parseRune("""{"status":"ok"}"""))
 
         val result = world.client.run(action, context)
 
@@ -449,7 +449,7 @@ class FailureModelTest {
         val kept = world.slotAt(LINK_CONTINUE)
 
         world.server.rejectAll("GET", LINK_CONTINUE, "offline")
-        world.server.serve("home.ContinueWatching.after.json")
+        world.server.serve("shop.recent.after.json")
         world.client.shown()
 
         val state = world.client.store.snapshot.value.slots[LINK_CONTINUE]
@@ -500,7 +500,7 @@ class FailureModelTest {
         val world = openPage(CONTINUE)
         val release = world.server.hold(CONTINUE)
 
-        world.server.serve("home.ContinueWatching.after.json")
+        world.server.serve("shop.recent.after.json")
 
         val slow = async { world.client.shown() }
         val fast = async { world.client.shown() }
@@ -510,13 +510,13 @@ class FailureModelTest {
         release()
         slow.await()
 
-        assertEquals(savedSlot("home.ContinueWatching.after.json").components, world.slotAt(LINK_CONTINUE).components)
+        assertEquals(savedSlot("shop.recent.after.json").components, world.slotAt(LINK_CONTINUE).components)
     }
 
     @Test
     fun `failure (c) an action kind with no handler gives the problem unknownAction and does not throw`() = runTest {
         val world = openPage(CONTINUE)
-        val result = world.client.run(ActionData(kind = "play", target = "/tv/37136"))
+        val result = world.client.run(ActionData(kind = "share", target = "/products/2"))
 
         assertEquals("unhandled", result.status)
         assertTrue(ProblemKind.UnknownAction in world.problemKinds())
@@ -525,7 +525,7 @@ class FailureModelTest {
     @Test
     fun `failure (d) a confirm with no confirm handler does not run the action and gives noConfirmHandler`() = runTest {
         val world = openPage(CONTINUE)
-        val result = world.client.run(actionIn(CONTINUE, "/userData/continue", "17473"))
+        val result = world.client.run(actionIn(CONTINUE, "/shop/recent", "1"))
 
         assertEquals("unhandled", result.status)
         assertEquals(listOf("/test"), world.server.urls())
@@ -536,7 +536,7 @@ class FailureModelTest {
     fun `failure (e) close while a load is pending drops the answer`() = runTest {
         val world = openPage(CONTINUE)
         val kept = world.slotAt(LINK_CONTINUE)
-        val release = world.server.hold("home.ContinueWatching.after.json")
+        val release = world.server.hold("shop.recent.after.json")
         val pending = async { world.client.shown() }
 
         runCurrent()
@@ -548,8 +548,8 @@ class FailureModelTest {
         assertEquals(LoadState.Ready, world.client.store.snapshot.value.slots[LINK_CONTINUE])
 
         val second = setup(pageOf(CONTINUE))
-        val releasePage = second.server.hold("home.desktop.json")
-        val opening = async { second.client.open("/home") }
+        val releasePage = second.server.hold("shop.json")
+        val opening = async { second.client.open("/shop") }
 
         runCurrent()
         second.client.close()
@@ -561,51 +561,51 @@ class FailureModelTest {
 
     @Test
     fun `failure (f) a write answer with errors changes nothing and a change is applied once`() = runTest {
-        val world = openSaved("playlist.new.json")
-        val create = actionIn("playlist.new.json", "/music/playlists")
+        val world = openSaved("shop.lists.new.json")
+        val create = actionIn("shop.lists.new.json", "/lists")
 
         world.server.serveJson(
             "POST",
-            "/music/playlists",
+            "/lists",
             422,
-            parseRune("""{"status":422,"errors":[{"detail":"Give the playlist a name","pointer":"#/name"}],"change":{"changed":["Playlist"]}}"""),
+            parseRune("""{"status":422,"errors":[{"detail":"Give the list a name","pointer":"#/name"}],"change":{"changed":["ShoppingList"]}}"""),
         )
-        world.server.serveJson("GET", "/music/playlists/new/Details", 200, findSlot("playlist.new.json"))
+        world.server.serveJson("GET", "/lists/new/Details", 200, findSlot("shop.lists.new.json"))
 
         val failed = world.client.run(create)
 
-        assertEquals(listOf(ProblemError("Give the playlist a name", "#/name")), failed.problem?.errors)
-        assertEquals(listOf("/test", "/music/playlists"), world.server.urls())
+        assertEquals(listOf(ProblemError("Give the list a name", "#/name")), failed.problem?.errors)
+        assertEquals(listOf("/test", "/lists"), world.server.urls())
 
         world.server.serveJson(
             "POST",
-            "/music/playlists",
+            "/lists",
             200,
-            parseRune("""{"status":"ok","change":{"changed":["Playlist"]}}"""),
+            parseRune("""{"status":"ok","change":{"changed":["ShoppingList"]}}"""),
         )
         world.client.run(create)
 
-        assertEquals(1, world.server.urls().count { it == "/music/playlists/new/Details" })
+        assertEquals(1, world.server.urls().count { it == "/lists/new/Details" })
     }
 
     @Test
     fun `failure (g) a 404 for a slot fails that slot and the rest of the page stays`() = runTest {
         val world = openPage(CONTINUE, HERO)
-        val hero = world.slotAt("/home/Hero")
+        val hero = world.slotAt("/shop/featured")
 
         world.server.serveJson("GET", LINK_CONTINUE, 404, parseRune("""{"status":"error"}"""))
-        world.client.applyChange(changeOf(changed = listOf("UserData")))
+        world.client.applyChange(changeOf(changed = listOf("Viewed")))
 
         assertIs<LoadState.Failed>(world.client.store.snapshot.value.slots[LINK_CONTINUE])
-        assertEquals(LoadState.Ready, world.client.store.snapshot.value.slots["/home/Hero"])
-        assertSame(hero, world.slotAt("/home/Hero"))
+        assertEquals(LoadState.Ready, world.client.store.snapshot.value.slots["/shop/featured"])
+        assertSame(hero, world.slotAt("/shop/featured"))
     }
 }
 
 class RuntimePiecesTest {
     @Test
     fun `the header Rune-Device is sent in the form the saved answers were asked with`() = runTest {
-        assertEquals(lockRow("home.tv.json").client, deviceHeader(Device(screen = "tv", input = "dpad")))
+        assertEquals(lockRow("shop.tv.json").client, deviceHeader(Device(screen = "tv", input = "dpad")))
         assertEquals(
             "screen=tv; input=dpad; abilities=hdr,picture_in_picture",
             deviceHeader(Device("tv", "dpad", listOf("hdr", "picture_in_picture"))),

@@ -11,7 +11,7 @@ import fieldsText from '../../../../reference/answers/abilities.fields.json?raw'
 import focusText from '../../../../reference/answers/abilities.focus.json?raw';
 import interactionsText from '../../../../reference/answers/abilities.interactions.json?raw';
 import contractText from '../../../../reference/answers/rune-contract.json?raw';
-import emptyNameText from '../../../../reference/answers/playlist.create.empty-name.answer.json?raw';
+import emptyNameText from '../../../../reference/answers/shop.lists.create.empty-name.answer.json?raw';
 import { TestGroup, TestInput, TestTile } from './views.ts';
 
 export const contract = readContract(parseRune(contractText));

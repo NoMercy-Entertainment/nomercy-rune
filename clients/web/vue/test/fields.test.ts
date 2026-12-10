@@ -359,7 +359,7 @@ describe('the value of a component', () => {
     });
 
     // A problem's detail is plain text in the user's language (RFC 9457): it is shown, not translated.
-    expect(outputOf('name').textContent).toBe('Give the playlist a name');
+    expect(outputOf('name').textContent).toBe('Give the list a name');
     expect(named('name').getAttribute('aria-invalid')).toBe('true');
     expect(errorsOf('count')).toBe('');
     expect(page.requests).toContainEqual({ method: 'POST', url: '/music/playlists' });

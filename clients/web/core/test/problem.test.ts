@@ -22,7 +22,7 @@ import { readAnswerFile, referenceContract } from './support.ts';
 
 // Every error is RFC 9457 problem details. The saved answers hold the three forms a client meets:
 // Rune's own (the list form of errors), a host framework's validation problem (the object form), and one that is no problem.
-const PLAYLIST = 'playlist.create.empty-name.answer.json';
+const PLAYLIST = 'shop.lists.create.empty-name.answer.json';
 const CONFLICT = 'host.conflict.json';
 const VALIDATION = 'host.validation.json';
 const NOT_A_PROBLEM = 'host.not-a-problem.json';
@@ -44,7 +44,7 @@ const settle = async (): Promise<void> => {
 
 const WRITE: ActionData = {
   kind: 'request',
-  target: '/music/playlists',
+  target: '/lists',
   method: 'POST',
 };
 
@@ -72,7 +72,7 @@ describe('problem details (RFC 9457)', () => {
   });
 
   it('problem.detail: the detail is the text of the server, and a detail that is no string is ignored', () => {
-    expect(readProblem(readAnswerFile(PLAYLIST), 422).detail).toBe('The playlist was not created');
+    expect(readProblem(readAnswerFile(PLAYLIST), 422).detail).toBe('The list was not created');
     expect(readProblem({ detail: 7 }, 422).detail).toBeUndefined();
   });
 
@@ -93,8 +93,8 @@ describe('problem details (RFC 9457)', () => {
   it('problem.errors.pointer: the list form gives a detail and a pointer, and the field of a pointer is its name', () => {
     const problem = readProblem(readAnswerFile(PLAYLIST), 422);
 
-    expect(problem.errors).toEqual([{ detail: 'Give the playlist a name', pointer: '#/name' }]);
-    expect(fieldErrors(problem)).toEqual({ name: 'Give the playlist a name' });
+    expect(problem.errors).toEqual([{ detail: 'Give the list a name', pointer: '#/name' }]);
+    expect(fieldErrors(problem)).toEqual({ name: 'Give the list a name' });
     expect(fieldErrors(readProblem({ errors: [{ detail: 'x', pointer: '#/a~1b' }] }, 422))).toEqual({ 'a/b': 'x' });
     expect(fieldErrors(readProblem({ errors: [{ detail: 'x', pointer: '#/profile/color' }] }, 422))).toEqual({});
   });
@@ -102,7 +102,7 @@ describe('problem details (RFC 9457)', () => {
   it('problem.errors.object: the object form of a host framework gives the same field errors', () => {
     const problem = readProblem(readAnswerFile(VALIDATION), 400);
 
-    expect(problem.errors).toEqual([{ detail: 'Give the playlist a name', pointer: '#/name' }]);
+    expect(problem.errors).toEqual([{ detail: 'Give the list a name', pointer: '#/name' }]);
     const pointerForm = readProblem(readAnswerFile(PLAYLIST), 422);
 
     expect(fieldErrors(problem)).toEqual(fieldErrors(pointerForm));
@@ -216,14 +216,14 @@ describe('the client reads the problem on every failed request', () => {
 
     expect(result.status).toBe('failed');
     expect(result.problem?.status).toBe(422);
-    expect(result.problem?.errors).toEqual([{ detail: 'Give the playlist a name', pointer: '#/name' }]);
-    expect(fieldErrors(result.problem)).toEqual({ name: 'Give the playlist a name' });
+    expect(result.problem?.errors).toEqual([{ detail: 'Give the list a name', pointer: '#/name' }]);
+    expect(fieldErrors(result.problem)).toEqual({ name: 'Give the list a name' });
   });
 
   it('a status of 500 or more is read like a 4xx, and a failed write with an HTML body still has a problem', async () => {
     const { server, client } = setup();
 
-    server.serveJson('POST', '/music/playlists', 503, '<html>Service Unavailable</html>');
+    server.serveJson('POST', '/lists', 503, '<html>Service Unavailable</html>');
 
     const result = await client.run(WRITE);
 
@@ -234,7 +234,7 @@ describe('the client reads the problem on every failed request', () => {
   it('a network failure has its own message and no problem', async () => {
     const { server, client } = setup();
 
-    server.rejectAll('POST', '/music/playlists', 'offline');
+    server.rejectAll('POST', '/lists', 'offline');
 
     const result = await client.run(WRITE);
 
