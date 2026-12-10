@@ -9,6 +9,10 @@ Rune does the rest: the addresses, the ids, the updates, and the contract with t
 
 Status: in development. Nothing is published yet.
 
+## Install
+
+`dotnet add package NoMercy.Rune`
+
 ## What is in this repo
 
 | Folder | What it is |
