@@ -96,6 +96,7 @@ public sealed record ActionData
     public required string Target { get; init; }
 
     /// <summary>For "request": GET, QUERY, POST, PUT, PATCH or DELETE.</summary>
+    /// <remarks>A QUERY to the link of a slot on the open page asks that slot again; its answer replaces the slot.</remarks>
     public string? Method { get; init; }
 
     /// <summary>For "request": the body.</summary>

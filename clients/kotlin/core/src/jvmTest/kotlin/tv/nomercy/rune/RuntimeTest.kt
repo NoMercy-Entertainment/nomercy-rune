@@ -349,6 +349,30 @@ class RuntimeTest {
     }
 
     @Test
+    fun `actions a QUERY request to a slot of the page loads that slot again with the body`() = runTest {
+        val world = openPage(CONTINUE, DEPARTMENTS)
+        val film = buildJsonObject { put("kind", "film") }
+        val filtered = JsonObject((readAnswerFile(CONTINUE) as JsonObject) + ("body" to film))
+
+        world.server.serveJson("QUERY", LINK_CONTINUE, 200, filtered)
+
+        val choose = ActionData(kind = "request", method = "QUERY", target = LINK_CONTINUE, body = film)
+
+        assertEquals("ok", world.client.run(choose).status)
+        assertEquals("QUERY", world.server.requests[1].method)
+        assertEquals(film, world.server.requests[1].body)
+        assertEquals(film, world.client.store.snapshot.value.page?.slots?.first()?.body)
+
+        // A second choice keeps the first: the slot is asked with what it was asked with, and the new value over it.
+        val year = buildJsonObject { put("year", "2020") }
+
+        world.client.run(ActionData(kind = "request", method = "QUERY", target = LINK_CONTINUE), mapOf("values" to year))
+
+        assertEquals(JsonObject(film + year), world.server.requests[2].body)
+        assertEquals(listOf("/test", LINK_CONTINUE, LINK_CONTINUE), world.server.urls())
+    }
+
+    @Test
     fun `shows a change finds a component by the thing it shows`() {
         val store = createPageStore(contract)
 

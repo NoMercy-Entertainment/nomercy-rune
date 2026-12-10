@@ -122,6 +122,13 @@ private fun bodyOf(action: ActionData, values: JsonElement?): JsonElement? {
     return if (own is JsonObject) JsonObject(own + values) else own
 }
 
+// What a slot is asked with after a choice: what it was asked with before, with the new values over it by name.
+private fun over(before: JsonElement?, chosen: JsonElement?): JsonElement? {
+    if (chosen == null) return before
+
+    return if (before is JsonObject && chosen is JsonObject) JsonObject(before + chosen) else chosen
+}
+
 // Starts and stops the timers of the open page, for whatever handle type the clock has.
 internal class Timers<Handle>(private val clock: Clock<Handle>) {
     private val handles = mutableListOf<Handle>()
@@ -195,10 +202,10 @@ public class RuneClient internal constructor(
 
     private fun slotOf(link: String): ReadSlot? = store.snapshot.value.page?.slots?.firstOrNull { it.link == link }
 
-    private suspend fun loadSlot(link: String) {
-        val body = slotOf(link)?.body
+    private suspend fun loadSlot(link: String, asked: JsonElement? = null) {
+        val body = asked ?: slotOf(link)?.body
         val ticket = begin(link)
-        val retry = { scope.launch { loadSlot(link) }; Unit }
+        val retry = { scope.launch { loadSlot(link, asked) }; Unit }
 
         // A slot that was asked with a body is asked again with the QUERY verb.
         val outcome = send(if (body == null) "GET" else "QUERY", link, body)
@@ -284,7 +291,17 @@ public class RuneClient internal constructor(
     }
 
     private suspend fun sendRequest(action: ActionData, values: JsonElement?): RunResult {
-        val outcome = send(action.method ?: "GET", action.target, bodyOf(action, values))
+        val body = bodyOf(action, values)
+        val slot = if (action.method == "QUERY") slotOf(action.target) else null
+
+        // A QUERY to a slot of this page is a read of that slot: a filter. Its answer is the slot, not a write answer.
+        if (slot != null) {
+            loadSlot(slot.link, over(slot.body, body))
+
+            return RunResult("ok")
+        }
+
+        val outcome = send(action.method ?: "GET", action.target, body)
 
         if (outcome !is Reply.Answer) return RunResult("failed", Text.Plain((outcome as Reply.Failure).message))
 

@@ -364,6 +364,35 @@ describe('the abilities the runtime proves', () => {
     expect(server.requests.at(1)?.body).toEqual({ value: true });
   });
 
+  it('actions: a QUERY request to a slot of the page loads that slot again with the body', async () => {
+    const { server, client } = await openPage(CONTINUE, DEPARTMENTS);
+    const filtered = { ...readAnswerFile(CONTINUE) as Record<string, RuneJson>, body: { kind: 'film' } };
+
+    server.serveJson('QUERY', LINK_CONTINUE, 200, filtered);
+
+    const first = await client.run({
+      kind: 'request',
+      method: 'QUERY',
+      target: LINK_CONTINUE,
+      body: { kind: 'film' },
+    });
+
+    expect(first.status).toBe('ok');
+    expect(server.requests.at(1)?.method).toBe('QUERY');
+    expect(server.requests.at(1)?.body).toEqual({ kind: 'film' });
+    expect(client.store.getSnapshot().page?.slots[0]?.body).toEqual({ kind: 'film' });
+
+    // A second choice keeps the first: the slot is asked with what it was asked with, and the new value over it.
+    await client.run({
+      kind: 'request',
+      method: 'QUERY',
+      target: LINK_CONTINUE,
+    }, { values: { year: '2020' } });
+
+    expect(server.requests.at(2)?.body).toEqual({ kind: 'film', year: '2020' });
+    expect(server.urls()).toEqual(['/test', LINK_CONTINUE, LINK_CONTINUE]);
+  });
+
   it('shows: a change finds a component by the thing it shows', () => {
     const store = createPageStore(contract);
 

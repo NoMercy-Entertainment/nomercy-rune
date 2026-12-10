@@ -45,7 +45,7 @@ public abstract class ComponentController : ControllerBase
 
     /// <summary>
     /// The data changed in a way the client cannot apply itself. Every slot with [UpdateOn&lt;TData&gt;] loads again.
-    ///   return await Changed&lt;Cart&gt;("Cart emptied");
+    ///   return await Changed&lt;Basket&gt;("Basket emptied");
     /// </summary>
     protected Task<WriteAnswer> Changed<TData>([ConstantExpected] string message) =>
         Answer(message, Change.Of<TData>());

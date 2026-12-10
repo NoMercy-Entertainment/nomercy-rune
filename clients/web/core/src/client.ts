@@ -166,6 +166,16 @@ function bodyOf(action: ActionData, values: JsonValue | undefined): JsonValue | 
     : own;
 }
 
+// What a slot is asked with after a choice: what it was asked with before, with the new values over it by name.
+function over(before: JsonValue | undefined, chosen: JsonValue | undefined): JsonValue | undefined {
+  if (chosen === undefined)
+    return before;
+
+  return isRecord(before) && isRecord(chosen)
+    ? { ...before, ...chosen }
+    : chosen;
+}
+
 export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
   const { transport, contract, clock, device } = options;
   const store = createPageStore(contract);
@@ -235,12 +245,12 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
   const slotOf = (link: string) =>
     store.getSnapshot().page?.slots.find((slot) => slot.link === link);
 
-  async function loadSlot(link: string): Promise<void> {
-    const body = slotOf(link)?.body;
+  async function loadSlot(link: string, asked?: JsonValue): Promise<void> {
+    const body = asked ?? slotOf(link)?.body;
     const ticket = begin(link);
 
     const retry = (): void => {
-      void loadSlot(link);
+      void loadSlot(link, asked);
     };
 
     // A slot that was asked with a body is asked again with the QUERY verb (Contract.cs:43-44).
@@ -269,7 +279,7 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
   }
 
   const reloadAll = async (links: readonly string[]): Promise<void> => {
-    await Promise.all(links.map(loadSlot));
+    await Promise.all(links.map((link) => loadSlot(link)));
   };
 
   const stopIntervals = (): void => {
@@ -347,6 +357,17 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
 
   async function sendRequest(action: ActionData, values?: JsonValue): Promise<RunResult> {
     const body = bodyOf(action, values);
+    const slot = action.method === 'QUERY'
+      ? slotOf(action.target)
+      : undefined;
+
+    // A QUERY to a slot of this page is a read of that slot: a filter. Its answer is the slot, not a write answer.
+    if (slot !== undefined) {
+      await loadSlot(slot.link, over(slot.body, body));
+
+      return { status: 'ok' };
+    }
+
     const outcome = await send(action.method ?? 'GET', action.target, body);
 
     if (!outcome.ok)

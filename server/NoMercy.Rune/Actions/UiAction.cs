@@ -7,6 +7,7 @@
 // -----------------------------------------------------------------------------
 
 using System.Diagnostics.CodeAnalysis;
+using NoMercy.Rune.Engine;
 
 namespace NoMercy.Rune;
 
@@ -89,4 +90,14 @@ public static class UiActions
             Id = id,
             Action = new() { Kind = "request", Method = method.Method, Target = address.OriginalString, Body = body },
         };
+
+    /// <summary>A filter: ask one slot of a page again with a body. The client replaces that slot with the answer.</summary>
+    /// <example>UiActions.Ask&lt;ProductsPage&gt;("kind", nameof(ProductsPage.Results))</example>
+    public static UiAction Ask<TPage>(string id, string slot, object? body = null, params object[] ids)
+        where TPage : PageController
+    {
+        string link = PageRenderer.LinkOf(PageLink.Of<TPage>(ids).OriginalString, typeof(TPage).GetMethod(slot)!);
+
+        return new() { Id = id, Action = new() { Kind = "request", Method = "QUERY", Target = link, Body = body } };
+    }
 }

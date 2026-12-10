@@ -213,7 +213,7 @@ public sealed class PageRenderer(ClientInfo client)
 
     private async Task<PageAnswer> Page(PageController page, (MethodInfo Method, object? Target)[] slots, IDictionary<string, object?> arguments)
     {
-        // A slot address comes after the route of the controller: [Page("setup")] + [Slot("navigation/shop")].
+        // A slot address comes after the route of the controller: [Page("setup")] + [Slot("navigation/main")].
         string pageLink = LinkOf(page.HttpContext);
         // A page with an id: [Page("book/{id}")] + the id of this request -> /book/42
         string controllerLink = PageLink.Of(page.GetType(), page.RouteData.Values).OriginalString;
@@ -334,7 +334,7 @@ public sealed class PageRenderer(ClientInfo client)
         page.GetType().GetMethods().Where(method => method.GetCustomAttribute<SlotAttribute>() is not null).OrderBy(method => method.MetadataToken);
 
     // The address of a slot: its own full address, or the page address plus its part.
-    private static string LinkOf(string pageLink, MethodInfo method)
+    internal static string LinkOf(string pageLink, MethodInfo method)
     {
         string? address = method.GetCustomAttribute<SlotAttribute>()?.Address;
 
