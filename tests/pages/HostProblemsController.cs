@@ -46,7 +46,7 @@ public class HostProblemsController : ControllerBase
                 type = "https://tools.ietf.org/html/rfc9110#section-15.5.1",
                 title = "One or more validation errors occurred.",
                 status = StatusCodes.Status400BadRequest,
-                errors = new Dictionary<string, string[]> { ["name"] = ["Give the playlist a name"] },
+                errors = new Dictionary<string, string[]> { ["name"] = ["Give the list a name"] },
                 traceId = HttpContext.TraceIdentifier,
             }
         );

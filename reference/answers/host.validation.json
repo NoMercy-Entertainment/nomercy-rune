@@ -4,7 +4,7 @@
   "status": 400,
   "errors": {
     "name": [
-      "Give the playlist a name"
+      "Give the list a name"
     ]
   },
   "traceId": "rune-dev-trace"

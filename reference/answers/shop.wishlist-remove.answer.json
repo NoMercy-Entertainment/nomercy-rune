@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "message": {
+    "key": "Removed from wishlist"
+  },
+  "change": {
+    "changed": [
+      "Wishlist"
+    ]
+  }
+}

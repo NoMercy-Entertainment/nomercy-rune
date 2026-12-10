@@ -1,0 +1,21 @@
+{
+  "key": [
+    "shop",
+    "featured"
+  ],
+  "link": "/shop/featured",
+  "update": [
+    {
+      "when": "pageLoad"
+    },
+    {
+      "when": "interval",
+      "intervalMs": 60000
+    },
+    {
+      "when": "changed",
+      "data": "Catalog"
+    }
+  ],
+  "components": []
+}

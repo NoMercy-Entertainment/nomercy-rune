@@ -1,0 +1,322 @@
+{
+  "key": [
+    "shop"
+  ],
+  "title": {
+    "key": "Shop"
+  },
+  "slots": [
+    {
+      "key": [
+        "shop",
+        "featured"
+      ],
+      "link": "/shop/featured",
+      "update": [
+        {
+          "when": "pageLoad"
+        },
+        {
+          "when": "interval",
+          "intervalMs": 60000
+        },
+        {
+          "when": "changed",
+          "data": "Catalog"
+        }
+      ],
+      "components": [
+        {
+          "component": "ProductTile",
+          "props": {
+            "title": "Product 03",
+            "price": "5.50",
+            "shows": "product/3",
+            "id": "/shop/featured#ProductTile:product/3",
+            "actions": [
+              {
+                "id": "open",
+                "title": {
+                  "key": "Open"
+                },
+                "action": {
+                  "kind": "navigate",
+                  "target": "/products/3"
+                }
+              },
+              {
+                "id": "add_to_cart",
+                "title": {
+                  "key": "Add to cart"
+                },
+                "isPrimary": true,
+                "action": {
+                  "kind": "request",
+                  "target": "/cart/3",
+                  "method": "POST"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "shop",
+        "recent"
+      ],
+      "link": "/shop/recent",
+      "update": [
+        {
+          "when": "pageLoad"
+        },
+        {
+          "when": "changed",
+          "data": "Viewed"
+        }
+      ],
+      "components": [
+        {
+          "component": "ShopRow",
+          "props": {
+            "title": {
+              "key": "Recently viewed"
+            },
+            "items": [
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 02",
+                  "price": "4.50",
+                  "shows": "product/2",
+                  "id": "/shop/recent#ShopRow/ProductTile:product/2",
+                  "actions": [
+                    {
+                      "id": "share",
+                      "title": {
+                        "key": "Share"
+                      },
+                      "action": {
+                        "kind": "share",
+                        "target": "/products/2"
+                      }
+                    }
+                  ],
+                  "menu": [
+                    {
+                      "id": "like",
+                      "title": {
+                        "key": "Add to favorites"
+                      },
+                      "action": {
+                        "kind": "request",
+                        "target": "/products/2/like",
+                        "method": "POST",
+                        "body": {
+                          "value": true
+                        }
+                      },
+                      "isOn": false,
+                      "undo": {
+                        "kind": "request",
+                        "target": "/products/2/like",
+                        "method": "POST",
+                        "body": {
+                          "value": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "forget_viewed",
+                      "title": {
+                        "key": "Remove from recently viewed"
+                      },
+                      "isDestructive": true,
+                      "action": {
+                        "kind": "request",
+                        "target": "/shop/viewed",
+                        "method": "DELETE",
+                        "body": {
+                          "id": "2"
+                        },
+                        "confirm": {
+                          "key": "Remove this product from recently viewed?"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 01",
+                  "price": "3.50",
+                  "shows": "product/1",
+                  "id": "/shop/recent#ShopRow/ProductTile:product/1",
+                  "actions": [
+                    {
+                      "id": "share",
+                      "title": {
+                        "key": "Share"
+                      },
+                      "action": {
+                        "kind": "share",
+                        "target": "/products/1"
+                      }
+                    }
+                  ],
+                  "menu": [
+                    {
+                      "id": "like",
+                      "title": {
+                        "key": "Add to favorites"
+                      },
+                      "action": {
+                        "kind": "request",
+                        "target": "/products/1/like",
+                        "method": "POST",
+                        "body": {
+                          "value": true
+                        }
+                      },
+                      "isOn": false,
+                      "undo": {
+                        "kind": "request",
+                        "target": "/products/1/like",
+                        "method": "POST",
+                        "body": {
+                          "value": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "forget_viewed",
+                      "title": {
+                        "key": "Remove from recently viewed"
+                      },
+                      "isDestructive": true,
+                      "action": {
+                        "kind": "request",
+                        "target": "/shop/viewed",
+                        "method": "DELETE",
+                        "body": {
+                          "id": "1"
+                        },
+                        "confirm": {
+                          "key": "Remove this product from recently viewed?"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "id": "/shop/recent#ShopRow"
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "shop",
+        "departments"
+      ],
+      "link": "/shop/departments",
+      "update": [
+        {
+          "when": "changed",
+          "data": "Catalog"
+        }
+      ],
+      "components": [
+        {
+          "component": "ShopRow",
+          "props": {
+            "title": {
+              "key": "Departments"
+            },
+            "items": [
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Garden",
+                  "shows": "department/garden",
+                  "id": "/shop/departments#ShopRow/ProductTile:department/garden",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/departments/garden"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Kitchen",
+                  "shows": "department/kitchen",
+                  "id": "/shop/departments#ShopRow/ProductTile:department/kitchen",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/departments/kitchen"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Tools",
+                  "shows": "department/tools",
+                  "id": "/shop/departments#ShopRow/ProductTile:department/tools",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/departments/tools"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "id": "/shop/departments#ShopRow"
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "shop",
+        "wishlist"
+      ],
+      "link": "/shop/wishlist",
+      "update": [
+        {
+          "when": "changed",
+          "data": "Wishlist"
+        }
+      ],
+      "components": []
+    }
+  ]
+}

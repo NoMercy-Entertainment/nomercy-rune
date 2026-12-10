@@ -35,6 +35,8 @@
     <Compile Include="../../reference/pages/**/*.cs" />
     <!-- Plain test components and pages that prove every ability of the engine. -->
     <Compile Include="../../tests/**/*.cs" />
+    <!-- A neutral example app (a shop) that proves the abilities with pages any project could write. -->
+    <Compile Include="../../examples/**/*.cs" />
   </ItemGroup>
 
 </Project>

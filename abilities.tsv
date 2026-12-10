@@ -1,24 +1,24 @@
 id	ability	wire	answer	client-test	kotlin-test
-id	a stable id for every component	id	home.desktop.json	web-vue:views.test.ts#id	kotlin-compose:ViewsTest.kt#id
-shows	the thing a component shows	shows	home.desktop.json	web-core:runtime.test.ts#shows	kotlin-core:RuntimeTest.kt#shows
-actions	buttons on a component	actions	home.desktop.json	web-core:runtime.test.ts#actions	kotlin-core:RuntimeTest.kt#actions
-menu	the menu of a component	menu	home.ContinueWatching.before.json	web-vue:actions.test.ts#menu	kotlin-compose:ActionsTest.kt#menu
-next	the address of the next part of a list	next	library.movies.json	web-core:runtime.test.ts#next	kotlin-core:RuntimeTest.kt#next
-update.pageLoad	replace a slot each time the page is shown	update.pageLoad	home.ContinueWatching.before.json	web-core:runtime.test.ts#update.pageLoad	kotlin-core:RuntimeTest.kt#update.pageLoad
+id	a stable id for every component	id	shop.json	web-vue:views.test.ts#id	kotlin-compose:ViewsTest.kt#id
+shows	the thing a component shows	shows	shop.json	web-core:runtime.test.ts#shows	kotlin-core:RuntimeTest.kt#shows
+actions	buttons on a component	actions	shop.json	web-core:runtime.test.ts#actions	kotlin-core:RuntimeTest.kt#actions
+menu	the menu of a component	menu	shop.recent.before.json	web-vue:actions.test.ts#menu	kotlin-compose:ActionsTest.kt#menu
+next	the address of the next part of a list	next	shop.department.json	web-core:runtime.test.ts#next	kotlin-core:RuntimeTest.kt#next
+update.pageLoad	replace a slot each time the page is shown	update.pageLoad	shop.recent.before.json	web-core:runtime.test.ts#update.pageLoad	kotlin-core:RuntimeTest.kt#update.pageLoad
 update.interval	replace a slot on a timer	update.interval	abilities.actions.json	web-core:runtime.test.ts#update.interval	kotlin-core:RuntimeTest.kt#update.interval
-update.changed	replace a slot when its data changes	update.changed	home.ContinueWatching.before.json	web-core:runtime.test.ts#update.changed	kotlin-core:RuntimeTest.kt#update.changed
-change.removed	one thing is gone from every slot	change.removed	remove-continue.answer.json	web-core:runtime.test.ts#change.removed	kotlin-core:RuntimeTest.kt#change.removed
-change.updated	one thing changed	change.updated	like.answer.json	web-core:runtime.test.ts#change.updated	kotlin-core:RuntimeTest.kt#change.updated
-change.changed	a kind of data changed	change.changed	playlist.create.answer.json	web-core:runtime.test.ts#change.changed	kotlin-core:RuntimeTest.kt#change.changed
-confirm	the client asks the user first	confirm	home.ContinueWatching.before.json	web-core:runtime.test.ts#confirm	kotlin-core:RuntimeTest.kt#confirm
-errors	a text for each wrong field: the errors of the problem	errors	playlist.create.empty-name.answer.json	web-core:runtime.test.ts#errors	kotlin-core:RuntimeTest.kt#errors
+update.changed	replace a slot when its data changes	update.changed	shop.recent.before.json	web-core:runtime.test.ts#update.changed	kotlin-core:RuntimeTest.kt#update.changed
+change.removed	one thing is gone from every slot	change.removed	shop.recent-remove.answer.json	web-core:runtime.test.ts#change.removed	kotlin-core:RuntimeTest.kt#change.removed
+change.updated	one thing changed	change.updated	shop.like.answer.json	web-core:runtime.test.ts#change.updated	kotlin-core:RuntimeTest.kt#change.updated
+change.changed	a kind of data changed	change.changed	shop.lists.create.answer.json	web-core:runtime.test.ts#change.changed	kotlin-core:RuntimeTest.kt#change.changed
+confirm	the client asks the user first	confirm	shop.recent.before.json	web-core:runtime.test.ts#confirm	kotlin-core:RuntimeTest.kt#confirm
+errors	a text for each wrong field: the errors of the problem	errors	shop.lists.create.empty-name.answer.json	web-core:runtime.test.ts#errors	kotlin-core:RuntimeTest.kt#errors
 problem.type	what kind of problem it is (absent means about:blank)	type	host.conflict.json	web-core:problem.test.ts#problem.type	kotlin-core:ProblemTest.kt#problem.type
-problem.title	a short summary, in the language of the user	title	playlist.create.empty-name.answer.json	web-core:problem.test.ts#problem.title	kotlin-core:ProblemTest.kt#problem.title
-problem.detail	what went wrong this time, in the language of the user	detail	playlist.create.empty-name.answer.json	web-core:problem.test.ts#problem.detail	kotlin-core:ProblemTest.kt#problem.detail
-problem.instance	which occurrence it was	instance	playlist.create.empty-name.answer.json	web-core:problem.test.ts#problem.instance	kotlin-core:ProblemTest.kt#problem.instance
-problem.status	the HTTP status, as a number	status	playlist.create.empty-name.answer.json	web-core:problem.test.ts#problem.status	kotlin-core:ProblemTest.kt#problem.status
-problem.traceId	the trace id for support	traceId	playlist.create.empty-name.answer.json	web-core:problem.test.ts#problem.traceId	kotlin-core:ProblemTest.kt#problem.traceId
-problem.errors.pointer	the errors as a list of detail and pointer (RFC 9457 section 3)	errors.pointer	playlist.create.empty-name.answer.json	web-core:problem.test.ts#problem.errors.pointer	kotlin-core:ProblemTest.kt#problem.errors.pointer
+problem.title	a short summary, in the language of the user	title	shop.lists.create.empty-name.answer.json	web-core:problem.test.ts#problem.title	kotlin-core:ProblemTest.kt#problem.title
+problem.detail	what went wrong this time, in the language of the user	detail	shop.lists.create.empty-name.answer.json	web-core:problem.test.ts#problem.detail	kotlin-core:ProblemTest.kt#problem.detail
+problem.instance	which occurrence it was	instance	shop.lists.create.empty-name.answer.json	web-core:problem.test.ts#problem.instance	kotlin-core:ProblemTest.kt#problem.instance
+problem.status	the HTTP status, as a number	status	shop.lists.create.empty-name.answer.json	web-core:problem.test.ts#problem.status	kotlin-core:ProblemTest.kt#problem.status
+problem.traceId	the trace id for support	traceId	shop.lists.create.empty-name.answer.json	web-core:problem.test.ts#problem.traceId	kotlin-core:ProblemTest.kt#problem.traceId
+problem.errors.pointer	the errors as a list of detail and pointer (RFC 9457 section 3)	errors.pointer	shop.lists.create.empty-name.answer.json	web-core:problem.test.ts#problem.errors.pointer	kotlin-core:ProblemTest.kt#problem.errors.pointer
 problem.errors.object	the errors as an object from a field name to its texts (read too)	errors	host.validation.json	web-core:problem.test.ts#problem.errors.object	kotlin-core:ProblemTest.kt#problem.errors.object
 problem.extension	a member this client does not know is ignored	conflictsWith	host.conflict.json	web-core:problem.test.ts#problem.extension	kotlin-core:ProblemTest.kt#problem.extension
 problem.unreadable	a failed answer that is no problem details	error	host.not-a-problem.json	web-core:problem.test.ts#problem.unreadable	kotlin-core:ProblemTest.kt#problem.unreadable

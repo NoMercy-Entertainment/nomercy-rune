@@ -1,0 +1,17 @@
+{
+  "key": [
+    "shop",
+    "recent"
+  ],
+  "link": "/shop/recent",
+  "update": [
+    {
+      "when": "pageLoad"
+    },
+    {
+      "when": "changed",
+      "data": "Viewed"
+    }
+  ],
+  "components": []
+}

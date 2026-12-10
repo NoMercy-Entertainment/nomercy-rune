@@ -721,6 +721,152 @@
         }
       }
     },
+    "ProductTile": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "price": {
+          "type": "string"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        }
+      }
+    },
+    "ShopForm": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "fields": {
+          "type": "list<component>",
+          "required": true,
+          "accepts": [
+            "ShopInput"
+          ]
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
+    "ShopInput": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        }
+      }
+    },
+    "ShopRow": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "items": {
+          "type": "list<component>",
+          "required": true,
+          "accepts": [
+            "ProductTile"
+          ]
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "next": {
+          "type": "string"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
     "TestGroup": {
       "fields": {
         "a11y": {

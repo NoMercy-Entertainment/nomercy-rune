@@ -173,7 +173,7 @@ class RuntimeTest {
     @Test
     fun `change_removed a thing leaves the slots with that data with no request`() = runTest {
         val world = openPage(CONTINUE, GENRES)
-        val remove = actionIn(CONTINUE, "/shop/recent", "1")
+        val remove = actionIn(CONTINUE, "/shop/viewed", "1")
 
         world.server.serve("shop.recent-remove.answer.json")
         world.client.onConfirm { _, _ -> true }
@@ -182,7 +182,7 @@ class RuntimeTest {
         val items = world.slotAt(LINK_CONTINUE).components[0].props["items"].toString()
 
         assertEquals("ok", result.status)
-        assertEquals(listOf("/test", "/shop/recent"), world.server.urls())
+        assertEquals(listOf("/test", "/shop/viewed"), world.server.urls())
         assertFalse(items.contains("product/1"))
         assertTrue(items.contains("product/2"))
     }
@@ -198,8 +198,8 @@ class RuntimeTest {
         )
         world.client.onConfirm { _, _ -> true }
 
-        world.client.run(actionIn(CONTINUE, "/shop/recent", "1"))
-        world.client.run(actionIn(CONTINUE, "/shop/recent", "2"))
+        world.client.run(actionIn(CONTINUE, "/shop/viewed", "1"))
+        world.client.run(actionIn(CONTINUE, "/shop/viewed", "2"))
 
         assertEquals(1, world.server.urls().count { it == LINK_CONTINUE })
         assertEquals(emptyList(), world.slotAt(LINK_CONTINUE).components)
@@ -293,7 +293,7 @@ class RuntimeTest {
     @Test
     fun `confirm the action runs only when the confirm handler says yes`() = runTest {
         val world = openPage(CONTINUE)
-        val remove = actionIn(CONTINUE, "/shop/recent", "1")
+        val remove = actionIn(CONTINUE, "/shop/viewed", "1")
         val asked = mutableListOf<Text?>()
 
         world.server.serve("shop.recent-remove.answer.json")
@@ -311,7 +311,7 @@ class RuntimeTest {
         world.client.onConfirm { _, _ -> true }
 
         assertEquals("ok", world.client.run(remove).status)
-        assertEquals(listOf("/test", "/shop/recent"), world.server.urls())
+        assertEquals(listOf("/test", "/shop/viewed"), world.server.urls())
     }
 
     @Test
@@ -525,7 +525,7 @@ class FailureModelTest {
     @Test
     fun `failure (d) a confirm with no confirm handler does not run the action and gives noConfirmHandler`() = runTest {
         val world = openPage(CONTINUE)
-        val result = world.client.run(actionIn(CONTINUE, "/shop/recent", "1"))
+        val result = world.client.run(actionIn(CONTINUE, "/shop/viewed", "1"))
 
         assertEquals("unhandled", result.status)
         assertEquals(listOf("/test"), world.server.urls())

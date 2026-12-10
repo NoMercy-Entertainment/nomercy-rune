@@ -191,7 +191,7 @@ describe('the abilities the runtime proves', () => {
 
   it('change.removed: a thing leaves the slots with that data, with no request', async () => {
     const { server, client } = await openPage(CONTINUE, GENRES);
-    const remove = actionIn(CONTINUE, '/shop/recent', '1');
+    const remove = actionIn(CONTINUE, '/shop/viewed', '1');
 
     server.serve('shop.recent-remove.answer.json');
     client.onConfirm(() => true);
@@ -200,7 +200,7 @@ describe('the abilities the runtime proves', () => {
     const items = slotAt(client, LINK_CONTINUE).components[0]?.props.items;
 
     expect(result.status).toBe('ok');
-    expect(server.urls()).toEqual(['/test', '/shop/recent']);
+    expect(server.urls()).toEqual(['/test', '/shop/viewed']);
     expect(JSON.stringify(items)).not.toContain('product/1');
     expect(JSON.stringify(items)).toContain('product/2');
   });
@@ -211,8 +211,8 @@ describe('the abilities the runtime proves', () => {
     server.serve('shop.recent-remove.answer.json', 'shop.recent-remove.last.answer.json', 'shop.recent.empty.json');
     client.onConfirm(() => true);
 
-    await client.run(actionIn(CONTINUE, '/shop/recent', '1'));
-    await client.run(actionIn(CONTINUE, '/shop/recent', '2'));
+    await client.run(actionIn(CONTINUE, '/shop/viewed', '1'));
+    await client.run(actionIn(CONTINUE, '/shop/viewed', '2'));
 
     expect(server.urls().filter((url) => url === LINK_CONTINUE)).toHaveLength(1);
     expect(slotAt(client, LINK_CONTINUE).components).toEqual([]);
@@ -307,7 +307,7 @@ describe('the abilities the runtime proves', () => {
 
   it('confirm: the action runs only when the confirm handler says yes', async () => {
     const { server, client } = await openPage(CONTINUE);
-    const remove = actionIn(CONTINUE, '/shop/recent', '1');
+    const remove = actionIn(CONTINUE, '/shop/viewed', '1');
     const asked: string[] = [];
 
     server.serve('shop.recent-remove.answer.json');
@@ -325,7 +325,7 @@ describe('the abilities the runtime proves', () => {
     client.onConfirm(() => true);
 
     expect((await client.run(remove)).status).toBe('ok');
-    expect(server.urls()).toEqual(['/test', '/shop/recent']);
+    expect(server.urls()).toEqual(['/test', '/shop/viewed']);
   });
 
   it('errors: a wrong field comes back by its name and the change is not applied', async () => {
@@ -522,7 +522,7 @@ describe('the failure model', () => {
 
   it('failure (d): a confirm with no confirm handler does not run the action and gives noConfirmHandler', async () => {
     const { server, client } = await openPage(CONTINUE);
-    const result = await client.run(actionIn(CONTINUE, '/shop/recent', '1'));
+    const result = await client.run(actionIn(CONTINUE, '/shop/viewed', '1'));
 
     expect(result.status).toBe('unhandled');
     expect(server.urls()).toEqual(['/test']);

@@ -162,6 +162,42 @@ export interface NMTrackRowProps extends BaseProps {
     readonly trackId: string;
 }
 
+export interface ProductTileProps extends BaseProps {
+    readonly actions?: readonly UiAction[];
+    readonly id?: string;
+    readonly menu?: readonly UiAction[];
+    readonly price?: string;
+    readonly shows?: string;
+    readonly title: Text;
+}
+
+export interface ShopFormProps extends BaseProps {
+    readonly actions?: readonly UiAction[];
+    readonly fields: readonly ({ readonly component: "ShopInput"; readonly props: ShopInputProps })[];
+    readonly id?: string;
+    readonly menu?: readonly UiAction[];
+    readonly shows?: string;
+    readonly title?: Text;
+}
+
+export interface ShopInputProps extends BaseProps {
+    readonly actions?: readonly UiAction[];
+    readonly id?: string;
+    readonly menu?: readonly UiAction[];
+    readonly shows?: string;
+    readonly title: Text;
+}
+
+export interface ShopRowProps extends BaseProps {
+    readonly actions?: readonly UiAction[];
+    readonly id?: string;
+    readonly items: readonly ({ readonly component: "ProductTile"; readonly props: ProductTileProps })[];
+    readonly menu?: readonly UiAction[];
+    readonly next?: string;
+    readonly shows?: string;
+    readonly title?: Text;
+}
+
 export interface TestGroupProps extends BaseProps {
     readonly actions?: readonly UiAction[];
     readonly id?: string;
@@ -198,6 +234,10 @@ export interface ComponentProps {
     readonly NMNavItem: NMNavItemProps;
     readonly NMTextField: NMTextFieldProps;
     readonly NMTrackRow: NMTrackRowProps;
+    readonly ProductTile: ProductTileProps;
+    readonly ShopForm: ShopFormProps;
+    readonly ShopInput: ShopInputProps;
+    readonly ShopRow: ShopRowProps;
     readonly TestGroup: TestGroupProps;
     readonly TestInput: TestInputProps;
     readonly TestTile: TestTileProps;
@@ -214,6 +254,10 @@ export type SetComponent =
     | { readonly component: "NMNavItem"; readonly props: NMNavItemProps }
     | { readonly component: "NMTextField"; readonly props: NMTextFieldProps }
     | { readonly component: "NMTrackRow"; readonly props: NMTrackRowProps }
+    | { readonly component: "ProductTile"; readonly props: ProductTileProps }
+    | { readonly component: "ShopForm"; readonly props: ShopFormProps }
+    | { readonly component: "ShopInput"; readonly props: ShopInputProps }
+    | { readonly component: "ShopRow"; readonly props: ShopRowProps }
     | { readonly component: "TestGroup"; readonly props: TestGroupProps }
     | { readonly component: "TestInput"; readonly props: TestInputProps }
     | { readonly component: "TestTile"; readonly props: TestTileProps }

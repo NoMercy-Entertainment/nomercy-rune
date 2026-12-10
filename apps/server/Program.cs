@@ -76,6 +76,7 @@ builder.Services.AddScoped<MusicService>();
 builder.Services.AddSingleton<PluginPageRepository>();
 builder.Services.AddScoped<SetupService>();
 builder.Services.AddSingleton<NoMercy.Api.Components.DataChanges>();
+builder.Services.AddSingleton<Rune.Examples.Shop.ShopStore>();
 builder.Services.AddAuthorization(auth => auth.AddPolicy("Moderator", policy => policy.RequireRole("Moderator")));
 
 // Another origin may call the API, also with QUERY. The media server needs the same line for QUERY.
@@ -238,6 +239,46 @@ await Save("setup.translations.en.json", HttpMethod.Get, "/api/v1/setup/translat
 await Save("abilities.json", HttpMethod.Get, "/api/v1/abilities");
 foreach (string slot in new[] { "interactions", "accessibility", "focus", "fields", "actions" })
     await Save($"abilities.{slot}.json", HttpMethod.Get, $"/api/v1/abilities/{slot}");
+
+// The example shop: every ability on pages that any project could write.
+const string tv = "screen=tv; input=dpad";
+await Save("shop.json", HttpMethod.Get, "/api/v1/shop");
+await Save("shop.tv.json", HttpMethod.Get, "/api/v1/shop", device: tv);
+await Save("shop.featured.json", HttpMethod.Get, "/api/v1/shop/featured");
+await Save("shop.departments.json", HttpMethod.Get, "/api/v1/shop/departments");
+await Save("shop.recent.before.json", HttpMethod.Get, "/api/v1/shop/recent");
+
+// One thing changes: a like. The slots that show it are asked again.
+await Save("shop.like.answer.json", HttpMethod.Post, "/api/v1/products/2/like", body: """{"value":true}""");
+await Save("shop.recent.after-like.json", HttpMethod.Get, "/api/v1/shop/recent");
+await Save("shop.unlike.answer.json", HttpMethod.Post, "/api/v1/products/2/like", body: """{"value":false}""");
+
+// A tile leaves the recently viewed row; the last one empties it.
+await Save("shop.recent-remove.answer.json", HttpMethod.Delete, "/api/v1/shop/viewed", body: """{"id":"1"}""");
+await Save("shop.recent.after.json", HttpMethod.Get, "/api/v1/shop/recent");
+await Save("shop.recent-remove.last.answer.json", HttpMethod.Delete, "/api/v1/shop/viewed", body: """{"id":"2"}""");
+await Save("shop.recent.empty.json", HttpMethod.Get, "/api/v1/shop/recent");
+
+// The sale ends: the featured slot has nothing to show.
+app.Services.GetRequiredService<Rune.Examples.Shop.ShopStore>().EndSale();
+await Save("shop.featured.none.json", HttpMethod.Get, "/api/v1/shop/featured");
+
+// A product, its wishlist toggle, and the cart.
+await Save("shop.product.json", HttpMethod.Get, "/api/v1/products/2");
+await Save("shop.wishlist-add.answer.json", HttpMethod.Post, "/api/v1/wishlist/2");
+await Save("shop.wishlist.json", HttpMethod.Get, "/api/v1/shop/wishlist");
+await Save("shop.wishlist-remove.answer.json", HttpMethod.Delete, "/api/v1/wishlist/2");
+await Save("shop.cart.json", HttpMethod.Get, "/api/v1/cart");
+await Save("shop.cart-remove.answer.json", HttpMethod.Delete, "/api/v1/cart/4");
+
+// A long row in parts: 30 products, 24 per part.
+await Save("shop.department.json", HttpMethod.Get, "/api/v1/departments/garden");
+await Save("shop.department.Products.next.json", HttpMethod.Get, "/api/v1/departments/garden/Products?after=24");
+
+// A form and its write: first no name, then a good one.
+await Save("shop.lists.new.json", HttpMethod.Get, "/api/v1/lists/new");
+await Save("shop.lists.create.empty-name.answer.json", HttpMethod.Post, "/api/v1/lists", body: """{"name":" "}""");
+await Save("shop.lists.create.answer.json", HttpMethod.Post, "/api/v1/lists", body: """{"name":"Weekend"}""");
 
 // What the engine must refuse. One that is not refused stops the run with an error.
 List<(bool Ok, string Line)> refusals = [.. Rune.Tests.Refusals.Run(), .. Rune.Tests.ProblemChecks.Run()];

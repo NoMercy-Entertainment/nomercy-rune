@@ -26,7 +26,7 @@ home.scanning.latest.after-scan.json	200	GET	/api/v1/libraries/latest		d5c426b78
 home.tv.json	200	GET	/api/v1/home	screen=tv; input=dpad	332e8ecdd1f4685e51755b479e8967ccfc52e003a99e48bf511315391d1194cb
 host.conflict.json	409	POST	/api/v1/host/conflict		4d973974007dd61110e87e38acfe68fbeecdb6a8c486fa842d9d91f264d423d3
 host.not-a-problem.json	502	POST	/api/v1/host/not-a-problem		5fd82eedf369bb5b934389202c848bc8f2ba45842d18fbf6c538f3e1c9716c3b
-host.validation.json	400	POST	/api/v1/host/validation		cef24f7b414888ac71eac8d15041fd53f9007f82037a8809a4b81d75e35b15a9
+host.validation.json	400	POST	/api/v1/host/validation		09c8e7e5eeca24d99d0b3b15b273153539cf78d1c60174b7eaa24d9f8a377e5c
 libraries.latest.json	200	GET	/api/v1/libraries/latest		d5c426b78965642c0c2fbb7bada9ddf2a564141ee15b69c0472146e73ad52a5a
 libraries.latest.tv.json	200	GET	/api/v1/libraries/latest	screen=tv; input=dpad	ab67c6bd525e8104f746e48f36784e295b7474b14a91b83715d0008986ecd8c4
 library.empty.json	200	GET	/api/v1/libraries/01HEMPTY		25353598a9f15fc863e5095307e7f33ed5db0c71838013bb9c8891c994463fe4
@@ -34,7 +34,7 @@ library.movies.Titles.next.json	200	GET	/api/v1/libraries/01HMOVIES/Titles?after
 library.movies.json	200	GET	/api/v1/libraries/01HMOVIES		e330faa54407a7024211b76fd2ef0262e3d1ea511d49c5c59f6236383d872dbe
 library.movies.tv.json	200	GET	/api/v1/libraries/01HMOVIES	screen=tv; input=dpad	66c842fa4c6101903f46caf478546f1993018ddfc22d68383d404dbefd373313
 like.answer.json	200	POST	/api/v1/tv/37136/like		ee268de9024a78d01763099d7129c8cbe866055040d453ecf39ed1e52d20d520
-openapi.json	200	GET	/swagger/v1/swagger.json		3b6178e6817bdb18bacf14d37cf60d32f40015e66b1f3de00e4df8a3876114fd
+openapi.json	200	GET	/swagger/v1/swagger.json		416ef6154608866de56da5d177e37ed0167eaeb64ec49d90255c5e4f9ecc63ee
 playlist.create.answer.json	200	POST	/api/v1/music/playlists		fa482d8e23f1bb9acd4b7533077a16b77131272f71f61ac8dd8f1d08d92e1f92
 playlist.create.empty-name.answer.json	422	POST	/api/v1/music/playlists		83dd8e5f36e0b8ccd92af8869caff3c7590338ecd8e594c5c3886e074e7e8734
 playlist.new.json	200	GET	/api/v1/music/playlists/new		f3d382a50deff5b8e7717753e3a175d5b723950ab31405a93ed0ddf3112c55ce
@@ -44,7 +44,7 @@ plugin.radiostation.stations.manager.json	200	GET	/api/v1/plugins/01K00000000000
 plugin.unknown.json	404	GET	/api/v1/plugins/nope/stations		34a37e66719b5fc36f3aecce14c1aedc433378aa5978a5cd0bfa828fd6b703a3
 remove-continue.answer.json	200	DELETE	/api/v1/userData/continue		26da8aaa5ead7d18c1db313dcb79e08589368151c6bc431748c757110ad41a8a
 remove-continue.last.answer.json	200	DELETE	/api/v1/userData/continue		b066d57769a55e302bf46bcde2e668da153904133b2c22fb9024705bbdcd7ebf
-rune-contract.json	-	-	-		479dba45d4dfc5a1d232cd4860ff4c447bad0276740d07ea49e42602edacc852
+rune-contract.json	-	-	-		a12ef217dbc977bf95ca5992015904db341806dc5e44b10d352b701f3b8e6176
 search.hits.Results.json	200	QUERY	/api/v1/search/Results		2a3a25e61ec0b572590f116de1572b5844e28727626c8cc88902d50d8162cdc1
 search.hits.json	200	QUERY	/api/v1/search		43efdb9ef0fc6ed40f9278a93264f86d1004feb0acc62afa3ca213f745d9c0a4
 search.no-hits.json	200	QUERY	/api/v1/search		252b9e798466f99f2f6a49734b5cfb57d1c6cc63a1754fc83f4221c4ce049fd6
@@ -53,7 +53,31 @@ setup.navigation.desktop.json	200	GET	/api/v1/setup/navigation		9fa3aa557ce07242
 setup.navigation.music.json	200	GET	/api/v1/setup/navigation/music		767d8cadc9e9b1698a7e5c43746447f92896afbb2762870d0a73a74980f24e46
 setup.navigation.tv.json	200	GET	/api/v1/setup/navigation	screen=tv; input=dpad	819fcb9fcde1fcb824b794434c187840f290fd176b9a23a569a86275ca043b91
 setup.translations.en.json	200	GET	/api/v1/setup/translations		9cc3e736848567e79471bd87e391f023f7f623a40e3ab803a0839911169e780b
-setup.translations.nl.json	200	GET	/api/v1/setup/translations		2aef8ad8ea3df9716d4600a7441028332de97c3dc350d58ef828fa177f3ce032
+setup.translations.nl.json	200	GET	/api/v1/setup/translations		7d7b8e97042764d93892b0d6d3b5150a9dcc2de4f816ff4760f093df5950d003
+shop.cart-remove.answer.json	200	DELETE	/api/v1/cart/4		917b009b7ace02510b9c4b1626a4675477dde18156aba21e4ea971335cb269cb
+shop.cart.json	200	GET	/api/v1/cart		e4f3d4116f1bc04357b56d5d5ffeb8f779224ab9516577089e9062c0302298f4
+shop.department.Products.next.json	200	GET	/api/v1/departments/garden/Products?after=24		ac7625e2c6fce372f87b42dbdb610cb212e435a59c9ce38bc5923643c80bab02
+shop.department.json	200	GET	/api/v1/departments/garden		199f52a30b82995e473dba8b3696fc5d3793650ae0920ad49e0809f5e5d2d323
+shop.departments.json	200	GET	/api/v1/shop/departments		76a957210dcb8c4527e5bd991e2d4e56f81028ec0b9cbf76c03d2737d23b8d2a
+shop.featured.json	200	GET	/api/v1/shop/featured		3bb2b73bb04ed6e676c5bcd82845f6974ded2e02378b6d40c69f031bf217dfc4
+shop.featured.none.json	200	GET	/api/v1/shop/featured		ea96e2287e83e47a081fc39136b42e7ca5691f5a2af622e6a61d2c928655d78f
+shop.json	200	GET	/api/v1/shop		406cc23f23ce074a78150c607aff70e9cb182c68d221207445a7557d80238b82
+shop.like.answer.json	200	POST	/api/v1/products/2/like		22b07e27bc719cb6f4483cbb81b3df2ede13ef56d4e38c4454fd6a6944f82de4
+shop.lists.create.answer.json	200	POST	/api/v1/lists		f6fea94dac58b30499dc8d8cb368d61bcef31b4e542b20c99a18fdd8b2fdf533
+shop.lists.create.empty-name.answer.json	422	POST	/api/v1/lists		13d3fcb17be6536f25412ac3ce631bb5c30b66f280ddb0a025a518472a32cca1
+shop.lists.new.json	200	GET	/api/v1/lists/new		e2407fcf59032878b82d38add612fa0078e331b6d55c3d24df096fe916527acd
+shop.product.json	200	GET	/api/v1/products/2		2df423626e0c819202513a00f7f59b9fb4219dce1f3f89d435e59ce4f7c71dca
+shop.recent-remove.answer.json	200	DELETE	/api/v1/shop/viewed		6d70e0e1b9d3231f8190d6cc4e18834db583fc9e754b29960c16ba01da50f843
+shop.recent-remove.last.answer.json	200	DELETE	/api/v1/shop/viewed		b0d8e6885a60c73d9f2cf355f5bc4e85d12c4586a46c261e923e30d762fcef28
+shop.recent.after-like.json	200	GET	/api/v1/shop/recent		fb9914de7f072b438b2235fbab2b709f0e1751ab7eaee16dcbc91f501e4e327a
+shop.recent.after.json	200	GET	/api/v1/shop/recent		816feecd11c010b412961eca56ddd226c9e7bc8cf9ad689121c44dfc6994c46f
+shop.recent.before.json	200	GET	/api/v1/shop/recent		459df0d102dd1a74d64ffa67d437594dcca68fbc0c5f42a02cd08fb45eb61408
+shop.recent.empty.json	200	GET	/api/v1/shop/recent		b0c019574c949db1ca7ddcd8ebda7c7fb1a01d3de9a13553060f942fa80b3f18
+shop.tv.json	200	GET	/api/v1/shop	screen=tv; input=dpad	406cc23f23ce074a78150c607aff70e9cb182c68d221207445a7557d80238b82
+shop.unlike.answer.json	200	POST	/api/v1/products/2/like		50b986c9881244744dd602188c220473c8e0d0d3145817959f76c7cad3a751c4
+shop.wishlist-add.answer.json	200	POST	/api/v1/wishlist/2		a1644da971bfd0330449c268907d3cedcf930d0f46afc4a083a2001f351639de
+shop.wishlist-remove.answer.json	200	DELETE	/api/v1/wishlist/2		0f43c420a7d80e0d1774ee1580ef05172653bc6cde7d3af2383ab4f8f10940c8
+shop.wishlist.json	200	GET	/api/v1/shop/wishlist		716a8dadcf44f986270fe7cfe8dc616d39ee2de89fb1c97b63fdc453833f3dcc
 tv.37136.Seasons.json	200	GET	/api/v1/tv/37136/Seasons		f388d01b82bf5b915dd95e475946c515f6f60802b67c34a4e510663534c1f8ce
 tv.37136.Similar.json	200	GET	/api/v1/tv/37136/Similar		07772eea56cba951b107432d9c6c6d03e020e450c49c5f8a534a9be09574862c
 tv.37136.json	200	GET	/api/v1/tv/37136		d0f0b2bdde94b4a8bcf534e28ae88de925f5ef3af25f24b01cc51185a67bda72
