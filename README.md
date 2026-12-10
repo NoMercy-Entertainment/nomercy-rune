@@ -1,6 +1,6 @@
 # Rune
 
-Rune is the component system of NoMercy.
+Rune is a server-driven component system for any app.
 The server writes a page as a list of components.
 Every client reads that list and draws it.
 
@@ -12,6 +12,12 @@ Status: in development. Nothing is published yet.
 ## Install
 
 `dotnet add package NoMercy.Rune`
+
+What the host app gives the engine:
+
+- `IAccountPermissions.For(user)`: the app's own permission names for a signed-in user (`"moderator"`). `[ShowFor("moderator")]` and `ClientInfo.Account.Can("moderator")` read them.
+- `IChangePublisher`: `ToUser(string userId, change)` and `ToEveryone(change)`, wired to the app's own socket.
+- The user id is text: `ClientInfo.Account.Id` is the token subject as it is (`""` when nobody is signed in). An app with Guid ids passes the Guid as text (`userId.ToString()`) and parses it back (`Guid.Parse(ClientInfo.Account.Id)`).
 
 ## What is in this repo
 
@@ -77,8 +83,8 @@ One error shape: [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem deta
 A failed request (400 or more) has this body. A write that worked is `{ "status": "ok", ... }`; the string `"error"` is not on the wire.
 
 ```json
-{ "title": "Unprocessable Entity", "status": 422, "detail": "The playlist was not created", "instance": "/api/v1/music/playlists",
-  "traceId": "rune-dev-trace", "errors": [{ "detail": "Give the playlist a name", "pointer": "#/name" }] }
+{ "title": "Unprocessable Entity", "status": 422, "detail": "The list was not created", "instance": "/api/v1/lists",
+  "traceId": "rune-dev-trace", "errors": [{ "detail": "Give the list a name", "pointer": "#/name" }] }
 ```
 
 - The server: `Problem.Plain(status, detail)` and `Problem.Invalid(detail, ProblemError.On(field, text))`. The library fills in `instance` and `traceId`.

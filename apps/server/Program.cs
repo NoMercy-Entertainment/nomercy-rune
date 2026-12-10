@@ -63,7 +63,7 @@ builder.Services.AddSingleton<IChangePublisher>(services => services.GetRequired
 builder.Services.AddSingleton<ShopStore>();
 builder.Services.AddAuthorization(auth => auth.AddPolicy("Moderator", policy => policy.RequireRole("Moderator")));
 
-// Another origin may call the API, also with QUERY. The media server needs the same line for QUERY.
+// Another origin may call the API, also with QUERY. A host app needs the same line for QUERY.
 builder.Services.AddCors(cors => cors.AddDefaultPolicy(policy =>
     policy.AllowAnyOrigin().AllowAnyHeader().WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "QUERY")));
 
@@ -243,17 +243,21 @@ internal sealed class TestAuth(IOptionsMonitor<AuthenticationSchemeOptions> opti
 
 internal sealed class TestPermissions : IAccountPermissions
 {
-    public IReadOnlySet<Permission> For(ClaimsPrincipal user) =>
-        user.IsInRole("Moderator")
-            ? new HashSet<Permission> { Permission.MediaAccess, Permission.Moderator }
-            : new HashSet<Permission> { Permission.MediaAccess };
+    public IReadOnlySet<string> For(ClaimsPrincipal user)
+    {
+        HashSet<string> permissions = ["customer"];
+        if (user.IsInRole("Moderator"))
+            permissions.Add("moderator");
+
+        return permissions;
+    }
 }
 
 internal sealed class RecordingPublisher : IChangePublisher
 {
     public List<string> Sent { get; } = [];
 
-    public Task ToUser(Guid userId, Change change)
+    public Task ToUser(string userId, Change change)
     {
         Sent.Add("to this user's devices: " + RuneJson.Write(change));
         return Task.CompletedTask;

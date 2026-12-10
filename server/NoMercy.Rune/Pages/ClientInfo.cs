@@ -23,20 +23,11 @@ namespace NoMercy.Rune;
 
 public sealed record ClientInfo(Account Account, Device Device, string Language, string Country);
 
-/// <summary>What an account may do. The four permissions the app has.</summary>
-public enum Permission
-{
-    Owner,
-    Moderator,
-    MediaAccess,
-    OpticalAccess,
-}
-
-/// <summary>Who is signed in. The app cannot change any of this.</summary>
-public sealed record Account(Guid Id, IReadOnlySet<Permission> Permissions)
+/// <summary>Who is signed in: the token subject as text ("" when nobody is), and the app's own permission names.</summary>
+public sealed record Account(string Id, IReadOnlySet<string> Permissions)
 {
     /// <summary>May this account do this?</summary>
-    public bool Can(Permission permission) => Permissions.Contains(permission);
+    public bool Can(string permission) => Permissions.Contains(permission);
 }
 
 /// <summary>What the app runs on. The app says this about itself. It decides looks, never access.</summary>
@@ -63,10 +54,10 @@ public enum Input
     None, // A cast receiver: the sender holds the remote.
 }
 
-/// <summary>What the app tells the library about a signed-in user.</summary>
+/// <summary>What the app tells the library about a signed-in user: the names of what that user may do.</summary>
 public interface IAccountPermissions
 {
-    IReadOnlySet<Permission> For(ClaimsPrincipal user);
+    IReadOnlySet<string> For(ClaimsPrincipal user);
 }
 
 /// <summary>For an app with clients that do not send the device header yet. It reads the device from the request in the app's old way.
@@ -97,8 +88,7 @@ public sealed class ClientInfoReader(IAccountPermissions permissions, IEnumerabl
 
     private Account ReadAccount(ClaimsPrincipal user)
     {
-        string? subject = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        Guid id = Guid.TryParse(subject, out Guid parsed) ? parsed : Guid.Empty;
+        string id = user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
 
         return new(id, permissions.For(user));
     }

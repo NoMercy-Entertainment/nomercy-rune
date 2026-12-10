@@ -97,7 +97,7 @@ public sealed class NotFoundWhenEmptyAttribute : Attribute;
 /// <summary>
 /// Who gets the slot. Without it: everyone.
 ///   [ShowFor(Screen.Desktop)]          only these screens
-///   [ShowFor(Permission.Moderator)]    only accounts that may do this
+///   [ShowFor("moderator")]             only accounts with this permission (the app's own name)
 /// For anyone else the method does not run. Two labels on one slot: both must fit.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = true)]
@@ -105,10 +105,10 @@ public sealed class ShowForAttribute : Attribute
 {
     public ShowForAttribute(params Screen[] screens) => Screens = screens;
 
-    public ShowForAttribute(params Permission[] permissions) => Permissions = permissions;
+    public ShowForAttribute(params string[] permissions) => Permissions = permissions;
 
     public IReadOnlyList<Screen> Screens { get; } = [];
-    public IReadOnlyList<Permission> Permissions { get; } = [];
+    public IReadOnlyList<string> Permissions { get; } = [];
 
     public bool Fits(ClientInfo client) =>
         (Screens.Count == 0 || Screens.Contains(client.Device.Screen))

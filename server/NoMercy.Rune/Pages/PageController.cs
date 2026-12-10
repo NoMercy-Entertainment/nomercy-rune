@@ -31,21 +31,21 @@ public abstract class ComponentController : ControllerBase
 
     /// <summary>
     /// One thing is gone. The client takes its component out of every slot with [UpdateOn&lt;TData&gt;]. No reload.
-    ///   return await Removed&lt;UserData&gt;("Item removed", MediaName.Of(type, id));
+    ///   return await Removed&lt;CartItem&gt;("Item removed", $"product/{id}");
     /// </summary>
     protected Task<WriteAnswer> Removed<TData>([ConstantExpected] string message, string shows) =>
         Answer(message, Change.RemovedFrom<TData>(shows));
 
     /// <summary>
     /// One thing changed: a like, a rating. Every slot that shows that thing loads again. No other slot does.
-    ///   return await Updated("Added to favorites", MediaName.Of(type, id));
+    ///   return await Updated("Added to favorites", $"product/{id}");
     /// </summary>
     protected Task<WriteAnswer> Updated([ConstantExpected] string message, string shows) =>
         Answer(message, Change.UpdatedThing(shows));
 
     /// <summary>
     /// The data changed in a way the client cannot apply itself. Every slot with [UpdateOn&lt;TData&gt;] loads again.
-    ///   return await Changed&lt;UserData&gt;("Marked as watched");
+    ///   return await Changed&lt;Cart&gt;("Cart emptied");
     /// </summary>
     protected Task<WriteAnswer> Changed<TData>([ConstantExpected] string message) =>
         Answer(message, Change.Of<TData>());
@@ -56,7 +56,7 @@ public abstract class ComponentController : ControllerBase
 
     /// <summary>
     /// The user typed something wrong. 422, with a text for the field. Nothing was written.
-    ///   return Invalid("The playlist was not created", "name", "Give the playlist a name");
+    ///   return Invalid("The list was not created", "name", "Give the list a name");
     /// </summary>
     protected ActionResult<WriteAnswer> Invalid(string message, string field, string error) =>
         // Qualified: inside a controller, "Problem" is the method of ControllerBase.
@@ -129,9 +129,9 @@ public abstract class ComponentPage
 /// </summary>
 public interface IChangePublisher
 {
-    /// <summary>Data of one user, such as a saved item. To the devices of that user.</summary>
-    Task ToUser(Guid userId, Change change);
+    /// <summary>Data of one user, such as a saved item. To the devices of that user. userId is Account.Id: text.</summary>
+    Task ToUser(string userId, Change change);
 
-    /// <summary>Shared data: the library. To every client.</summary>
+    /// <summary>Shared data, such as the product list. To every client.</summary>
     Task ToEveryone(Change change);
 }
