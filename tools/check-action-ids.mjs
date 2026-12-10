@@ -57,7 +57,7 @@ function walk(node, file) {
 }
 
 const files = readdirSync(answers)
-    .filter(name => name.endsWith('.json') && !name.startsWith('openapi') && !name.startsWith('setup.translations'))
+    .filter(name => name.endsWith('.json') && !name.startsWith('openapi') && !name.startsWith('translations.'))
     .sort();
 for (const name of files) walk(JSON.parse(readFileSync(join(answers, name), 'utf8')), name);
 

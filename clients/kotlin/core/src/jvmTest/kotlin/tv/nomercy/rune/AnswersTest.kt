@@ -85,6 +85,6 @@ class AnswersTest {
         println("read: $pages pages, $slots slots, $writes write answers; skipped: $skipped; problems: ${found.size}")
 
         assertEquals(emptyList(), found)
-        assertTrue(pages + slots + writes > 40)
+        assertTrue(pages + slots + writes > 25)
     }
 }

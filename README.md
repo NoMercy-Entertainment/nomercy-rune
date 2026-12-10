@@ -14,12 +14,11 @@ Status: in development. Nothing is published yet.
 | Folder | What it is |
 | --- | --- |
 | `server/NoMercy.Rune/` | The library (the engine). It builds alone and knows no component. |
-| `reference/components/` | The NoMercy components (`NoMercy.Components`), written on top of the engine. |
-| `reference/pages/` | The reference pages: what a server author and a plugin author write. |
-| `reference/answers/` | What the server sends for each reference page. 59 answers, frozen in `reference/reference.lock.tsv`. |
-| `tests/` | Plain test components and the abilities page. They prove each ability on a component that is not NoMercy. |
+| `examples/shop/` | A neutral example app (a shop): its components and pages, what a server author writes. |
+| `reference/answers/` | What the server sends for each example and test page, frozen in `reference/reference.lock.tsv`. |
+| `tests/` | Plain test components and the abilities page. They prove each ability on plain components. |
 | `abilities.tsv` | The list of every ability, and the answer that shows it. |
-| `apps/server/` | The dev server. It runs the reference and test pages with fake data. |
+| `apps/server/` | The dev server. It runs the example and test pages with made-up data. |
 | `clients/web/core/` | The web client: reads every answer, with types made from a set's contract file. |
 | `clients/web/vue/` | The Vue layer: a registry, page and slot views, and one binding for the four abilities. No looks. |
 | `tools/` | The checks and the type generator. Node only (`.mjs`), no packages to install. |
@@ -33,7 +32,7 @@ node tools/check-all.mjs
 ```
 
 It runs 14 checks in a few seconds. The most important one is the reference check.
-It builds the dev server, asks every reference page again, and compares each answer byte for byte with the frozen answer.
+It builds the dev server, asks every example and test page again, and compares each answer byte for byte with the frozen answer.
 
 - You changed how the code reads, and not what it does: every check passes.
 - You changed what a page sends: the reference check fails. It names the answer and the line.

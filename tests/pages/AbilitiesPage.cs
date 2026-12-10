@@ -19,7 +19,7 @@ namespace Rune.Tests;
 public sealed record TestData;
 
 [Page("abilities")]
-[Authorize(Policy = "MediaAccess")]
+[Authorize]
 public class AbilitiesPage : PageController
 {
     [HttpGet]

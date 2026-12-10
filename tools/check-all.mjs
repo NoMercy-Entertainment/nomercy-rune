@@ -13,7 +13,7 @@
 // 1. The library builds alone (no page, no fake data).
 // 2. The reference: a fresh run of every page gives the same answers, byte for byte.
 // 3. The answers follow the rules: ids, empty slots, text keys, action ids, the contract, no typed addresses.
-// 4. The engine names no component of the NoMercy set.
+// 4. The engine names no component of the example or the tests.
 // 5. The generated TypeScript types are what the generator makes today.
 // 6. The web client passes its own checks and tests.
 
@@ -31,12 +31,12 @@ const STEPS = [
     ['the reference answers are the same', tool('check-reference.mjs')],
     ['component ids', tool('check-component-ids.mjs', ANSWERS)],
     ['empty slots', tool('check-empty-slots.mjs', ANSWERS)],
-    ['text keys', tool('check-text-keys.mjs', ANSWERS, `${ANSWERS}/setup.translations.nl.json`)],
+    ['text keys', tool('check-text-keys.mjs', ANSWERS, `${ANSWERS}/translations.nl.json`)],
     ['action ids', tool('check-action-ids.mjs', ANSWERS)],
     ['the contract', tool('check-contract.mjs', ANSWERS)],
     ['every ability has a test', tool('check-abilities.mjs', ANSWERS)],
     ['no typed addresses in the library', tool('check-no-typed-addresses.mjs', 'server/NoMercy.Rune')],
-    ['no typed addresses in the pages', tool('check-no-typed-addresses.mjs', 'reference/pages')],
+    ['no typed addresses in the example', tool('check-no-typed-addresses.mjs', 'examples/shop')],
     ['no typed addresses in the tests', tool('check-no-typed-addresses.mjs', 'tests')],
     ['the engine names no component', tool('check-engine-is-generic.mjs', 'server/NoMercy.Rune')],
     ['the generated types are current', tool('check-generated-types.mjs')],

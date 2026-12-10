@@ -129,6 +129,6 @@ describe('every saved answer of the repo is read', () => {
       `${counts['write answer'].length} write answers, ${counts.problem.length} problems; skipped: ${skipped.join('; ')}; problems: ${found.length}`);
 
     expect(found).toEqual([]);
-    expect(counts.page.length + counts.slot.length + counts['write answer'].length).toBeGreaterThan(40);
+    expect(counts.page.length + counts.slot.length + counts['write answer'].length).toBeGreaterThan(25);
   });
 });

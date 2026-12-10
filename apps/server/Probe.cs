@@ -8,17 +8,15 @@
 
 // A probe for the compile check. Not part of the example.
 
-using NoMercy.Components;
-using NoMercy.Rune;
+using Rune.Examples.Shop;
 
 namespace Probe;
 
 // Does a variable as a translation key get refused.
 public static class ConstantProbe
 {
-    // Proven 2026-11-21: with CA1857 set to error, this line fails the build:
-    //   public static Carousel FromVariable(string notAConstant) => Component.Carousel().WithTitle(notAConstant);
-    //   Probe.cs(13,96): error CA1857: The argument should be a constant
+    // With CA1857 set to error, this line fails the build (proven 2026-11-21 on the same check):
+    //   public static ShopRow FromVariable(string notAConstant) => new ShopRow().WithTitle(notAConstant);
 
-    public static Carousel FromConstant() => Component.Carousel().WithTitle("Continue watching");
+    public static ShopRow FromConstant() => new ShopRow().WithTitle("Recently viewed");
 }

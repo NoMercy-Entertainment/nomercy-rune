@@ -6,16 +6,14 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-// The engine knows no component and no product. A component of the NoMercy set is written in reference/components/,
-// and the engine never names it: not in code, not in a comment. It names no product word either (see PRODUCT_WORDS).
+// The engine knows no component and no product. An app writes its components (examples/shop/Components,
+// tests/components), and the engine never names them: not in code, not in a comment. It names no product word either.
 //
 // Usage: node check-engine-is-generic.mjs <engine folder>
 //
-// The names come from the file names in reference/components/, so nobody keeps a list.
-// A line fails when it holds one of them as a whole word, or Icons., or PlayActions, or "play",
-// or a product word, or a name that starts with Nm or NM, or NM-. The 7-line license header is not read for NoMercy.
-// The base of every component (Component) is the engine's own. List is also the .NET collection: it fails
-// only as Component.List or NMList.
+// The names come from the file names in those folders, so nobody keeps a list.
+// A line fails when it holds one of them as a whole word, or a product word of the shop,
+// or a name that starts with Nm or NM, or NM-. The 7-line license header is not read for NoMercy.
 // Prints the counts and every failure. Exit code 1 on a failure.
 
 import { readFileSync, readdirSync } from 'node:fs';
@@ -23,23 +21,19 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = process.argv[2];
-const COMPONENTS = join(dirname(dirname(fileURLToPath(import.meta.url))), 'reference', 'components');
-const SHARED = new Set(['List']);
+const REPO = dirname(dirname(fileURLToPath(import.meta.url)));
+const COMPONENTS = [join(REPO, 'examples', 'shop', 'Components'), join(REPO, 'tests', 'components')];
 const HEADER_LINES = 7;
-// Words of the product that the engine never writes, whole words, any case. "tv/" needs the slash: Screen.Tv is a screen kind.
-const PRODUCT_WORDS = ['lolomo', 'movie', 'episode', 'album', 'track', 'tv/', 'media server'];
+// Words of the shop that the engine never writes, whole words, any case.
+const PRODUCT_WORDS = ['shop', 'cart', 'wishlist', 'storefront', 'department'];
 
-const names = readdirSync(COMPONENTS)
+const names = COMPONENTS.flatMap(folder => readdirSync(folder))
     .filter(name => name.endsWith('.cs'))
     .map(name => name.slice(0, -3))
-    .filter(name => name !== 'Component')
     .sort();
 const patterns = [
-    ...names.map(name => new RegExp(SHARED.has(name) ? `\\bComponent\\.${name}\\b|\\bNM${name}\\b` : `\\b${name}\\b`)),
-    /\bIcons\./,
-    /\bPlayActions\b/,
-    /"play"/,
-    ...PRODUCT_WORDS.map(word => new RegExp(`\\b${word}${word.endsWith('/') ? '' : '\\b'}`, 'i')),
+    ...names.map(name => new RegExp(`\\b${name}\\b`)),
+    ...PRODUCT_WORDS.map(word => new RegExp(`\\b${word}\\b`, 'i')),
     /\bN[mM][A-Z]/,
     /\bNM-/,
 ];

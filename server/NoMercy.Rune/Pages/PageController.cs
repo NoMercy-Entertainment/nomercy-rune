@@ -129,7 +129,7 @@ public abstract class ComponentPage
 /// </summary>
 public interface IChangePublisher
 {
-    /// <summary>Data of one user: watch progress. To the devices of that user.</summary>
+    /// <summary>Data of one user, such as a saved item. To the devices of that user.</summary>
     Task ToUser(Guid userId, Change change);
 
     /// <summary>Shared data: the library. To every client.</summary>

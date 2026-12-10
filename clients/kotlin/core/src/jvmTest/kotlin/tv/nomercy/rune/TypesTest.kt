@@ -16,14 +16,14 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import tv.nomercy.rune.generated.NMCard
-import tv.nomercy.rune.generated.NMNavItem
+import tv.nomercy.rune.generated.ProductTile
 import tv.nomercy.rune.generated.SetComponent
+import tv.nomercy.rune.generated.ShopRow
 import tv.nomercy.rune.generated.setComponentOf
 
 private fun label(component: SetComponent): String? = when (component) {
-    is NMCard -> component.props.title
-    is NMNavItem -> component.props.icon
+    is ProductTile -> component.props.price
+    is ShopRow -> component.props.next
     else -> null
 }
 
@@ -32,28 +32,25 @@ class TypesTest {
 
     @Test
     fun `the generated types of the reference set narrow a SetComponent to its own props with no cast`() {
-        val card = ComponentData.fromJson(
-            parseRune(
-                """{"component":"NMCard","props":{"link":"/tv/1","mediaId":"1","mediaType":"tv",""" +
-                    """"shows":"tv/1","title":"A title"}}""",
-            ),
+        val tile = ComponentData.fromJson(
+            parseRune("""{"component":"ProductTile","props":{"price":"5.50","shows":"product/1","title":"Lamp"}}"""),
         )
 
-        assertNotNull(card)
+        assertNotNull(tile)
 
-        val typed = setComponentOf(card)
+        val typed = setComponentOf(tile)
 
-        assertEquals("A title", typed?.let(::label))
-        assertIs<NMCard>(typed)
-        assertEquals("tv/1", typed.props.shows)
-        assertNull(typed.props.year)
+        assertEquals("5.50", typed?.let(::label))
+        assertIs<ProductTile>(typed)
+        assertEquals("product/1", typed.props.shows)
+        assertNull(typed.props.id)
         assertNull(typed.props.actions)
         assertNull(typed.props.on)
     }
 
     @Test
     fun `the generated types of the reference set give nothing for a name the set does not have`() {
-        assertNull(setComponentOf(ComponentData("NMNope", JsonObject(emptyMap()))))
+        assertNull(setComponentOf(ComponentData("Nope", JsonObject(emptyMap()))))
     }
 
     @Test
@@ -80,7 +77,7 @@ class TypesTest {
         println("typed: $typed of $total known components")
 
         assertEquals(total, typed)
-        assertTrue(total > 40)
+        assertTrue(total > 30)
     }
 
     @Test

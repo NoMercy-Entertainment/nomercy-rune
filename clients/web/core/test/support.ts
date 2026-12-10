@@ -16,3 +16,10 @@ export const ANSWERS = `${REPO}reference/answers/`;
 export const readAnswerFile = (name: string): RuneJson => parseRune(readFileSync(`${ANSWERS}${name}`, 'utf8'));
 
 export const referenceContract = (): Contract => readContract(readAnswerFile('rune-contract.json'));
+
+// The reference contract plus Box: a plain container whose items take any component, to nest at any depth.
+export const openContract = (): Contract => {
+  const raw = readAnswerFile('rune-contract.json') as { components: Record<string, RuneJson> };
+
+  return readContract({ ...raw, components: { ...raw.components, Box: { fields: { items: { type: 'list<component>' } } } } });
+};

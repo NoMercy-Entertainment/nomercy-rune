@@ -11,13 +11,13 @@
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NoMercy.Components;
 using NoMercy.Rune;
+using Rune.Tests;
 
 namespace Rune.DevServer.NavProbe;
 
 [Page("probe/moderators", Title = "Moderators only")]
-[InNavigation("probe", Icons.Info)]
+[InNavigation("probe", "info")]
 [Authorize(Policy = "Moderator")]
 public class ModeratorsOnlyController : PageController
 {
@@ -33,10 +33,10 @@ public class ProbeController(PageNavigation navigation) : PageController
     public Task<PageAnswer> Index() => Page(Entries);
 
     [Slot]
-    public async Task<IReadOnlyList<NavItem>> Entries()
+    public async Task<IReadOnlyList<TestTile>> Entries()
     {
         IReadOnlyList<NavEntry> entries = await navigation.Group("probe");
 
-        return [.. entries.Select(entry => Component.NavItem(entry.Title, entry.Icon, entry.Link))];
+        return [.. entries.Select(entry => new TestTile(entry.Link.OriginalString, entry.Title))];
     }
 }

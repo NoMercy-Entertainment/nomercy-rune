@@ -24,8 +24,9 @@ import kotlinx.serialization.json.put
 // the ability update.pageLoad is the word update_pageLoad (tools/check-abilities.mjs reads it so).
 class ReadTest {
     private val contract = referenceContract()
-    private val emptyState = parseRune("""{"component":"NMEmptyState","props":{"title":"Nothing here"}}""")
-    private val navItem = parseRune("""{"component":"NMNavItem","props":{"icon":"home","link":"/home","title":"Home"}}""")
+    private val open = openContract()
+    private val emptyState = parseRune("""{"component":"ShopInput","props":{"title":"Nothing here"}}""")
+    private val navItem = parseRune("""{"component":"ProductTile","props":{"price":"5.50","shows":"product/1","title":"Lamp"}}""")
 
     private fun slotOf(vararg components: JsonElement): JsonElement = buildJsonObject {
         put("key", JsonArray(listOf(JsonPrimitive("x"))))
@@ -42,23 +43,23 @@ class ReadTest {
         val result = readSlot(slotOf(emptyState, navItem), contract)
 
         assertEquals(emptyList(), result.problems)
-        assertEquals(listOf("NMEmptyState", "NMNavItem"), result.value.components.map { it.component })
+        assertEquals(listOf("ShopInput", "ProductTile"), result.value.components.map { it.component })
     }
 
     @Test
     fun `keeps an unknown component and reports unknownComponent once and reads its neighbours`() {
-        val nope = parseRune("""{"component":"NMNope","props":{"anything":1}}""")
+        val nope = parseRune("""{"component":"Nope","props":{"anything":1}}""")
         val result = readSlot(slotOf(emptyState, nope, navItem), contract)
 
         assertEquals(1, result.problems.size)
         assertEquals(ProblemKind.UnknownComponent, result.problems[0].kind)
         assertEquals("$.components[1]", result.problems[0].path)
-        assertTrue(result.problems[0].message.contains("NMNope"))
+        assertTrue(result.problems[0].message.contains("Nope"))
 
         val (first, second, third) = result.value.components
 
         assertEquals(
-            ReadComponent.Unknown("NMNope", parseRune("""{"anything":1}""") as JsonObject),
+            ReadComponent.Unknown("Nope", parseRune("""{"anything":1}""") as JsonObject),
             second,
         )
         assertEquals(listOf<Boolean?>(true, true), listOf(usableOf(first), usableOf(third)))
@@ -66,7 +67,7 @@ class ReadTest {
 
     @Test
     fun `keeps an unknown field and reports unknownField and stays usable`() {
-        val newer = parseRune("""{"component":"NMEmptyState","props":{"title":"Nothing","newerField":7}}""")
+        val newer = parseRune("""{"component":"ShopInput","props":{"title":"Nothing","newerField":7}}""")
         val result = readSlot(slotOf(newer), contract)
 
         assertEquals(
@@ -82,11 +83,11 @@ class ReadTest {
 
     @Test
     fun `reports badField with the path for a missing required field and marks only that component`() {
-        val noLink = parseRune("""{"component":"NMNavItem","props":{"icon":"home","title":"Home"}}""")
-        val result = readSlot(slotOf(emptyState, noLink, navItem), contract)
+        val noTitle = parseRune("""{"component":"ProductTile","props":{"price":"5.50"}}""")
+        val result = readSlot(slotOf(emptyState, noTitle, navItem), contract)
 
         assertEquals(
-            listOf(ProblemKind.BadField to "$.components[1].props.link"),
+            listOf(ProblemKind.BadField to "$.components[1].props.title"),
             kindsAndPaths(result.problems),
         )
         assertEquals(listOf<Boolean?>(true, false, true), result.value.components.map(::usableOf))
@@ -94,20 +95,20 @@ class ReadTest {
 
     @Test
     fun `reports badField for a wrong type`() {
-        val wrong = parseRune("""{"component":"NMNavItem","props":{"icon":"home","link":5,"title":"Home"}}""")
+        val wrong = parseRune("""{"component":"ProductTile","props":{"price":5,"title":"Lamp"}}""")
         val result = readSlot(slotOf(wrong), contract)
 
         assertEquals(
-            listOf(ProblemKind.BadField to "$.components[0].props.link"),
+            listOf(ProblemKind.BadField to "$.components[0].props.price"),
             kindsAndPaths(result.problems),
         )
     }
 
     @Test
     fun `tells an integer from a fraction by how the number is written`() {
-        fun write(badge: String) = parseRune(
-            """{"key":["x"],"link":"/x","components":[{"component":"NMNavItem","props":""" +
-                """{"icon":"i","link":"/l","title":"t","badge":$badge}}]}""",
+        fun write(maxLength: String) = parseRune(
+            """{"key":["x"],"link":"/x","components":[{"component":"ShopInput","props":""" +
+                """{"title":"t","field":{"name":"x","maxLength":$maxLength}}}]}""",
         )
 
         val integer = readSlot(write("7"), contract)
@@ -115,7 +116,7 @@ class ReadTest {
 
         assertEquals(emptyList(), integer.problems)
         assertEquals(
-            listOf(ProblemKind.BadField to "$.components[0].props.badge"),
+            listOf(ProblemKind.BadField to "$.components[0].props.field.maxLength"),
             kindsAndPaths(fraction.problems),
         )
         assertEquals(false, usableOf(fraction.value.components[0]))
@@ -123,12 +124,12 @@ class ReadTest {
 
     @Test
     fun `reads children at any depth and an unknown grandchild leaves the parent and neighbours usable`() {
-        val nope = """{"component":"NMNope","props":{}}"""
-        val nav = """{"component":"NMNavItem","props":{"icon":"home","link":"/home","title":"Home"}}"""
+        val nope = """{"component":"Nope","props":{}}"""
+        val nav = """{"component":"ProductTile","props":{"price":"5.50","shows":"product/1","title":"Lamp"}}"""
         val grid = parseRune(
-            """{"component":"NMGrid","props":{"items":[$nav,{"component":"NMList","props":{"items":[$nope,$nav]}}]}}""",
+            """{"component":"Box","props":{"items":[$nav,{"component":"Box","props":{"items":[$nope,$nav]}}]}}""",
         )
-        val result = readSlot(slotOf(grid, emptyState), contract)
+        val result = readSlot(slotOf(grid, emptyState), open)
 
         assertEquals(
             listOf(ProblemKind.UnknownComponent to "$.components[0].props.items[1].props.items[0]"),
@@ -143,7 +144,7 @@ class ReadTest {
             listOf("TestInput", "TestTile"),
             contract.components["TestGroup"]?.fields?.get("items")?.accepts,
         )
-        assertNull(contract.components["NMGrid"]?.fields?.get("items")?.accepts)
+        assertNull(open.components["Box"]?.fields?.get("items")?.accepts)
     }
 
     @Test
@@ -151,14 +152,14 @@ class ReadTest {
         val input = """{"component":"TestInput","props":{"title":"Name"}}"""
         val group = parseRune(
             """{"component":"TestGroup","props":{"items":[$input,""" +
-                """{"component":"NMNavItem","props":{"icon":"home","link":"/home","title":"Home"}}]}}""",
+                """{"component":"ProductTile","props":{"price":"5.50","title":"Lamp"}}]}}""",
         )
         val result = readSlot(slotOf(group, emptyState), contract)
 
         assertEquals(1, result.problems.size)
         assertEquals(ProblemKind.BadChild, result.problems[0].kind)
         assertEquals("$.components[0].props.items[1]", result.problems[0].path)
-        assertTrue(result.problems[0].message.contains("NMNavItem"))
+        assertTrue(result.problems[0].message.contains("ProductTile"))
 
         val (parent, other) = result.value.components
         val kept = parent.props["items"]
@@ -177,13 +178,12 @@ class ReadTest {
 
     @Test
     fun `marks a bad child unusable and keeps the parent usable`() {
-        val grid = parseRune("""{"component":"NMGrid","props":{"items":[{"component":"NMNavItem","props":{}}]}}""")
-        val result = readSlot(slotOf(grid), contract)
+        val row = parseRune("""{"component":"ShopRow","props":{"items":[{"component":"ProductTile","props":{"price":5}}]}}""")
+        val result = readSlot(slotOf(row), contract)
 
         assertEquals(
             listOf(
-                "$.components[0].props.items[0].props.icon",
-                "$.components[0].props.items[0].props.link",
+                "$.components[0].props.items[0].props.price",
                 "$.components[0].props.items[0].props.title",
             ),
             result.problems.map { it.path }.sorted(),
@@ -203,7 +203,7 @@ class ReadTest {
             put("key", JsonArray(listOf(JsonPrimitive("p"))))
             put(
                 "slots",
-                JsonArray(listOf(slotOf(emptyState), slotOf(parseRune("""{"component":"NMNope","props":{}}""")))),
+                JsonArray(listOf(slotOf(emptyState), slotOf(parseRune("""{"component":"Nope","props":{}}""")))),
             )
         }
         val result = readPage(page, contract)
@@ -228,7 +228,7 @@ class ReadTest {
             readWriteAnswer(parseRune("""{"status":"ok","message":{"key":"Done"}}"""), contract).problems,
         )
 
-        val wrong = readWriteAnswer(parseRune("""{"status":"ok","change":{"updated":"tv/1"}}"""), contract)
+        val wrong = readWriteAnswer(parseRune("""{"status":"ok","change":{"updated":"product/1"}}"""), contract)
 
         assertEquals(listOf(ProblemKind.BadField to "$.change.updated"), kindsAndPaths(wrong.problems))
         assertFailsWith<RuneReadError> { readWriteAnswer(parseRune("""{"message":"x"}"""), contract) }
@@ -247,7 +247,7 @@ class ReadTest {
 
     @Test
     fun `readContract reads the reference contract file`() {
-        assertTrue(contract.components.containsKey("NMCard"))
+        assertTrue(contract.components.containsKey("ProductTile"))
     }
 
     @Test

@@ -6,7 +6,7 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-// Runs the reference pages for real, in memory, and saves what the server sends.
+// Runs the example and test pages for real, in memory, and saves what the server sends.
 // The JSON files it writes are the reference answers: reference/answers/*.json
 
 using System.Security.Claims;
@@ -23,10 +23,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using NoMercy.Api.Services;
 using NoMercy.Rune;
 using NoMercy.Rune.Engine;
-using NoMercy.Data.Repositories;
+using Rune.Examples.Shop;
 
 // Two ways to run:
 //   <contract folder>   in memory: calls every example address and saves the answers
@@ -55,28 +54,13 @@ builder.Services
     .AddNewtonsoftJson(json => json.SerializerSettings.NullValueHandling = NullValueHandling.Ignore)
     .AddRune();
 
-// Stand-ins for what the media server already has.
+// What a host gives the engine: a route version, a signed-in user, permissions and a socket.
 builder.Services.Configure<RouteOptions>(routes => routes.ConstraintMap["apiVersion"] = typeof(AnyVersion));
 builder.Services.AddAuthentication("Test").AddScheme<AuthenticationSchemeOptions, TestAuth>("Test", null);
-builder.Services.AddAuthorization(auth => auth.AddPolicy("MediaAccess", policy => policy.RequireAuthenticatedUser()));
 builder.Services.AddSingleton<IAccountPermissions, TestPermissions>();
-builder.Services.AddSingleton<IOldClientDevice, NoMercy.Api.Components.LolomoDevice>();
 builder.Services.AddSingleton<RecordingPublisher>();
 builder.Services.AddSingleton<IChangePublisher>(services => services.GetRequiredService<RecordingPublisher>());
-builder.Services.AddSingleton<HomeRepository>();
-builder.Services.AddScoped<HomeService>();
-builder.Services.AddScoped<TitleService>();
-builder.Services.AddSingleton<NoMercy.Events.IEventBus, NoMercy.Events.EventBus>();
-builder.Services.AddSingleton<LibraryRepository>();
-builder.Services.AddScoped<LibraryService>();
-builder.Services.AddSingleton<PluginRepository>();
-builder.Services.AddSingleton<TranslationRepository>();
-builder.Services.AddSingleton<MusicRepository>();
-builder.Services.AddScoped<MusicService>();
-builder.Services.AddSingleton<PluginPageRepository>();
-builder.Services.AddScoped<SetupService>();
-builder.Services.AddSingleton<NoMercy.Api.Components.DataChanges>();
-builder.Services.AddSingleton<Rune.Examples.Shop.ShopStore>();
+builder.Services.AddSingleton<ShopStore>();
 builder.Services.AddAuthorization(auth => auth.AddPolicy("Moderator", policy => policy.RequireRole("Moderator")));
 
 // Another origin may call the API, also with QUERY. The media server needs the same line for QUERY.
@@ -94,7 +78,6 @@ app.Use((http, next) =>
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.Services.GetRequiredService<NoMercy.Api.Components.DataChanges>().Start();
 app.UseSwagger();
 app.UseSwaggerUI(ui =>
 {
@@ -114,15 +97,13 @@ await app.StartAsync();
 
 HttpClient http = app.GetTestClient();
 
-async Task Save(string file, HttpMethod method, string path, string? device = null, string? body = null, string? country = null, bool moderator = false, string? language = null)
+async Task Save(string file, HttpMethod method, string path, string? device = null, string? body = null, bool moderator = false, string? language = null)
 {
     HttpRequestMessage request = new(method, path);
     if (language is not null)
         request.Headers.Add("Accept-Language", language);
     if (moderator)
         request.Headers.Add("X-Test-Moderator", "1");
-    if (country is not null)
-        request.Headers.Add("country", country);
     if (device is not null)
         request.Headers.Add("Rune-Device", device);
     if (body is not null)
@@ -134,106 +115,22 @@ async Task Save(string file, HttpMethod method, string path, string? device = nu
     string pretty = text.Length > 0 ? JToken.Parse(text).ToString(Formatting.Indented).ReplaceLineEndings("\n") : "";
 
     await File.WriteAllTextAsync(Path.Combine(output, file), pretty + "\n");
-    HomeRepository repository = app.Services.GetRequiredService<HomeRepository>();
     Console.WriteLine($"{(int)response.StatusCode} {method.Method} {path}{(device is null ? "" : $"  [{device}]")} -> {file} ({pretty.Length} chars)");
-    Console.WriteLine($"      queries that ran: {string.Join(", ", repository.Queries)}");
-    repository.Queries.Clear();
 }
-
-await Save("home.desktop.json", HttpMethod.Get, "/api/v1/home");
-await Save("home.tv.json", HttpMethod.Get, "/api/v1/home", device: "screen=tv; input=dpad");
-await Save("home.ContinueWatching.before.json", HttpMethod.Get, "/api/v1/home/continue");
-
-// One thing changes: a like. The answer names the thing. A slot that shows it is asked again.
-await Save("like.answer.json", HttpMethod.Post, "/api/v1/tv/37136/like", body: """{"value":true}""");
-await Save("home.ContinueWatching.after-like.json", HttpMethod.Get, "/api/v1/home/continue");
-await Save("unlike.answer.json", HttpMethod.Post, "/api/v1/tv/37136/like", body: """{"value":false}""");
-await Save("remove-continue.answer.json", HttpMethod.Delete, "/api/v1/userData/continue", body: """{"id":"17473","type":"movie"}""");
-await Save("home.ContinueWatching.after.json", HttpMethod.Get, "/api/v1/home/continue");
-
-// A page with an id in its address.
-await Save("tv.37136.json", HttpMethod.Get, "/api/v1/tv/37136");
-await Save("tv.37136.Similar.json", HttpMethod.Get, "/api/v1/tv/37136/Similar");
-await Save("tv.unknown-id.json", HttpMethod.Get, "/api/v1/tv/999");
-await Save("tv.unknown-id.Details.json", HttpMethod.Get, "/api/v1/tv/999/Details");
-await Save("tv.unknown-id.Similar.json", HttpMethod.Get, "/api/v1/tv/999/Similar");
-
-// The shell: the media server's part of the frame.
-await Save("setup.navigation.desktop.json", HttpMethod.Get, "/api/v1/setup/navigation");
-await Save("setup.navigation.tv.json", HttpMethod.Get, "/api/v1/setup/navigation", device: "screen=tv; input=dpad");
-await Save("setup.navigation.music.json", HttpMethod.Get, "/api/v1/setup/navigation/music");
-
-// A manager deletes a show. The data tells every client.
-await Save("delete-title.answer.json", HttpMethod.Delete, "/api/v1/titles/movie/17473", moderator: true);
 
 // The navigation checks who may open a page. Harness page, moderators only.
 Directory.CreateDirectory(Path.Combine(output, "probe"));
 await Save("probe/probe.user.json", HttpMethod.Get, "/api/v1/probe");
 await Save("probe/probe.moderator.json", HttpMethod.Get, "/api/v1/probe", moderator: true);
-await Save("home.after-delete.json", HttpMethod.Get, "/api/v1/home");
-
-// A slot with its own full address.
-await Save("libraries.latest.json", HttpMethod.Get, "/api/v1/libraries/latest");
-await Save("libraries.latest.tv.json", HttpMethod.Get, "/api/v1/libraries/latest", device: "screen=tv; input=dpad");
-
-// Nothing in, nothing out.
-// Its own file: the first removal answer (movie 17473, above) must not be overwritten.
-await Save("remove-continue.last.answer.json", HttpMethod.Delete, "/api/v1/userData/continue", body: """{"id":"37136","type":"tv"}""");
-await Save("home.ContinueWatching.empty.json", HttpMethod.Get, "/api/v1/home/continue");
-await Save("home.Hero.no-title.json", HttpMethod.Get, "/api/v1/home/Hero", country: "ZZ");
-
-// A server with nothing to show yet: the home page says why.
-await Save("home.no-libraries.json", HttpMethod.Get, "/api/v1/home", country: "ZN");
-await Save("home.no-libraries.manager.json", HttpMethod.Get, "/api/v1/home", country: "ZN", moderator: true);
-await Save("home.scanning.json", HttpMethod.Get, "/api/v1/home", country: "ZS");
-await Save("home.music-only.json", HttpMethod.Get, "/api/v1/home", country: "ZM");
-
-// The scan finds the first titles. The data says so; the server tells every client "Library changed".
-// A client then asks again for each slot that has that rule. These are those requests.
-app.Services.GetRequiredService<HomeRepository>().ScanFoundTitles();
-await app.Services.GetRequiredService<NoMercy.Events.IEventBus>().PublishAsync(new NoMercy.Events.Media.MediaAddedEvent("tv", "37136"));
-await Save("home.scanning.NothingToShow.after-scan.json", HttpMethod.Get, "/api/v1/home/NothingToShow", country: "ZS");
-await Save("home.scanning.Hero.after-scan.json", HttpMethod.Get, "/api/v1/home/Hero", country: "ZS");
-await Save("home.scanning.Genres.after-scan.json", HttpMethod.Get, "/api/v1/home/Genres", country: "ZS");
-await Save("home.scanning.latest.after-scan.json", HttpMethod.Get, "/api/v1/libraries/latest", country: "ZS");
-
-// The API description, as Swagger reads it.
-// A long list in parts: 30 titles, 24 per part on a desktop, 12 on a TV. And a library with nothing in it.
-await Save("library.movies.json", HttpMethod.Get, "/api/v1/libraries/01HMOVIES");
-await Save("library.movies.Titles.next.json", HttpMethod.Get, "/api/v1/libraries/01HMOVIES/Titles?after=9124");
-await Save("library.movies.tv.json", HttpMethod.Get, "/api/v1/libraries/01HMOVIES", device: "screen=tv; input=dpad");
-await Save("library.empty.json", HttpMethod.Get, "/api/v1/libraries/01HEMPTY");
-
-// The show page with its seasons. The search page: no text yet, hits, no hits.
-await Save("tv.37136.Seasons.json", HttpMethod.Get, "/api/v1/tv/37136/Seasons");
-await Save("search.no-text.json", HttpMethod.Get, "/api/v1/search");
-await Save("search.hits.json", HttpMethod.Query, "/api/v1/search", body: """{"query":"game"}""");
-await Save("search.hits.Results.json", HttpMethod.Query, "/api/v1/search/Results", body: """{"query":"game"}""");
-await Save("search.no-hits.json", HttpMethod.Query, "/api/v1/search", body: """{"query":"zzqq"}""");
-
-// An album: a list of songs. A click plays a song inside its list.
-await Save("album.json", HttpMethod.Get, "/api/v1/music/albums/album-1");
-await Save("album.unknown-id.json", HttpMethod.Get, "/api/v1/music/albums/nope");
-
-// A form, and its write: first a wrong value, then a good one.
-await Save("playlist.new.json", HttpMethod.Get, "/api/v1/music/playlists/new");
-await Save("playlist.create.empty-name.answer.json", HttpMethod.Post, "/api/v1/music/playlists", body: """{"name":" "}""");
-await Save("playlist.create.answer.json", HttpMethod.Post, "/api/v1/music/playlists", body: """{"name":"Road trip"}""");
 
 // Errors as a host sends them: a problem with a type and an extension, a validation problem, and one that is no problem.
 await Save("host.conflict.json", HttpMethod.Post, "/api/v1/host/conflict", body: """{"name":"Road trip"}""");
 await Save("host.validation.json", HttpMethod.Post, "/api/v1/host/validation", body: """{"name":" "}""");
 await Save("host.not-a-problem.json", HttpMethod.Post, "/api/v1/host/not-a-problem", body: """{"name":"Road trip"}""");
 
-// A page that a plugin gives, and one slot of it.
-await Save("plugin.radiostation.stations.json", HttpMethod.Get, "/api/v1/plugins/01K0000000000000000000RD01/stations");
-await Save("plugin.radiostation.stations.Stations.json", HttpMethod.Get, "/api/v1/plugins/01K0000000000000000000RD01/stations/Stations");
-await Save("plugin.radiostation.stations.manager.json", HttpMethod.Get, "/api/v1/plugins/01K0000000000000000000RD01/stations", moderator: true);
-await Save("plugin.unknown.json", HttpMethod.Get, "/api/v1/plugins/nope/stations");
-
-// The texts of the server, per language. The app asks once and fills every text itself.
-await Save("setup.translations.nl.json", HttpMethod.Get, "/api/v1/setup/translations", language: "nl-NL");
-await Save("setup.translations.en.json", HttpMethod.Get, "/api/v1/setup/translations");
+// The texts of the host, per language. The app asks once and fills every text itself.
+await Save("translations.nl.json", HttpMethod.Get, "/api/v1/translations", language: "nl-NL");
+await Save("translations.en.json", HttpMethod.Get, "/api/v1/translations");
 
 // The abilities of every component, on plain test components: the page, and each slot asked alone.
 await Save("abilities.json", HttpMethod.Get, "/api/v1/abilities");
@@ -260,7 +157,7 @@ await Save("shop.recent-remove.last.answer.json", HttpMethod.Delete, "/api/v1/sh
 await Save("shop.recent.empty.json", HttpMethod.Get, "/api/v1/shop/recent");
 
 // The sale ends: the featured slot has nothing to show.
-app.Services.GetRequiredService<Rune.Examples.Shop.ShopStore>().EndSale();
+app.Services.GetRequiredService<ShopStore>().EndSale();
 await Save("shop.featured.none.json", HttpMethod.Get, "/api/v1/shop/featured");
 
 // A product, its wishlist toggle, and the cart.
@@ -292,7 +189,7 @@ await Save("openapi.json", HttpMethod.Get, "/swagger/v1/swagger.json");
 // The contract as one file, made from the C# types. The Kotlin and TypeScript libraries are made from it.
 await File.WriteAllTextAsync(
     Path.Combine(output, "rune-contract.json"),
-    ContractManifest.Write(typeof(NoMercy.Api.Components.Links).Assembly).ReplaceLineEndings("\n") + "\n");
+    ContractManifest.Write(typeof(ShopStore).Assembly).ReplaceLineEndings("\n") + "\n");
 
 RecordingPublisher publisher = app.Services.GetRequiredService<RecordingPublisher>();
 Console.WriteLine("sent over the socket:");

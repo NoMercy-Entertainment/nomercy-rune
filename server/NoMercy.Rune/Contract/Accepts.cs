@@ -13,7 +13,7 @@ namespace NoMercy.Rune;
 
 /// <summary>
 /// The components a parent takes as children, written once on the property that holds them:
-///   [Accepts(typeof(TestTile), typeof(TestInput))] public IReadOnlyList&lt;ComponentData&gt; Items { get; private set; }
+///   [Accepts(typeof(Tile), typeof(Input))] public IReadOnlyList&lt;ComponentData&gt; Items { get; private set; }
 /// Any other child fails when the parent is built. The contract file lists the wire names, so every client knows them.
 /// A property without this attribute takes any component.
 /// </summary>

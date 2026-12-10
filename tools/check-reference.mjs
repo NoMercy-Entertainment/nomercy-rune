@@ -8,7 +8,7 @@
 
 // The reference pages: prove that a change left every answer the same.
 //
-// The reference is: the pages in reference/pages/ + the answers in reference/answers/ + reference/reference.lock.tsv.
+// The reference is: the pages in examples/ and tests/ + the answers in reference/answers/ + reference/reference.lock.tsv.
 // This script builds the dev server, asks every page again, and compares each answer byte for byte.
 //
 //   node tools/check-reference.mjs            compare a fresh run with the reference (exit 1 on a difference)
