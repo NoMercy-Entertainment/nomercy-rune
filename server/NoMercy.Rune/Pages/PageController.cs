@@ -26,6 +26,9 @@ public abstract class ComponentController : ControllerBase
     /// </summary>
     protected ClientInfo ClientInfo => HttpContext.RequestServices.GetRequiredService<ClientInfo>();
 
+    /// <summary>Stops the work when the client goes away. Pass it to every query.</summary>
+    protected CancellationToken Aborted => HttpContext.RequestAborted;
+
     /// <summary>
     /// One thing is gone. The client takes its component out of every slot with [UpdateOn&lt;TData&gt;]. No reload.
     ///   return await Removed&lt;UserData&gt;("Item removed", MediaName.Of(type, id));
@@ -80,6 +83,11 @@ public abstract class PageController : ComponentController
     /// </summary>
     protected Task<PageAnswer> Page(params Delegate[] slots) =>
         HttpContext.RequestServices.GetRequiredService<PageRenderer>().Page(this, slots, Arguments);
+
+    /// <summary>Every slot of this class, in file order. A page with its own page action does not get this one.</summary>
+    [HttpGet]
+    public Task<PageAnswer> WholePage() =>
+        HttpContext.RequestServices.GetRequiredService<PageRenderer>().WholePage(this, Arguments);
 
     // The arguments of the page action (an id, a body). Page(...) hands them to the slots by name.
     internal IDictionary<string, object?> Arguments { get; set; } = new Dictionary<string, object?>();

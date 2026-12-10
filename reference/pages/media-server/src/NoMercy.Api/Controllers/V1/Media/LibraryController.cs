@@ -28,9 +28,6 @@ namespace NoMercy.Api.Controllers.V1.Media;
 [Authorize(Policy = "MediaAccess")]
 public class LibraryController(LibraryService libraries) : PageController
 {
-    [HttpGet]
-    public Task<PageAnswer> Index(string id, string? after = null) => Page(Titles);
-
     [Slot]
     [UpdateOn<Library>]
     public async Task<Grid> Titles(string id, string? after = null)

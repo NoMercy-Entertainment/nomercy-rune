@@ -23,9 +23,7 @@ namespace NoMercy.Api.Controllers.V1.Media;
 [Authorize(Policy = "MediaAccess")]
 public class MovieController(TitleService titles) : PageController
 {
-    [HttpGet]
-    public Task<PageAnswer> Index(int id) => Page(Details, Similar);
-
+    // No Index: the page is its [Slot] methods in the order of this file.
     [Slot]
     [NotFoundWhenEmpty]
     [UpdateOn(When.PageLoad), UpdateOn<UserData>]

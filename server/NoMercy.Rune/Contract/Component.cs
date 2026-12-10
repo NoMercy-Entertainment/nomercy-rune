@@ -40,6 +40,12 @@ public interface IHasNext
     void SetNext(Uri next);
 }
 
+/// <summary>A component that fits itself to who asks. The library calls it once, before the build.</summary>
+public interface IForClient
+{
+    void For(ClientInfo client);
+}
+
 /// <summary>Behind the scenes: what the library needs to give a component its id.</summary>
 internal interface IHasId
 {
