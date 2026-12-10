@@ -23,7 +23,7 @@ import kotlinx.serialization.json.JsonPrimitive
 // Every error is RFC 9457 problem details: the twin of clients/web/core/test/problem.test.ts, on the same saved answers.
 // A test name cannot hold a dot on the JVM: the ability problem.errors.pointer is the word problem_errors_pointer.
 
-private const val PLAYLIST = "shop.lists.create.empty-name.answer.json"
+private const val EMPTY_NAME = "shop.lists.create.empty-name.answer.json"
 private const val CONFLICT = "host.conflict.json"
 private const val VALIDATION = "host.validation.json"
 private const val NOT_A_PROBLEM = "host.not-a-problem.json"
@@ -45,8 +45,8 @@ class ProblemTest {
     @Test
     fun `problem_type a type is kept as sent and an absent type is about blank`() {
         assertEquals(saved(CONFLICT)["type"].asString(), readProblem(readAnswerFile(CONFLICT), 409).type)
-        assertNull(saved(PLAYLIST)["type"])
-        assertEquals("about:blank", readProblem(readAnswerFile(PLAYLIST), 422).type)
+        assertNull(saved(EMPTY_NAME)["type"])
+        assertEquals("about:blank", readProblem(readAnswerFile(EMPTY_NAME), 422).type)
     }
 
     @Test
@@ -57,18 +57,18 @@ class ProblemTest {
 
     @Test
     fun `problem_detail the detail is the text of the server and a detail that is no string is ignored`() {
-        assertEquals("The list was not created", readProblem(readAnswerFile(PLAYLIST), 422).detail)
+        assertEquals("The list was not created", readProblem(readAnswerFile(EMPTY_NAME), 422).detail)
         assertNull(readProblem(parseRune("""{"detail":7}"""), 422).detail)
     }
 
     @Test
     fun `problem_instance the instance is kept`() {
-        assertEquals(saved(PLAYLIST)["instance"].asString(), readProblem(readAnswerFile(PLAYLIST), 422).instance)
+        assertEquals(saved(EMPTY_NAME)["instance"].asString(), readProblem(readAnswerFile(EMPTY_NAME), 422).instance)
     }
 
     @Test
     fun `problem_status the HTTP status is the status and a status member of another type is ignored`() {
-        assertEquals(422, readProblem(readAnswerFile(PLAYLIST), 422).status)
+        assertEquals(422, readProblem(readAnswerFile(EMPTY_NAME), 422).status)
 
         val other = readProblem(parseRune("""{"status":"error","title":"x"}"""), 500)
 
@@ -86,7 +86,7 @@ class ProblemTest {
 
     @Test
     fun `problem_errors_pointer the list form gives a detail and a pointer and the field of a pointer is its name`() {
-        val problem = readProblem(readAnswerFile(PLAYLIST), 422)
+        val problem = readProblem(readAnswerFile(EMPTY_NAME), 422)
 
         assertEquals(listOf(ProblemError("Give the list a name", "#/name")), problem.errors)
         assertEquals(mapOf("name" to Text.Plain("Give the list a name")), fieldErrors(problem))
@@ -105,14 +105,14 @@ class ProblemTest {
         val problem = readProblem(readAnswerFile(VALIDATION), 400)
 
         assertEquals(listOf(ProblemError("Give the list a name", "#/name")), problem.errors)
-        assertEquals(fieldErrors(readProblem(readAnswerFile(PLAYLIST), 422)), fieldErrors(problem))
+        assertEquals(fieldErrors(readProblem(readAnswerFile(EMPTY_NAME), 422)), fieldErrors(problem))
     }
 
     @Test
     fun `problem_extension an unknown extension is ignored and the known members are still read`() = runTest {
         val (server, client) = setup()
 
-        assertEquals("playlist/7", saved(CONFLICT)["conflictsWith"].asString())
+        assertEquals("list/7", saved(CONFLICT)["conflictsWith"].asString())
         assertEquals(saved(CONFLICT)["title"].asString(), readProblem(readAnswerFile(CONFLICT), 409).title)
 
         server.serve(CONFLICT)
@@ -178,7 +178,7 @@ class ProblemClientTest {
     fun `a failed write gives status failed and the problem with the errors of the fields`() = runTest {
         val (server, client) = setup()
 
-        server.serve(PLAYLIST)
+        server.serve(EMPTY_NAME)
 
         val result = client.run(WRITE)
 

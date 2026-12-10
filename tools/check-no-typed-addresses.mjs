@@ -13,7 +13,7 @@
 // Usage: node check-no-typed-addresses.mjs <folder with C# files>
 //
 // A line fails when it holds a text that starts with "/" followed by a letter or "{", outside a route label
-// and outside a comment. A picture path of test data ("/logo-...", "/poster-...") is allowed by its file ending.
+// and outside a comment. A picture path of test data ("/logo-...", "/photo-...") is allowed by its file ending.
 // Prints the counts and every failure. Exit code 1 on a failure.
 
 import { readFileSync, readdirSync } from 'node:fs';

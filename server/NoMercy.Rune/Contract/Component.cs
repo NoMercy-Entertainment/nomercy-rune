@@ -110,7 +110,7 @@ public abstract class Component<TSelf> : IComponent, IHasId
 
     /// <summary>
     /// Your own name for this component in its place, when it shows no single thing:
-    ///   builder.WithId("trending")  ->  /home/Genres#trending
+    ///   builder.WithId("trending")  ->  /home/Departments#trending
     /// </summary>
     public TSelf WithId(string name) => With(() => _name = name);
 

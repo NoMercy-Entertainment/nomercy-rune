@@ -44,12 +44,12 @@ class A11yTest {
 
     @Test
     fun `a11y_label_ the label goes through translate`() = mountA11y {
-        assertEquals(listOf("t:Add library"), config(FIRST).getOrNull(SemanticsProperties.ContentDescription))
+        assertEquals(listOf("t:Add a product"), config(FIRST).getOrNull(SemanticsProperties.ContentDescription))
     }
 
     @Test
     fun `a11y_description_ the description goes through translate`() = mountA11y {
-        assertEquals("t:Ask the server owner to add a library.", config(FIRST).getOrNull(RuneSemantics.Description))
+        assertEquals("t:Ask the shop owner to add a product.", config(FIRST).getOrNull(RuneSemantics.Description))
     }
 
     @Test

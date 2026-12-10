@@ -213,7 +213,7 @@ public sealed class PageRenderer(ClientInfo client)
 
     private async Task<PageAnswer> Page(PageController page, (MethodInfo Method, object? Target)[] slots, IDictionary<string, object?> arguments)
     {
-        // A slot address comes after the route of the controller: [Page("setup")] + [Slot("navigation/music")].
+        // A slot address comes after the route of the controller: [Page("setup")] + [Slot("navigation/shop")].
         string pageLink = LinkOf(page.HttpContext);
         // A page with an id: [Page("book/{id}")] + the id of this request -> /book/42
         string controllerLink = PageLink.Of(page.GetType(), page.RouteData.Values).OriginalString;

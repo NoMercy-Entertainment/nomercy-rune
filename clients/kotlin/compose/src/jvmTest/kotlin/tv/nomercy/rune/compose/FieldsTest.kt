@@ -232,17 +232,17 @@ class FieldsTest {
 
     @Test
     fun `errors_ a text for a wrong field is put on the field of that name`() {
-        val send = jsonObject("""{"kind":"request","target":"/music/playlists","method":"POST"}""")
+        val send = jsonObject("""{"kind":"request","target":"/lists","method":"POST"}""")
         val answer = withProps(Slots.fields, GROUP, mapOf("on" to jsonObject("""{"submit":$send}""")))
 
-        mountPage(pageOf(answer), mapOf("POST /music/playlists" to Route(422, emptyNameAnswer))) { page ->
+        mountPage(pageOf(answer), mapOf("POST /lists" to Route(422, emptyNameAnswer))) { page ->
             enter("name")
             waitUntil(5_000) { "server" in errorsOf("name") }
 
             // A problem's detail is plain text in the user's language (RFC 9457): it is shown, not translated.
             assertEquals("message=Give the list a name", SemanticsText(node("message:name")))
             assertEquals("errors=", errorsOf("count"))
-            assertEquals(1, page.sent("POST", "/music/playlists").size)
+            assertEquals(1, page.sent("POST", "/lists").size)
         }
     }
 }

@@ -19,11 +19,9 @@ namespace NoMercy.Rune;
 //
 // A page says once, on its own controller, that it is in the navigation:
 //
-//   [Page("genres", Title = "Genres")]
-//   [InNavigation(NavGroups.Browse, "witchHat", Order = 30)]
-//   [ShowWhen<HasVideoLibrary>]
-//   [Authorize(Policy = "MediaAccess")]
-//   public class GenresController : PageController
+//   [Page("departments", Title = "Departments")] [InNavigation(NavGroups.Browse, "grid", Order = 30)]
+//   [ShowWhen<HasProducts>] [Authorize(Policy = "Customer")]
+//   public class DepartmentsController : PageController
 //
 // From that the library makes the entry: the title, the icon, the link.
 // Nobody types a link. A user gets the entry only when that user may open the page:
@@ -34,7 +32,7 @@ namespace NoMercy.Rune;
 /// <summary>The link of a page, read from its own [Page] route.</summary>
 public static class PageLink
 {
-    /// <summary>PageLink.Of&lt;GenresController&gt;()  ->  /genres</summary>
+    /// <summary>PageLink.Of&lt;DepartmentsController&gt;()  ->  /departments</summary>
     public static Uri Of<TPage>(params object[] ids)
         where TPage : PageController => Of(typeof(TPage), ids);
 

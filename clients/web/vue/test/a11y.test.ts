@@ -29,13 +29,13 @@ describe('what a screen reader is told', () => {
   it('a11y.label: the label goes through translate', async () => {
     await mountA11y();
 
-    expect(attribute(FIRST, 'aria-label')).toBe('t:Add library');
+    expect(attribute(FIRST, 'aria-label')).toBe('t:Add a product');
   });
 
   it('a11y.description: the description goes through translate', async () => {
     await mountA11y();
 
-    expect(attribute(FIRST, 'aria-description')).toBe('t:Ask the server owner to add a library.');
+    expect(attribute(FIRST, 'aria-description')).toBe('t:Ask the shop owner to add a product.');
   });
 
   it('a11y.level: the heading level is on the element', async () => {

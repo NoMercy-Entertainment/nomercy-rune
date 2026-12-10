@@ -22,7 +22,7 @@ import { readAnswerFile, referenceContract } from './support.ts';
 
 // Every error is RFC 9457 problem details. The saved answers hold the three forms a client meets:
 // Rune's own (the list form of errors), a host framework's validation problem (the object form), and one that is no problem.
-const PLAYLIST = 'shop.lists.create.empty-name.answer.json';
+const EMPTY_NAME = 'shop.lists.create.empty-name.answer.json';
 const CONFLICT = 'host.conflict.json';
 const VALIDATION = 'host.validation.json';
 const NOT_A_PROBLEM = 'host.not-a-problem.json';
@@ -62,8 +62,8 @@ function setup() {
 describe('problem details (RFC 9457)', () => {
   it('problem.type: a type is kept as sent, and an absent type is about:blank', () => {
     expect(readProblem(readAnswerFile(CONFLICT), 409).type).toBe(saved(CONFLICT).type);
-    expect(saved(PLAYLIST).type).toBeUndefined();
-    expect(readProblem(readAnswerFile(PLAYLIST), 422).type).toBe('about:blank');
+    expect(saved(EMPTY_NAME).type).toBeUndefined();
+    expect(readProblem(readAnswerFile(EMPTY_NAME), 422).type).toBe('about:blank');
   });
 
   it('problem.title: the title is the text of the server', () => {
@@ -72,16 +72,16 @@ describe('problem details (RFC 9457)', () => {
   });
 
   it('problem.detail: the detail is the text of the server, and a detail that is no string is ignored', () => {
-    expect(readProblem(readAnswerFile(PLAYLIST), 422).detail).toBe('The list was not created');
+    expect(readProblem(readAnswerFile(EMPTY_NAME), 422).detail).toBe('The list was not created');
     expect(readProblem({ detail: 7 }, 422).detail).toBeUndefined();
   });
 
   it('problem.instance: the instance is kept', () => {
-    expect(readProblem(readAnswerFile(PLAYLIST), 422).instance).toBe(saved(PLAYLIST).instance);
+    expect(readProblem(readAnswerFile(EMPTY_NAME), 422).instance).toBe(saved(EMPTY_NAME).instance);
   });
 
   it('problem.status: the HTTP status is the status, and a status member of another type is ignored', () => {
-    expect(readProblem(readAnswerFile(PLAYLIST), 422).status).toBe(422);
+    expect(readProblem(readAnswerFile(EMPTY_NAME), 422).status).toBe(422);
     expect(readProblem({ status: 'error', title: 'x' }, 500)).toMatchObject({ status: 500, title: 'x' });
   });
 
@@ -91,7 +91,7 @@ describe('problem details (RFC 9457)', () => {
   });
 
   it('problem.errors.pointer: the list form gives a detail and a pointer, and the field of a pointer is its name', () => {
-    const problem = readProblem(readAnswerFile(PLAYLIST), 422);
+    const problem = readProblem(readAnswerFile(EMPTY_NAME), 422);
 
     expect(problem.errors).toEqual([{ detail: 'Give the list a name', pointer: '#/name' }]);
     expect(fieldErrors(problem)).toEqual({ name: 'Give the list a name' });
@@ -103,7 +103,7 @@ describe('problem details (RFC 9457)', () => {
     const problem = readProblem(readAnswerFile(VALIDATION), 400);
 
     expect(problem.errors).toEqual([{ detail: 'Give the list a name', pointer: '#/name' }]);
-    const pointerForm = readProblem(readAnswerFile(PLAYLIST), 422);
+    const pointerForm = readProblem(readAnswerFile(EMPTY_NAME), 422);
 
     expect(fieldErrors(problem)).toEqual(fieldErrors(pointerForm));
   });
@@ -111,7 +111,7 @@ describe('problem details (RFC 9457)', () => {
   it('problem.extension: an unknown extension is ignored, and the known members are still read', async () => {
     const { server, client } = setup();
 
-    expect(saved(CONFLICT).conflictsWith).toBe('playlist/7');
+    expect(saved(CONFLICT).conflictsWith).toBe('list/7');
     const problem = readProblem(readAnswerFile(CONFLICT), 409);
 
     expect(problem).toMatchObject({ status: 409, title: saved(CONFLICT).title });
@@ -210,7 +210,7 @@ describe('the client reads the problem on every failed request', () => {
   it('a failed write gives status failed and the problem, with the errors of the fields', async () => {
     const { server, client } = setup();
 
-    server.serve(PLAYLIST);
+    server.serve(EMPTY_NAME);
 
     const result = await client.run(WRITE);
 

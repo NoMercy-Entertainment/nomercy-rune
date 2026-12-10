@@ -20,7 +20,7 @@
     <PackageReference Include="Ulid" Version="1.3.4" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.7" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.7" />
-    <!-- The same versions as the media server (Directory.Packages.props). -->
+    <!-- The versions the first host app pins, so the contract capture matches it. -->
     <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
     <PackageReference Include="Swashbuckle.AspNetCore.Newtonsoft" Version="10.1.7" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="10.1.7" />

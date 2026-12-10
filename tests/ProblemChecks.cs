@@ -19,13 +19,13 @@ public static class ProblemChecks
     public static IReadOnlyList<(bool Ok, string Line)> Run()
     {
         Problem plain = Problem.Plain(404, "Nothing here");
-        Problem invalid = Problem.Invalid("The playlist was not created", ProblemError.On("name", "Give the playlist a name"));
+        Problem invalid = Problem.Invalid("The list was not created", ProblemError.On("name", "Give the list a name"));
         JObject wire = JObject.Parse(RuneJson.Write(invalid));
 
         return
         [
             Check("a plain problem has the status, the phrase of the status as title, and no type", plain is { Status: 404, Title: "Not Found", Detail: "Nothing here", Type: null }),
-            Check("a field error points at the field in the body", invalid.Errors is [{ Pointer: "#/name", Detail: "Give the playlist a name" }]),
+            Check("a field error points at the field in the body", invalid.Errors is [{ Pointer: "#/name", Detail: "Give the list a name" }]),
             Check("the pointer of a name with a slash is escaped (RFC 6901)", ProblemError.On("a/b", "x").Pointer == "#/a~1b"),
             Check("a field error is a 422", invalid.Status == 422),
             Check("the status is a number on the wire", wire["status"]?.Type == JTokenType.Integer),

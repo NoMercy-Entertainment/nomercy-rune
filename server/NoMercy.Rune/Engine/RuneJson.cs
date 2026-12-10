@@ -15,7 +15,7 @@ namespace NoMercy.Rune.Engine;
 
 // BEHIND THE SCENES. How an answer of this system becomes JSON.
 //
-// One rule: the C# name, in camelCase. MediaId -> mediaId. No name is written by hand.
+// One rule: the C# name, in camelCase. ProductId -> productId. No name is written by hand.
 // The library does it itself, so every server and every plugin gets the same JSON,
 // whatever its own JSON settings are. Old endpoints are not touched: they keep their own names.
 

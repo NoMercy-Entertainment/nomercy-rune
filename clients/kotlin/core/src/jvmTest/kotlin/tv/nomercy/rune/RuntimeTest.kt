@@ -32,7 +32,7 @@ import kotlinx.serialization.json.put
 // the ability update.pageLoad is the word update_pageLoad (tools/check-abilities.mjs reads it so).
 
 private const val CONTINUE = "shop.recent.before.json"
-private const val GENRES = "shop.departments.json"
+private const val DEPARTMENTS = "shop.departments.json"
 private const val HERO = "shop.featured.none.json"
 private const val LINK_CONTINUE = "/shop/recent"
 
@@ -118,7 +118,7 @@ private fun changeOf(
 class RuntimeTest {
     @Test
     fun `update_pageLoad shown loads again the slots with a pageLoad rule and no other`() = runTest {
-        val world = openPage(CONTINUE, HERO, GENRES)
+        val world = openPage(CONTINUE, HERO, DEPARTMENTS)
 
         world.server.serve("shop.recent.after.json", "shop.featured.json")
         world.client.shown()
@@ -157,7 +157,7 @@ class RuntimeTest {
 
     @Test
     fun `update_changed a change loads again the slots that listen to that data and no other`() = runTest {
-        val world = openPage(CONTINUE, GENRES)
+        val world = openPage(CONTINUE, DEPARTMENTS)
 
         world.server.serve("shop.recent.after.json")
 
@@ -172,7 +172,7 @@ class RuntimeTest {
 
     @Test
     fun `change_removed a thing leaves the slots with that data with no request`() = runTest {
-        val world = openPage(CONTINUE, GENRES)
+        val world = openPage(CONTINUE, DEPARTMENTS)
         val remove = actionIn(CONTINUE, "/shop/viewed", "1")
 
         world.server.serve("shop.recent-remove.answer.json")
@@ -209,7 +209,7 @@ class RuntimeTest {
     fun `change_removed a name in data leaves the slots that do not listen to it alone`() {
         val store = createPageStore(contract)
 
-        store.setPage(pageOf(CONTINUE, GENRES))
+        store.setPage(pageOf(CONTINUE, DEPARTMENTS))
 
         val before = store.snapshot.value.page
         val result = store.applyChange(changeOf(removed = listOf(Removed(shows = "product/1", data = "Catalog"))))
@@ -220,7 +220,7 @@ class RuntimeTest {
 
     @Test
     fun `change_updated the slots that show the thing load again and the others do not`() = runTest {
-        val world = openPage(CONTINUE, GENRES)
+        val world = openPage(CONTINUE, DEPARTMENTS)
 
         world.server.serve("shop.like.answer.json", "shop.recent.after-like.json")
 
@@ -352,7 +352,7 @@ class RuntimeTest {
     fun `shows a change finds a component by the thing it shows`() {
         val store = createPageStore(contract)
 
-        store.setPage(pageOf(CONTINUE, GENRES))
+        store.setPage(pageOf(CONTINUE, DEPARTMENTS))
 
         fun continueSlot() = store.snapshot.value.page?.slots?.firstOrNull { it.link == LINK_CONTINUE }.toString()
 
@@ -398,7 +398,7 @@ class SubmitValuesTest {
     fun `values an action with an object body gets the values laid over it by name`() = runTest {
         val body = buildJsonObject {
             put("name", "Old")
-            put("kind", "playlist")
+            put("kind", "wishlist")
         }
         val values = buildJsonObject {
             put("name", "Road trip")
@@ -409,7 +409,7 @@ class SubmitValuesTest {
         assertEquals(
             buildJsonObject {
                 put("name", "Road trip")
-                put("kind", "playlist")
+                put("kind", "wishlist")
                 put("extra", true)
             },
             sent?.body,
@@ -418,7 +418,7 @@ class SubmitValuesTest {
 
     @Test
     fun `values without values the body of the action goes as it is`() = runTest {
-        val body = buildJsonObject { put("kind", "playlist") }
+        val body = buildJsonObject { put("kind", "wishlist") }
         val sent = submit(send.copy(body = body), emptyMap()).sent
 
         assertEquals(body, sent?.body)
@@ -663,7 +663,7 @@ class RuntimePiecesTest {
         }
 
         runCurrent()
-        store.setPage(pageOf(CONTINUE, GENRES))
+        store.setPage(pageOf(CONTINUE, DEPARTMENTS))
         runCurrent()
         listener.cancel()
         store.setPage(pageOf(CONTINUE))

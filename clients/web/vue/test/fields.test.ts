@@ -344,12 +344,12 @@ describe('the value of a component', () => {
   it('errors: a text for a wrong field is put on the field of that name', async () => {
     const send = {
       kind: 'request',
-      target: '/music/playlists',
+      target: '/lists',
       method: 'POST',
     };
     const answer = withProps(slots.fields, GROUP, { on: { submit: send } });
     const page = await mountPage(pageOf(answer), {
-      'POST /music/playlists': { status: 422, json: emptyNameAnswer },
+      'POST /lists': { status: 422, json: emptyNameAnswer },
     });
 
     document.querySelector('form')?.requestSubmit();
@@ -362,6 +362,6 @@ describe('the value of a component', () => {
     expect(outputOf('name').textContent).toBe('Give the list a name');
     expect(named('name').getAttribute('aria-invalid')).toBe('true');
     expect(errorsOf('count')).toBe('');
-    expect(page.requests).toContainEqual({ method: 'POST', url: '/music/playlists' });
+    expect(page.requests).toContainEqual({ method: 'POST', url: '/lists' });
   });
 });

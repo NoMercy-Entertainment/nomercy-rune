@@ -139,10 +139,10 @@
             "a11y": {
               "role": "button",
               "label": {
-                "key": "Add library"
+                "key": "Add a product"
               },
               "description": {
-                "key": "Ask the server owner to add a library."
+                "key": "Ask the shop owner to add a product."
               },
               "selected": true
             }

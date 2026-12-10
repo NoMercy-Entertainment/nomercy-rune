@@ -28,7 +28,7 @@ import { readAnswerFile, referenceContract } from './support.ts';
 const contract = referenceContract();
 
 const CONTINUE = 'shop.recent.before.json';
-const GENRES = 'shop.departments.json';
+const DEPARTMENTS = 'shop.departments.json';
 const HERO = 'shop.featured.none.json';
 const LINK_CONTINUE = '/shop/recent';
 
@@ -139,7 +139,7 @@ const problemKinds = (client: RuneClient): string[] =>
 
 describe('the abilities the runtime proves', () => {
   it('update.pageLoad: shown() loads again the slots with a pageLoad rule, and no other', async () => {
-    const { server, client } = await openPage(CONTINUE, HERO, GENRES);
+    const { server, client } = await openPage(CONTINUE, HERO, DEPARTMENTS);
 
     server.serve('shop.recent.after.json', 'shop.featured.json');
     await client.shown();
@@ -176,7 +176,7 @@ describe('the abilities the runtime proves', () => {
   });
 
   it('update.changed: a change loads again the slots that listen to that data, and no other', async () => {
-    const { server, client } = await openPage(CONTINUE, GENRES);
+    const { server, client } = await openPage(CONTINUE, DEPARTMENTS);
 
     server.serve('shop.recent.after.json');
 
@@ -190,7 +190,7 @@ describe('the abilities the runtime proves', () => {
   });
 
   it('change.removed: a thing leaves the slots with that data, with no request', async () => {
-    const { server, client } = await openPage(CONTINUE, GENRES);
+    const { server, client } = await openPage(CONTINUE, DEPARTMENTS);
     const remove = actionIn(CONTINUE, '/shop/viewed', '1');
 
     server.serve('shop.recent-remove.answer.json');
@@ -221,7 +221,7 @@ describe('the abilities the runtime proves', () => {
   it('change.removed: a name in "data" leaves the slots that do not listen to it alone', () => {
     const store = createPageStore(contract);
 
-    store.setPage(pageOf(CONTINUE, GENRES));
+    store.setPage(pageOf(CONTINUE, DEPARTMENTS));
 
     const before = store.getSnapshot().page;
     const result = store.applyChange({ removed: [{ shows: 'product/1', data: 'Catalog' }] });
@@ -231,7 +231,7 @@ describe('the abilities the runtime proves', () => {
   });
 
   it('change.updated: the slots that show the thing load again, the others do not', async () => {
-    const { server, client } = await openPage(CONTINUE, GENRES);
+    const { server, client } = await openPage(CONTINUE, DEPARTMENTS);
 
     server.serve('shop.like.answer.json', 'shop.recent.after-like.json');
 
@@ -367,7 +367,7 @@ describe('the abilities the runtime proves', () => {
   it('shows: a change finds a component by the thing it shows', () => {
     const store = createPageStore(contract);
 
-    store.setPage(pageOf(CONTINUE, GENRES));
+    store.setPage(pageOf(CONTINUE, DEPARTMENTS));
 
     expect(store.applyChange({ updated: ['product/2'] }).slotsToReload).toEqual([LINK_CONTINUE]);
     expect(store.applyChange({ updated: ['product/0'] }).slotsToReload).toEqual([]);
@@ -410,21 +410,21 @@ describe('the values of a submit', () => {
 
   it('values: an action with an object body gets the values laid over it by name', async () => {
     const { sent } = await submit(
-      { ...SEND, body: { name: 'Old', kind: 'playlist' } },
+      { ...SEND, body: { name: 'Old', kind: 'wishlist' } },
       { values: { name: 'Road trip', extra: true } },
     );
 
     expect(sent?.body).toEqual({
       name: 'Road trip',
-      kind: 'playlist',
+      kind: 'wishlist',
       extra: true,
     });
   });
 
   it('values: without values the body of the action goes as it is', async () => {
-    const { sent } = await submit({ ...SEND, body: { kind: 'playlist' } }, {});
+    const { sent } = await submit({ ...SEND, body: { kind: 'wishlist' } }, {});
 
-    expect(sent?.body).toEqual({ kind: 'playlist' });
+    expect(sent?.body).toEqual({ kind: 'wishlist' });
   });
 
   it('values: a navigate action ignores them: no request, and the handler does not get them', async () => {
@@ -644,7 +644,7 @@ describe('the pieces the runtime is made of', () => {
     });
     const empty = store.getSnapshot();
 
-    store.setPage(pageOf(CONTINUE, GENRES));
+    store.setPage(pageOf(CONTINUE, DEPARTMENTS));
     stop();
     store.setPage(pageOf(CONTINUE));
 

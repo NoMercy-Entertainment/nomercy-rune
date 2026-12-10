@@ -17,9 +17,9 @@ const GROUP = '/abilities/fields#TestGroup';
 const SEND = {
   kind: 'request',
   method: 'POST',
-  target: '/music/playlists',
+  target: '/lists',
 } as const;
-const OK = { 'POST /music/playlists': { status: 200, json: { status: 'ok' } } } as const;
+const OK = { 'POST /lists': { status: 200, json: { status: 'ok' } } } as const;
 
 afterEach(unmountAll);
 
@@ -39,7 +39,7 @@ async function mountForm(change: (answer: Json) => Json = (answer) => answer): P
 }
 
 const sentBodies = (page: Page): Json[] =>
-  page.bodies.filter((_body, index) => page.requests[index]?.url === '/music/playlists')
+  page.bodies.filter((_body, index) => page.requests[index]?.url === '/lists')
     .filter((body): body is Json => body !== undefined);
 
 const fieldId = (suffix: string): string => `${GROUP}/TestInput${suffix}`;
@@ -148,7 +148,7 @@ describe('the form scope', () => {
     });
     const answer = withProps(slots.fields, GROUP, { on: { submit: SEND } });
     const page = await mountPage(pageOf(answer), {
-      'POST /music/playlists': {
+      'POST /lists': {
         status: 200,
         json: { status: 'ok' },
         gate,

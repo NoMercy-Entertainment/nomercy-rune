@@ -12,7 +12,7 @@ namespace NoMercy.Rune;
 // Real answers of the server are in contract/*.json.
 //
 // ONE RULE FOR NAMES: a field is named once, here in C#. On the wire it is the same name in camelCase:
-//   MediaId -> mediaId.   Kotlin and TypeScript use that same name. Nobody writes a wire name by hand.
+//   ProductId -> productId.   Kotlin and TypeScript use that same name. Nobody writes a wire name by hand.
 // The library does this itself (Engine/RuneJson.cs). It does not depend on the settings of the server.
 
 /// <summary>The answer of a page: its slots, top to bottom.</summary>

@@ -24,8 +24,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 private const val GROUP = "/abilities/fields#TestGroup"
-private val SEND = jsonObject("""{"kind":"request","method":"POST","target":"/music/playlists"}""")
-private val OK = mapOf("POST /music/playlists" to ok)
+private val SEND = jsonObject("""{"kind":"request","method":"POST","target":"/lists"}""")
+private val OK = mapOf("POST /lists" to ok)
 
 private fun mountForm(routes: Map<String, Route> = OK, block: ComposeUiTest.(Page) -> Unit) {
     val answer = withProps(Slots.fields, GROUP, mapOf("on" to JsonObject(mapOf("submit" to SEND))))
@@ -46,9 +46,9 @@ class FormTest {
     fun `form_ a valid submit sends the values of the fields, by name, as the body`() = mountForm { page ->
         node(NAME).performTextReplacement("Road trip")
         enter(NAME)
-        waitUntil(5_000) { page.sent("POST", "/music/playlists").size == 1 }
+        waitUntil(5_000) { page.sent("POST", "/lists").size == 1 }
 
-        val body = page.sent("POST", "/music/playlists")[0].body as JsonObject
+        val body = page.sent("POST", "/lists")[0].body as JsonObject
 
         assertEquals(JsonPrimitive("Road trip"), body["name"])
         assertEquals(JsonPrimitive(3.0), body["count"])
@@ -63,7 +63,7 @@ class FormTest {
         enter(COUNT)
         waitForIdle()
 
-        assertEquals(0, page.sent("POST", "/music/playlists").size)
+        assertEquals(0, page.sent("POST", "/lists").size)
         assertEquals(true, node(NAME).fetchSemanticsNode().config.getOrNull(RuneSemantics.Field)?.invalid)
         assertEquals(true, node(COUNT).fetchSemanticsNode().config.getOrNull(RuneSemantics.Field)?.invalid)
         node(NAME).assertIsFocused()
@@ -73,13 +73,13 @@ class FormTest {
     fun `form_ while the request runs a second submit is ignored and the form is busy`() {
         val gate = CompletableDeferred<Unit>()
 
-        mountForm(mapOf("POST /music/playlists" to Route(200, ok.json, gate))) { page ->
+        mountForm(mapOf("POST /lists" to Route(200, ok.json, gate))) { page ->
             enter(NAME)
             waitUntil(5_000) { node("busy:$GROUP").fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text } == "busy" }
 
             enter(NAME)
             waitForIdle()
-            assertEquals(1, page.sent("POST", "/music/playlists").size)
+            assertEquals(1, page.sent("POST", "/lists").size)
 
             gate.complete(Unit)
             waitUntil(5_000) { node("busy:$GROUP").fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text } == "idle" }

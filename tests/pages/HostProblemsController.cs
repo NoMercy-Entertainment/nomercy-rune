@@ -13,7 +13,7 @@ using Newtonsoft.Json;
 namespace Rune.Tests;
 
 // Errors as the HOST server sends them, not as Rune writes them: a client must read these too.
-// The host puts the trace id on every problem (BaseController of the media server); the dev server fixes it.
+// The host puts the trace id on every problem (in the host's own base controller); the dev server fixes it.
 // The bodies are written by hand, flat as the host writes them (an extension is a member of the object, RFC 9457 3.2).
 [ApiController]
 [Route("api/v{version:apiVersion}/host")]
@@ -26,13 +26,13 @@ public class HostProblemsController : ControllerBase
             StatusCodes.Status409Conflict,
             new
             {
-                type = "https://example.test/problems/playlist-exists",
-                title = "The playlist exists",
+                type = "https://example.test/problems/list-exists",
+                title = "The list exists",
                 status = StatusCodes.Status409Conflict,
-                detail = "A playlist with that name is already there.",
+                detail = "A list with that name is already there.",
                 instance = Request.Path.Value,
                 traceId = HttpContext.TraceIdentifier,
-                conflictsWith = "playlist/7",
+                conflictsWith = "list/7",
             }
         );
 

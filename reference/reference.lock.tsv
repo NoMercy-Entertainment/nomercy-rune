@@ -1,11 +1,11 @@
 file	status	method	path	client	sha256
-abilities.accessibility.json	200	GET	/api/v1/abilities/accessibility		b999b40b25e198ce970e755cb823fcc3479d73f1ac15c6c18cec98f14fa88a73
+abilities.accessibility.json	200	GET	/api/v1/abilities/accessibility		e8c3c7cedd7992b34691d786438d98336e7737b578c7a3e2a3196863bb7a0646
 abilities.actions.json	200	GET	/api/v1/abilities/actions		270a1a0739d41a3ece3cecec712b11fb4a5b0eda22941f899999f9f1b3a4911d
 abilities.fields.json	200	GET	/api/v1/abilities/fields		96f998596385109efd31d32ccb7a0b3f607b16cb4ae3f3378f49642284b2ed0c
 abilities.focus.json	200	GET	/api/v1/abilities/focus		7f963e290e847026f0e6e8f1ab027f705ff59692f51eca707fb1d89bb05566ba
 abilities.interactions.json	200	GET	/api/v1/abilities/interactions		37ea0c482c4f79a30f57fbbd709c62b47cd1410bddea18c228a856d69564217e
-abilities.json	200	GET	/api/v1/abilities		17fde54ef29dcca57fbc2b3d64ab9e4221ffbfea9c66a73f2179f29ea83431b7
-host.conflict.json	409	POST	/api/v1/host/conflict		4d973974007dd61110e87e38acfe68fbeecdb6a8c486fa842d9d91f264d423d3
+abilities.json	200	GET	/api/v1/abilities		e88bc87faa7a6be72241928ab65c2e954984cc5b37b190107f9c12848fd4db44
+host.conflict.json	409	POST	/api/v1/host/conflict		cf14443b79d7b9e178998d46200da482626e942077629c20c988abfd6c99c307
 host.not-a-problem.json	502	POST	/api/v1/host/not-a-problem		5fd82eedf369bb5b934389202c848bc8f2ba45842d18fbf6c538f3e1c9716c3b
 host.validation.json	400	POST	/api/v1/host/validation		09c8e7e5eeca24d99d0b3b15b273153539cf78d1c60174b7eaa24d9f8a377e5c
 openapi.json	200	GET	/swagger/v1/swagger.json		057454da22dac6dd10ee4b040744576b8b42538b1ebdc283717c1edcd4e59eac
@@ -35,4 +35,4 @@ shop.wishlist-add.answer.json	200	POST	/api/v1/wishlist/2		a1644da971bfd0330449c
 shop.wishlist-remove.answer.json	200	DELETE	/api/v1/wishlist/2		0f43c420a7d80e0d1774ee1580ef05172653bc6cde7d3af2383ab4f8f10940c8
 shop.wishlist.json	200	GET	/api/v1/shop/wishlist		716a8dadcf44f986270fe7cfe8dc616d39ee2de89fb1c97b63fdc453833f3dcc
 translations.en.json	200	GET	/api/v1/translations		9cc3e736848567e79471bd87e391f023f7f623a40e3ab803a0839911169e780b
-translations.nl.json	200	GET	/api/v1/translations		7da26b610777113e00c76bf34d0b5a5b2a3b687616649cc5973fa68275d7b4c1
+translations.nl.json	200	GET	/api/v1/translations		728dd9de5fc0add05e647a40417da48ec6996f5d39b2ad60ae5728d5f6d19c96

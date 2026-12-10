@@ -14,8 +14,8 @@ public static class TestTexts
 {
     public static readonly IReadOnlyDictionary<string, string> Dutch = new Dictionary<string, string>
     {
-        ["Add library"] = "Bibliotheek toevoegen",
-        ["Ask the server owner to add a library."] = "Vraag de eigenaar van de server om een bibliotheek toe te voegen.",
+        ["Add a product"] = "Product toevoegen",
+        ["Ask the shop owner to add a product."] = "Vraag de eigenaar van de winkel om een product toe te voegen.",
         ["More info"] = "Meer info",
         ["Remove from favorites"] = "Uit favorieten halen",
     };
