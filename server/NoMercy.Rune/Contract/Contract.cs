@@ -166,6 +166,13 @@ public sealed record Translations
     public required IReadOnlyDictionary<string, string> Texts { get; init; }
 }
 
+/// <summary>The texts of the server. The library finds the keys of a page itself and asks here.</summary>
+public interface IPageTexts
+{
+    /// <summary>The text of a key in a language. Null, or the key itself: there is none, the key is shown.</summary>
+    string? TextOf(string key, string language);
+}
+
 /// <summary>One thing that is gone.</summary>
 public sealed record Removed
 {

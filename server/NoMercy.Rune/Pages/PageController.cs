@@ -89,6 +89,11 @@ public abstract class PageController : ComponentController
     public Task<PageAnswer> WholePage() =>
         HttpContext.RequestServices.GetRequiredService<PageRenderer>().WholePage(this, Arguments);
 
+    /// <summary>The words of this page in the language of the request. A page with its own "translations" action keeps that one.</summary>
+    [HttpGet("translations")]
+    public Task<Translations> Translations() =>
+        HttpContext.RequestServices.GetRequiredService<PageRenderer>().Translations(this, Arguments);
+
     // The arguments of the page action (an id, a body). Page(...) hands them to the slots by name.
     internal IDictionary<string, object?> Arguments { get; set; } = new Dictionary<string, object?>();
 }

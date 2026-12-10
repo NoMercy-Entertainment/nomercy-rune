@@ -24,6 +24,13 @@ public sealed class PageAttribute(string route) : RouteAttribute("api/v{version:
     public string? Title { get; init; }
 }
 
+/// <summary>Words of another state or screen, on a slot or a component class: [Words("No books yet")]</summary>
+[AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = true)]
+public sealed class WordsAttribute(params string[] keys) : Attribute
+{
+    public IReadOnlyList<string> Keys => keys;
+}
+
 /// <summary>
 /// The page is in the navigation. The library makes the entry from the page itself:
 /// the title and the link from [Page], the icon and the place from here.

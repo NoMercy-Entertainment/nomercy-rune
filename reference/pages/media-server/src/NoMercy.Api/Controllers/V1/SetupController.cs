@@ -44,7 +44,7 @@ public class SetupController(SetupService setup, PageNavigation navigation) : Pa
     // English has an empty table: the key is the English text.
 
     [HttpGet("translations")]
-    public Translations Translations() => new() { Language = ClientInfo.Language, Texts = setup.Texts() };
+    public new Translations Translations() => new() { Language = ClientInfo.Language, Texts = setup.Texts() };
 
     // ---- THE SLOTS ----
 

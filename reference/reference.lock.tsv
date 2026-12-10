@@ -34,7 +34,7 @@ library.movies.Titles.next.json	200	GET	/api/v1/libraries/01HMOVIES/Titles?after
 library.movies.json	200	GET	/api/v1/libraries/01HMOVIES		e330faa54407a7024211b76fd2ef0262e3d1ea511d49c5c59f6236383d872dbe
 library.movies.tv.json	200	GET	/api/v1/libraries/01HMOVIES	screen=tv; input=dpad	66c842fa4c6101903f46caf478546f1993018ddfc22d68383d404dbefd373313
 like.answer.json	200	POST	/api/v1/tv/37136/like		ee268de9024a78d01763099d7129c8cbe866055040d453ecf39ed1e52d20d520
-openapi.json	200	GET	/swagger/v1/swagger.json		918218dbade45af9aa4071eb0ef47ba92a93553bcf83283a987a631e280609ea
+openapi.json	200	GET	/swagger/v1/swagger.json		3b6178e6817bdb18bacf14d37cf60d32f40015e66b1f3de00e4df8a3876114fd
 playlist.create.answer.json	200	POST	/api/v1/music/playlists		fa482d8e23f1bb9acd4b7533077a16b77131272f71f61ac8dd8f1d08d92e1f92
 playlist.create.empty-name.answer.json	422	POST	/api/v1/music/playlists		83dd8e5f36e0b8ccd92af8869caff3c7590338ecd8e594c5c3886e074e7e8734
 playlist.new.json	200	GET	/api/v1/music/playlists/new		f3d382a50deff5b8e7717753e3a175d5b723950ab31405a93ed0ddf3112c55ce

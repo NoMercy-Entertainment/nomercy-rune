@@ -69,29 +69,51 @@ internal sealed class PageConvention(RuneOptions options) : IControllerModelConv
     {
         bool isPage = controller.Attributes.OfType<PageAttribute>().Any();
 
-        // The page of all slots is only for a [Page] that has no page action of its own.
-        ActionModel? whole = controller.Actions.FirstOrDefault(action => action.ActionMethod.DeclaringType == typeof(PageController));
-        bool hasOwnPage = controller.Actions.Any(action => action != whole && PageRenderer.ReturnsPage(action.ActionMethod));
-        if (whole is not null && (!isPage || hasOwnPage))
-            controller.Actions.Remove(whole);
+        // The page of all slots and its words are only for a [Page] that does not write that action itself.
+        ActionModel? whole = Given(controller, nameof(PageController.WholePage), isPage, PageRenderer.ReturnsPage);
+        ActionModel? words = Given(controller, nameof(PageController.Translations), isPage, method => method.Name == nameof(PageController.Translations));
 
         if (!isPage)
             return;
 
-        // The page takes what its slots take (an id, "after"): MVC binds each by name, and describes it.
-        if (whole is not null && controller.Actions.Contains(whole))
-        {
-            foreach (ParameterModel wanted in controller.Actions.Where(action => PageRenderer.IsSlot(action.ActionMethod)).SelectMany(action => action.Parameters))
-            {
-                if (whole.Parameters.All(parameter => parameter.ParameterName != wanted.ParameterName))
-                    whole.Parameters.Add(new(wanted) { Action = whole });
-            }
+        foreach (ActionModel given in new[] { whole, words }.OfType<ActionModel>())
+            TakeSlotParameters(controller, given);
 
-            // The page comes before its slots in the API description, as a page action you write does.
-            controller.Actions.Remove(whole);
+        // The page comes before its slots in the API description, as a page action you write does.
+        if (whole is not null && controller.Actions.Remove(whole))
             controller.Actions.Insert(0, whole);
-        }
 
+        RouteSlots(controller);
+    }
+
+    // The action the library gives every page under this name. Gone (null) when the class is no page,
+    // or when it writes an action of that kind itself.
+    private static ActionModel? Given(ControllerModel controller, string name, bool isPage, Func<MethodInfo, bool> sameKind)
+    {
+        ActionModel? given = controller.Actions.FirstOrDefault(action => action.ActionMethod.DeclaringType == typeof(PageController) && action.ActionMethod.Name == name);
+        if (given is null)
+            return null;
+
+        bool written = controller.Actions.Any(action => action != given && sameKind(action.ActionMethod));
+        if (isPage && !written)
+            return given;
+
+        controller.Actions.Remove(given);
+        return null;
+    }
+
+    // An action the library gives takes what the slots take (an id, "after"): MVC binds each by name, and describes it.
+    private static void TakeSlotParameters(ControllerModel controller, ActionModel given)
+    {
+        foreach (ParameterModel wanted in controller.Actions.Where(action => PageRenderer.IsSlot(action.ActionMethod)).SelectMany(action => action.Parameters))
+        {
+            if (given.Parameters.All(parameter => parameter.ParameterName != wanted.ParameterName))
+                given.Parameters.Add(new(wanted) { Action = given });
+        }
+    }
+
+    private void RouteSlots(ControllerModel controller)
+    {
         foreach (ActionModel action in controller.Actions)
         {
             if (!PageRenderer.IsSlot(action.ActionMethod))
@@ -215,6 +237,44 @@ public sealed class PageRenderer(ClientInfo client)
         }
 
         return new() { Key = KeyOf(pageLink), Title = TitleOf(page), Slots = answer };
+    }
+
+    /// <summary>The words of a page: every [Words] mark, and every text of the slots as built for this request.</summary>
+    public async Task<Translations> Translations(PageController page, IDictionary<string, object?> arguments)
+    {
+        List<string> keys = [];
+
+        foreach (MethodInfo slot in SlotsOf(page))
+        {
+            // The marks count for every screen: the app asks once, and a slot can load again later.
+            keys.AddRange(slot.GetCustomAttributes<WordsAttribute>().SelectMany(words => words.Keys));
+            keys.AddRange(PageWords.OfType(PageWords.ComponentOf(slot.ReturnType)));
+
+            if (!IsForThisScreen(slot, client))
+                continue;
+
+            try
+            {
+                object? result = await Call(slot, page, arguments);
+                PageSlot built = ToSlot(result, string.Empty, slot, client: client);
+                keys.AddRange(built.Components.SelectMany(PageWords.In));
+            }
+            catch (Exception)
+            {
+                // A slot that cannot be built here (no such thing, no body) still has its marks.
+            }
+        }
+
+        IPageTexts? texts = page.HttpContext.RequestServices.GetService<IPageTexts>();
+        Dictionary<string, string> found = [];
+
+        foreach (string key in keys.Distinct())
+        {
+            if (texts?.TextOf(key, client.Language) is { } text && text != key)
+                found[key] = text;
+        }
+
+        return new() { Language = client.Language, Texts = found };
     }
 
     // /api/v1/home/continue -> /home/continue
