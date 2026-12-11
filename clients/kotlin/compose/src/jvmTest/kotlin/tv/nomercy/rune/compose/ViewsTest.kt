@@ -8,9 +8,11 @@
 
 package tv.nomercy.rune.compose
 
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -24,9 +26,13 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import tv.nomercy.rune.ClientOptions
 import tv.nomercy.rune.Clock
 import tv.nomercy.rune.ProblemKind
+import tv.nomercy.rune.ReadComponent
 import tv.nomercy.rune.TransportResponse
 import tv.nomercy.rune.createRuneClient
 import tv.nomercy.rune.compose.testing.runRuneTest
@@ -119,4 +125,43 @@ class ViewsTest {
         client = clientOf("second")
         waitUntil(5_000) { "second /home" in asked }
     }
+
+    @Test
+    fun `a component drawn again with the same props reads its abilities from them once`() = runComposeUiTest {
+        val read = Collections.synchronizedList(mutableListOf<String>())
+        val props = JsonObject(HeardProps(mapOf("id" to JsonPrimitive("/t#one"), "a11y" to json("""{"label":"One"}""")), read))
+        val still = object : Clock<Unit> {
+            override fun setInterval(handler: () -> Unit, ms: Long) {}
+
+            override fun clearInterval(handle: Unit) {}
+        }
+        val client = createRuneClient(ClientOptions({ TransportResponse(200, pageOf()) }, contract, still, CoroutineScope(Dispatchers.Unconfined)))
+        var draws by mutableStateOf(0)
+        val registry = RuneRegistry()
+
+        registry.register("TestTile") { given -> BasicText("drawn $draws", rememberAbilities(given).modifier) }
+        setContent { RuneProvider(client, registry, translate) { RuneNode(ReadComponent.Known("TestTile", props, true)) } }
+        waitForIdle()
+
+        val first = read.size
+
+        assertTrue(first > 0, "the first drawing reads the props")
+        draws++
+        waitForIdle()
+        onNodeWithText("drawn 1").assertExists()
+        assertEquals(first, read.size, "the second drawing read ${read.drop(first)}")
+    }
+}
+
+// The props of a component that note each name read from them.
+private class HeardProps(private val inner: Map<String, JsonElement>, private val read: MutableList<String>) : Map<String, JsonElement> by inner {
+    override fun get(key: String): JsonElement? {
+        read.add(key)
+
+        return inner[key]
+    }
+
+    override fun equals(other: Any?): Boolean = other is Map<*, *> && other.keys == keys
+
+    override fun hashCode(): Int = keys.hashCode()
 }

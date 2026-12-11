@@ -37,6 +37,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import tv.nomercy.rune.Accessibility
+import tv.nomercy.rune.ActionData
 import tv.nomercy.rune.FieldRule
 import tv.nomercy.rune.FocusRule
 import tv.nomercy.rune.RunResult
@@ -241,6 +242,17 @@ private val TYPING = setOf(
     RuneInputKind.Url, RuneInputKind.Password, RuneInputKind.Search, RuneInputKind.Phone, RuneInputKind.LongText,
 )
 
+// What the contract says in the props of one component: read once, and kept while the props stay the same.
+private class ReadAbilities(props: JsonObject) {
+    val id: String? = props["id"].asString()
+    val a11y: Accessibility? = Accessibility.fromJson(props["a11y"])
+    val rule: FieldRule? = FieldRule.fromJson(props["field"])
+    val focus: FocusRule? = FocusRule.fromJson(props["focus"])
+    val on: Map<String, ActionData> = onMapOf(props["on"])
+    val actions: List<UiAction> = actionsOf(props["actions"])
+    val menu: List<UiAction> = actionsOf(props["menu"])
+}
+
 // The four abilities of a component (interactions, accessibility, fields, focus) and its actions and menu, from its props.
 @Composable
 public fun rememberAbilities(props: JsonObject, options: RuneInteractionOptions = RuneInteractionOptions()): RuneAbilities {
@@ -250,16 +262,17 @@ public fun rememberAbilities(props: JsonObject, options: RuneInteractionOptions 
     val ownForm = node?.form
     val ownFocus = node?.focus
     val parentFocus = node?.parentFocus
-    val id = props["id"].asString()
-    val a11y = Accessibility.fromJson(props["a11y"])
-    val rule = FieldRule.fromJson(props["field"])
-    val focusRule = FocusRule.fromJson(props["focus"])
-    val on = onMapOf(props["on"])
+    val read = remember(props) { ReadAbilities(props) }
+    val id = read.id
+    val a11y = read.a11y
+    val rule = read.rule
+    val focusRule = read.focus
+    val on = read.on
     val disabled = a11y?.disabled == true || options.disabled
     val requester = remember { FocusRequester() }
     val translate = rune.translate
-    val actionSource = actionsOf(props["actions"])
-    val menuSource = actionsOf(props["menu"])
+    val actionSource = read.actions
+    val menuSource = read.menu
 
     val interactor = remember { Interactor(on, options, options.timers ?: rune.timers, disabled, { _, _ -> }, rune.drops) }
 
