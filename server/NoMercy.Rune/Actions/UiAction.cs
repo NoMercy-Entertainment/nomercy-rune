@@ -80,7 +80,7 @@ public static class UiActions
     {
         ApiCall call = ApiLink.Call<TController>(method, ids);
 
-        return Request(id, call.Verb, call.Address, body);
+        return Request(id: id, method: call.Verb, address: call.Address, body: body);
     }
 
     /// <summary>Call an address you got from a link: a plugin calls its own page.</summary>

@@ -29,6 +29,6 @@ public class NewListPage : PageController
     public ShopForm Details() =>
         new ShopForm()
             .WithTitle("New list")
-            .WithFields(new ShopInput(new("Name")).AsField("name", null, field => field with { Required = true, MaxLength = NameMaxLength }))
+            .WithFields(new ShopInput(new("Name")).AsField("name", value: null, field => field with { Required = true, MaxLength = NameMaxLength }))
             .WithOn(Triggers.Submit, ShopActions.CreateList());
 }

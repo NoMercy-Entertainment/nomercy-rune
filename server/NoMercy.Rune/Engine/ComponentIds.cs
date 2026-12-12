@@ -40,7 +40,7 @@ internal static class ComponentIds
                 continue;
 
             int count = seen[props.IdPart] = seen.GetValueOrDefault(props.IdPart) + 1;
-            string id = prefix + (count == 1 ? props.IdPart : $"{props.IdPart}~{count}");
+            string id = prefix + (count switch { 1 => props.IdPart, _ => $"{props.IdPart}~{count}" });
 
             props.SetId(id);
             AssignUnder(id + "/", props.Children);

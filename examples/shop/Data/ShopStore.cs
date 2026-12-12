@@ -42,7 +42,7 @@ public sealed class ShopStore
 
     public bool InWishlist(int id) => _wishlist.Contains(id);
 
-    public Product? Featured() => _featured is int id ? Find(id) : null;
+    public Product? Featured() => _featured switch { int id => Find(id), _ => null };
 
     /// <summary>The sale is over: the featured slot has nothing to show.</summary>
     public void EndSale() => _featured = null;
@@ -56,11 +56,11 @@ public sealed class ShopStore
     /// <summary>The products of one department, one part at a time. "after" is the last product the client has.</summary>
     public ProductPart Department(string departmentId, string? after)
     {
-        int start = int.TryParse(after, out int last) ? last : 0;
+        int start = true switch { _ when int.TryParse(after, out int last) => last, _ => 0 };
         List<Product> rest = [.. _products.Where(product => product.Id > start)];
         List<Product> part = [.. rest.Take(ProductsPerPart)];
 
-        return new(part, rest.Count > part.Count ? part[^1].Id.ToString() : null);
+        return new(part, (rest.Count > part.Count) switch { true => part[^1].Id.ToString(), false => null });
     }
 
     public void Like(int id, bool value)

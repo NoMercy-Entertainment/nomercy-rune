@@ -25,9 +25,11 @@ public sealed class AcceptsAttribute(params Type[] components) : Attribute
 
     /// <summary>The name on the wire of a component class.</summary>
     internal static string WireNameOf(Type type) =>
-        type.IsAbstract || !typeof(IComponent).IsAssignableFrom(type)
-            ? throw new InvalidOperationException($"[Accepts] takes components, and {type.Name} is not one.")
-            : ((IComponent)RuntimeHelpers.GetUninitializedObject(type)).Type;
+        (type.IsAbstract || !typeof(IComponent).IsAssignableFrom(type)) switch
+        {
+            true => throw new InvalidOperationException($"[Accepts] takes components, and {type.Name} is not one."),
+            false => ((IComponent)RuntimeHelpers.GetUninitializedObject(type)).Type
+        };
 
     /// <summary>The properties of a component class that name their children, with the wire names they take.</summary>
     internal static (PropertyInfo Property, IReadOnlyList<string> Names)[] RulesOf(Type parent) =>

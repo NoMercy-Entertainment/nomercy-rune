@@ -21,7 +21,7 @@ public class HostProblemsController : ControllerBase
 {
     // A problem with a type, and an extension this client does not know (RFC 9457 3.2).
     [HttpPost("conflict")]
-    public IActionResult Conflict() =>
+    public new IActionResult Conflict() =>
         Reply(
             StatusCodes.Status409Conflict,
             new

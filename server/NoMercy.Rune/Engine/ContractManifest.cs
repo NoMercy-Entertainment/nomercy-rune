@@ -124,7 +124,7 @@ public static class ContractManifest
         foreach (MethodInfo method in holder.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
         {
             if (method.GetParameters() is [{ ParameterType: var kind } word] && kind == typeof(string) && method.ReturnType == typeof(string))
-                texts.Add((string)method.Invoke(null, [$"<{word.Name}>"])!);
+                texts.Add((string)method.Invoke(obj: null, parameters: [$"<{word.Name}>"])!);
         }
 
         return texts;
@@ -189,7 +189,7 @@ public static class ContractManifest
             Type[] arguments = type.GetGenericArguments();
             bool isMap = type.GetGenericTypeDefinition() == typeof(IReadOnlyDictionary<,>);
 
-            return isMap ? $"map<{NameOf(arguments[1], shapes)}>" : $"list<{NameOf(arguments[0], shapes)}>";
+            return isMap switch { true => $"map<{NameOf(arguments[1], shapes)}>", false => $"list<{NameOf(arguments[0], shapes)}>" };
         }
 
         // First the name, then the fields: a shape can hold itself.

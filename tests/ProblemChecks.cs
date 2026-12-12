@@ -36,5 +36,9 @@ public static class ProblemChecks
     }
 
     private static (bool Ok, string Line) Check(string what, bool holds) =>
-        holds ? (true, $"problem  {what}") : (false, $"PROBLEM WRONG  {what}");
+        holds switch
+        {
+            true => (true, $"problem  {what}"),
+            false => (false, $"PROBLEM WRONG  {what}")
+        };
 }

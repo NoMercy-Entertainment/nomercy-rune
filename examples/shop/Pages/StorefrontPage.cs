@@ -43,9 +43,11 @@ public class StorefrontPage(ShopStore shop) : PageController
     [Slot("featured")]
     [UpdateOn(When.PageLoad), UpdateOn(When.Interval, FeaturedRefreshMs), UpdateOn<Catalog>]
     public ProductTile? Featured() =>
-        shop.Featured() is Product product
-            ? Tile(product).WithActions(ShopActions.Open(product), ShopActions.AddToCart(product))
-            : null;
+        shop.Featured() switch
+        {
+            Product product => Tile(product).WithActions(ShopActions.Open(product), ShopActions.AddToCart(product)),
+            _ => null
+        };
 
     [Slot("recent")]
     [UpdateOn(When.PageLoad), UpdateOn<Viewed>]
@@ -70,7 +72,7 @@ public class StorefrontPage(ShopStore shop) : PageController
     public ShopRow Saved() =>
         new ShopRow()
             .WithTitle("Your wishlist")
-            .WithItems(shop.InWishlist().Select(product => Tile(product).WithActions(ShopActions.Wishlist(product, true))));
+            .WithItems(shop.InWishlist().Select(product => Tile(product).WithActions(ShopActions.Wishlist(product, isIn: true))));
 
     private static ProductTile Tile(Product product) => new(product.Shows, Words.Verbatim(product.Name), product.Price);
 }

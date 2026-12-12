@@ -27,7 +27,7 @@ internal static class PageWords
         if (type != typeof(string) && type.GetInterfaces().Append(type).FirstOrDefault(IsList) is { } list)
             return ComponentOf(list.GetGenericArguments()[0]);
 
-        return typeof(IComponent).IsAssignableFrom(type) && !type.IsAbstract ? type : null;
+        return (typeof(IComponent).IsAssignableFrom(type) && !type.IsAbstract) switch { true => type, false => null };
     }
 
     private static bool IsList(Type type) => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IEnumerable<>);
@@ -40,7 +40,7 @@ internal static class PageWords
     internal static IEnumerable<string> In(object? built)
     {
         List<string> keys = [];
-        Walk(built, keys, new(ReferenceEqualityComparer.Instance), 0);
+        Walk(value: built, keys: keys, seen: new(ReferenceEqualityComparer.Instance), depth: 0);
 
         return keys;
     }
@@ -68,7 +68,7 @@ internal static class PageWords
         if (value is IEnumerable many)
         {
             foreach (object? one in many)
-                Walk(one is DictionaryEntry entry ? entry.Value : one, keys, seen, depth + 1);
+                Walk(value: one switch { DictionaryEntry entry => entry.Value, _ => one }, keys: keys, seen: seen, depth: depth + 1);
             return;
         }
 
@@ -88,7 +88,7 @@ internal static class PageWords
                 continue;
             }
 
-            Walk(held, keys, seen, depth + 1);
+            Walk(value: held, keys: keys, seen: seen, depth: depth + 1);
         }
     }
 

@@ -34,9 +34,9 @@ public static class ShopActions
     /// <summary>A like, as a toggle: liked, it runs the unlike.</summary>
     public static UiAction Like(Product product, bool isLiked) =>
         UiActions
-            .Request<ProductPage>("like", nameof(ProductPage.Like), new { value = true }, product.Id)
+            .Request<ProductPage>(id: "like", method: nameof(ProductPage.Like), body: new { value = true }, product.Id)
             .WithTitle("Add to favorites")
-            .AsToggle(isLiked, UiActions.Request<ProductPage>("unlike", nameof(ProductPage.Like), new { value = false }, product.Id));
+            .AsToggle(isLiked, UiActions.Request<ProductPage>(id: "unlike", method: nameof(ProductPage.Like), body: new { value = false }, product.Id));
 
     /// <summary>Takes a product out of the recently viewed row. The user says yes first.</summary>
     public static UiAction ForgetViewed(Product product) =>
@@ -49,16 +49,16 @@ public static class ShopActions
     /// <summary>A wishlist toggle: in the wishlist, it runs the remove.</summary>
     public static UiAction Wishlist(Product product, bool isIn) =>
         UiActions
-            .Request<WishlistController>("add_to_wishlist", nameof(WishlistController.Add), null, product.Id)
+            .Request<WishlistController>(id: "add_to_wishlist", method: nameof(WishlistController.Add), body: null, product.Id)
             .WithTitle("Add to wishlist")
-            .AsToggle(isIn, UiActions.Request<WishlistController>("remove_from_wishlist", nameof(WishlistController.Remove), null, product.Id));
+            .AsToggle(isIn, UiActions.Request<WishlistController>(id: "remove_from_wishlist", method: nameof(WishlistController.Remove), body: null, product.Id));
 
     public static UiAction AddToCart(Product product) =>
-        UiActions.Request<CartPage>("add_to_cart", nameof(CartPage.Add), null, product.Id).WithTitle("Add to cart").Primary();
+        UiActions.Request<CartPage>(id: "add_to_cart", method: nameof(CartPage.Add), body: null, product.Id).WithTitle("Add to cart").Primary();
 
     public static UiAction RemoveFromCart(Product product) =>
         UiActions
-            .Request<CartPage>("remove_from_cart", nameof(CartPage.Remove), null, product.Id)
+            .Request<CartPage>(id: "remove_from_cart", method: nameof(CartPage.Remove), body: null, product.Id)
             .WithTitle("Remove from cart")
             .Destructive();
 

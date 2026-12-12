@@ -134,7 +134,11 @@ public enum When
 public sealed class UpdateOnAttribute(When when, int intervalMs = 0) : Attribute, IUpdateRule
 {
     public UpdateRule Rule =>
-        when == When.Interval ? new() { When = "interval", IntervalMs = intervalMs } : new() { When = "pageLoad" };
+        when switch
+        {
+            When.Interval => new() { When = "interval", IntervalMs = intervalMs },
+            _ => new() { When = "pageLoad" }
+        };
 }
 
 /// <summary>

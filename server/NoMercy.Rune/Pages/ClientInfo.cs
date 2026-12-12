@@ -96,7 +96,7 @@ public sealed class ClientInfoReader(IAccountPermissions permissions, IEnumerabl
     // No header: the first old-client reader that gives a device wins. None: a desktop with a pointer.
     private Device ReadDevice(HttpRequest request)
     {
-        if (!request.Headers.TryGetValue(DeviceHeader, out var header))
+        if (!request.Headers.TryGetValue(DeviceHeader, out Microsoft.Extensions.Primitives.StringValues header))
             return oldClients.Select(reader => reader.Read(request)).OfType<Device>().FirstOrDefault() ?? new(Screen.Desktop, Input.Pointer, NoAbilities);
 
         Dictionary<string, string> fields = ParseFields(header.ToString());
@@ -110,8 +110,13 @@ public sealed class ClientInfoReader(IAccountPermissions permissions, IEnumerabl
 
     // A newer app may send a word this server does not know yet: the page still answers, for the default.
     private static T WordOr<T>(string? word, T otherwise)
-        where T : struct, Enum =>
-        word is { Length: > 0 } && char.IsLetter(word[0]) && Enum.TryParse(word, ignoreCase: true, out T known) && Enum.IsDefined(known) ? known : otherwise;
+        where T : struct, Enum
+    {
+        if (word is { Length: > 0 } && char.IsLetter(word[0]) && Enum.TryParse(word, ignoreCase: true, out T known) && Enum.IsDefined(known))
+            return known;
+
+        return otherwise;
+    }
 
     private static string ReadLanguage(HttpRequest request) =>
         request.Headers.AcceptLanguage.FirstOrDefault()?.Split('_', '-', ',').FirstOrDefault() ?? "en";

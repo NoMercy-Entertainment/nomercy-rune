@@ -56,7 +56,7 @@ builder.Services
 
 // What a host gives the engine: a route version, a signed-in user, permissions and a socket.
 builder.Services.Configure<RouteOptions>(routes => routes.ConstraintMap["apiVersion"] = typeof(AnyVersion));
-builder.Services.AddAuthentication("Test").AddScheme<AuthenticationSchemeOptions, TestAuth>("Test", null);
+builder.Services.AddAuthentication("Test").AddScheme<AuthenticationSchemeOptions, TestAuth>("Test", configureOptions: null);
 builder.Services.AddSingleton<IAccountPermissions, TestPermissions>();
 builder.Services.AddSingleton<RecordingPublisher>();
 builder.Services.AddSingleton<IChangePublisher>(services => services.GetRequiredService<RecordingPublisher>());
@@ -112,24 +112,24 @@ async Task Save(string file, HttpMethod method, string path, string? device = nu
     HttpResponseMessage response = await http.SendAsync(request);
     string text = await response.Content.ReadAsStringAsync();
     // Always "\n": a saved answer has the same bytes on Windows and on Linux.
-    string pretty = text.Length > 0 ? JToken.Parse(text).ToString(Formatting.Indented).ReplaceLineEndings("\n") : "";
+    string pretty = (text.Length > 0) switch { true => JToken.Parse(text).ToString(Formatting.Indented).ReplaceLineEndings("\n"), false => "" };
 
     await File.WriteAllTextAsync(Path.Combine(output, file), pretty + "\n");
-    Console.WriteLine($"{(int)response.StatusCode} {method.Method} {path}{(device is null ? "" : $"  [{device}]")} -> {file} ({pretty.Length} chars)");
+    Console.WriteLine($"{(int)response.StatusCode} {method.Method} {path}{(device switch { null => "", _ => $"  [{device}]" })} -> {file} ({pretty.Length} chars)");
 }
 
 // The navigation checks who may open a page. Harness page, moderators only.
 Directory.CreateDirectory(Path.Combine(output, "probe"));
 await Save("probe/probe.user.json", HttpMethod.Get, "/api/v1/probe");
-await Save("probe/probe.moderator.json", HttpMethod.Get, "/api/v1/probe", moderator: true);
+await Save(file: "probe/probe.moderator.json", method: HttpMethod.Get, path: "/api/v1/probe", moderator: true);
 
 // Errors as a host sends them: a problem with a type and an extension, a validation problem, and one that is no problem.
-await Save("host.conflict.json", HttpMethod.Post, "/api/v1/host/conflict", body: """{"name":"Road trip"}""");
-await Save("host.validation.json", HttpMethod.Post, "/api/v1/host/validation", body: """{"name":" "}""");
-await Save("host.not-a-problem.json", HttpMethod.Post, "/api/v1/host/not-a-problem", body: """{"name":"Road trip"}""");
+await Save(file: "host.conflict.json", method: HttpMethod.Post, path: "/api/v1/host/conflict", body: """{"name":"Road trip"}""");
+await Save(file: "host.validation.json", method: HttpMethod.Post, path: "/api/v1/host/validation", body: """{"name":" "}""");
+await Save(file: "host.not-a-problem.json", method: HttpMethod.Post, path: "/api/v1/host/not-a-problem", body: """{"name":"Road trip"}""");
 
 // The texts of the host, per language. The app asks once and fills every text itself.
-await Save("translations.nl.json", HttpMethod.Get, "/api/v1/translations", language: "nl-NL");
+await Save(file: "translations.nl.json", method: HttpMethod.Get, path: "/api/v1/translations", language: "nl-NL");
 await Save("translations.en.json", HttpMethod.Get, "/api/v1/translations");
 
 // The abilities of every component, on plain test components: the page, and each slot asked alone.
@@ -140,20 +140,20 @@ foreach (string slot in new[] { "interactions", "accessibility", "focus", "field
 // The example shop: every ability on pages that any project could write.
 const string tv = "screen=tv; input=dpad";
 await Save("shop.json", HttpMethod.Get, "/api/v1/shop");
-await Save("shop.tv.json", HttpMethod.Get, "/api/v1/shop", device: tv);
+await Save(file: "shop.tv.json", method: HttpMethod.Get, path: "/api/v1/shop", device: tv);
 await Save("shop.featured.json", HttpMethod.Get, "/api/v1/shop/featured");
 await Save("shop.departments.json", HttpMethod.Get, "/api/v1/shop/departments");
 await Save("shop.recent.before.json", HttpMethod.Get, "/api/v1/shop/recent");
 
 // One thing changes: a like. The slots that show it are asked again.
-await Save("shop.like.answer.json", HttpMethod.Post, "/api/v1/products/2/like", body: """{"value":true}""");
+await Save(file: "shop.like.answer.json", method: HttpMethod.Post, path: "/api/v1/products/2/like", body: """{"value":true}""");
 await Save("shop.recent.after-like.json", HttpMethod.Get, "/api/v1/shop/recent");
-await Save("shop.unlike.answer.json", HttpMethod.Post, "/api/v1/products/2/like", body: """{"value":false}""");
+await Save(file: "shop.unlike.answer.json", method: HttpMethod.Post, path: "/api/v1/products/2/like", body: """{"value":false}""");
 
 // A tile leaves the recently viewed row; the last one empties it.
-await Save("shop.recent-remove.answer.json", HttpMethod.Delete, "/api/v1/shop/viewed", body: """{"id":"1"}""");
+await Save(file: "shop.recent-remove.answer.json", method: HttpMethod.Delete, path: "/api/v1/shop/viewed", body: """{"id":"1"}""");
 await Save("shop.recent.after.json", HttpMethod.Get, "/api/v1/shop/recent");
-await Save("shop.recent-remove.last.answer.json", HttpMethod.Delete, "/api/v1/shop/viewed", body: """{"id":"2"}""");
+await Save(file: "shop.recent-remove.last.answer.json", method: HttpMethod.Delete, path: "/api/v1/shop/viewed", body: """{"id":"2"}""");
 await Save("shop.recent.empty.json", HttpMethod.Get, "/api/v1/shop/recent");
 
 // The sale ends: the featured slot has nothing to show.
@@ -174,8 +174,8 @@ await Save("shop.department.Products.next.json", HttpMethod.Get, "/api/v1/depart
 
 // A form and its write: first no name, then a good one.
 await Save("shop.lists.new.json", HttpMethod.Get, "/api/v1/lists/new");
-await Save("shop.lists.create.empty-name.answer.json", HttpMethod.Post, "/api/v1/lists", body: """{"name":" "}""");
-await Save("shop.lists.create.answer.json", HttpMethod.Post, "/api/v1/lists", body: """{"name":"Weekend"}""");
+await Save(file: "shop.lists.create.empty-name.answer.json", method: HttpMethod.Post, path: "/api/v1/lists", body: """{"name":" "}""");
+await Save(file: "shop.lists.create.answer.json", method: HttpMethod.Post, path: "/api/v1/lists", body: """{"name":"Weekend"}""");
 
 // What the engine must refuse. One that is not refused stops the run with an error.
 List<(bool Ok, string Line)> refusals = [.. Rune.Tests.Refusals.Run(), .. Rune.Tests.ProblemChecks.Run()];

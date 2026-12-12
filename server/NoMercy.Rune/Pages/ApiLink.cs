@@ -59,6 +59,6 @@ public static class ApiLink
         IEnumerable<string> parts = route.Split('/', StringSplitOptions.RemoveEmptyEntries).SkipWhile(part => part is "api" || part.StartsWith("v{"));
 
         int next = 0;
-        return "/" + string.Join('/', parts.Select(part => part.StartsWith('{') ? ids[next++].ToString() : part));
+        return "/" + string.Join('/', parts.Select(part => part.StartsWith('{') switch { true => ids[next++].ToString(), false => part }));
     }
 }

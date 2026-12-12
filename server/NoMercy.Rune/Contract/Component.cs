@@ -172,7 +172,7 @@ public abstract class Component<TSelf> : IComponent, IHasId
         With(() =>
         {
             FieldRule field = new() { Name = name, Value = value };
-            Field = rules is null ? field : rules(field).Checked();
+            Field = rules switch { null => field, _ => rules(field).Checked() };
         });
 
     // ---- 3. THE DEFAULTS a component can give ----
@@ -200,7 +200,7 @@ public abstract class Component<TSelf> : IComponent, IHasId
     private bool _leftOut;
     private string? _name;
 
-    string IHasId.IdPart => _name ?? (IdName is { } name ? $"{Type}:{name}" : Type);
+    string IHasId.IdPart => _name ?? (IdName switch { { } name => $"{Type}:{name}", _ => Type });
 
     IEnumerable<ComponentData> IHasId.Children => Children;
 
@@ -253,5 +253,9 @@ public abstract class Component<TSelf> : IComponent, IHasId
     }
 
     private static IReadOnlyList<UiAction>? NullWhenEmpty(IEnumerable<UiAction> actions) =>
-        actions.ToList() is { Count: > 0 } list ? list : null;
+        actions.ToList() switch
+        {
+            { Count: > 0 } list => list,
+            _ => null
+        };
 }

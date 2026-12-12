@@ -28,17 +28,17 @@ public class ProductPage(ShopStore shop) : PageController
     {
         shop.Like(id, body.Value);
 
-        return body.Value
-            ? Updated("Added to favorites", $"product/{id}")
-            : Updated("Removed from favorites", $"product/{id}");
+        return body.Value switch { true => Updated("Added to favorites", $"product/{id}"), false => Updated("Removed from favorites", $"product/{id}") };
     }
 
     [Slot]
     [UpdateOn<Catalog>, UpdateOn<Wishlist>, UpdateOn<Cart>]
     public ProductTile? Details(int id) =>
-        shop.Find(id) is Product product
-            ? new ProductTile(product.Shows, Words.Verbatim(product.Name), product.Price)
+        shop.Find(id) switch
+        {
+            Product product => new ProductTile(product.Shows, Words.Verbatim(product.Name), product.Price)
                 .WithActions(ShopActions.AddToCart(product), ShopActions.Wishlist(product, shop.InWishlist(product.Id)))
-                .WithMenu(ShopActions.Like(product, shop.IsLiked(product.Id)))
-            : null;
+                .WithMenu(ShopActions.Like(product, shop.IsLiked(product.Id))),
+            _ => null
+        };
 }

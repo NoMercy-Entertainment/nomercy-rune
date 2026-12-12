@@ -83,7 +83,7 @@ public class AbilitiesPage : PageController
     public IComponent[] FocusRules() =>
     [
         Group(
-                "Focus group",
+                title: "Focus group",
                 Tile("item/1", "First tile").Focusable().AsFocusEntry(),
                 Tile("item/2", "Second tile").Focusable().WithFocus(focus => focus with { Order = 2 }),
                 Tile("item/3", "Third tile").Focusable()
@@ -102,7 +102,7 @@ public class AbilitiesPage : PageController
     public IComponent[] Fields() =>
     [
         Group(
-                "Fields",
+                title: "Fields",
                 Input("Name")
                     .AsField(
                         "name",
@@ -137,11 +137,11 @@ public class AbilitiesPage : PageController
                 Input("Color").AsField("color", "#336699", field => field with { Type = FieldTypes.Color }),
                 Input("Email").AsField("email", "name@example.com", field => field with { Type = FieldTypes.Email }),
                 Input("Website").AsField("website", "https://example.com/", field => field with { Type = FieldTypes.Url }),
-                Input("Secret").AsField("secret", null, field => field with { Type = FieldTypes.Password }),
+                Input("Secret").AsField("secret", value: null, field => field with { Type = FieldTypes.Password }),
                 Input("Find").AsField("find", "road", field => field with { Type = FieldTypes.Search }),
                 Input("Phone").AsField("phone", "+1 555 0100", field => field with { Type = FieldTypes.Phone }),
                 Input("Enabled")
-                    .AsField("enabled", true, field => field with { Type = FieldTypes.Toggle })
+                    .AsField("enabled", value: true, field => field with { Type = FieldTypes.Toggle })
                     .WithRole(Roles.Checkbox)
                     .WithA11y(a11y => a11y with { Checked = true }),
                 Input("Pick")
@@ -160,7 +160,7 @@ public class AbilitiesPage : PageController
                             ],
                         }
                     ),
-                Input("Upload").AsField("upload", null, field => field with { Type = FieldTypes.File, Accept = "image/*" }),
+                Input("Upload").AsField("upload", value: null, field => field with { Type = FieldTypes.File, Accept = "image/*" }),
                 Input("Volume").AsField("volume", 5, field => field with { Type = FieldTypes.Range, Min = 0, Max = 10, Step = 1 }),
                 Input("Notes").AsField("notes", "First line", field => field with { Type = FieldTypes.LongText })
             )
@@ -190,7 +190,7 @@ public class AbilitiesPage : PageController
 
     private static UiAction Delete() =>
         UiActions
-            .Request<AbilitiesPage>("delete", nameof(Remove), null, "1")
+            .Request<AbilitiesPage>(id: "delete", method: nameof(Remove), body: null, "1")
             .WithTitle("Remove from favorites")
             .Destructive()
             .WithKey("delete");
