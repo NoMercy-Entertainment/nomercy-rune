@@ -27,7 +27,10 @@ internal static class PageWords
         if (type != typeof(string) && type.GetInterfaces().Append(type).FirstOrDefault(IsList) is { } list)
             return ComponentOf(list.GetGenericArguments()[0]);
 
-        return (typeof(IComponent).IsAssignableFrom(type) && !type.IsAbstract) switch { true => type, false => null };
+        if (typeof(IComponent).IsAssignableFrom(type) && !type.IsAbstract)
+            return type;
+
+        return null;
     }
 
     private static bool IsList(Type type) => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IEnumerable<>);

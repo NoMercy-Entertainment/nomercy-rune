@@ -122,7 +122,11 @@ internal sealed class PageConvention(RuneOptions options) : IControllerModelConv
             string? own = action.Attributes.OfType<SlotAttribute>().FirstOrDefault()?.Address;
 
             // "/shelves/latest" is a full address. Anything else comes after the page route.
-            string route = (own is not null && own.StartsWith('/')) switch { true => "/api/v{version:apiVersion}" + own, false => own ?? action.ActionName };
+            string route = own switch
+            {
+                not null when own.StartsWith('/') => "/api/v{version:apiVersion}" + own,
+                _ => own ?? action.ActionName
+            };
 
             if (!options.DescribeSlots)
                 action.ApiExplorer.IsVisible = false;
@@ -160,21 +164,16 @@ internal sealed class PageFilter : IAsyncActionFilter
         MethodInfo? method = (context.ActionDescriptor as ControllerActionDescriptor)?.MethodInfo;
         bool askedAlone = method is not null && PageRenderer.IsSlot(method);
         string link = PageRenderer.LinkOf(context.HttpContext);
-        ClientInfo? client = askedAlone switch { true => context.HttpContext.RequestServices.GetRequiredService<ClientInfo>(), false => null };
+        ClientInfo? client = null;
 
         if (askedAlone)
         {
-            // By a screen it is not for: the method does not run. The answer is the empty slot.
-            if (!PageRenderer.IsForThisScreen(method!, client!))
-            {
-                context.Result = new OkObjectResult(PageRenderer.ToSlot(result: null, link: link, method: method!, body: PageRenderer.BodyOf(method!, context.ActionArguments)));
-                return;
-            }
+            client = context.HttpContext.RequestServices.GetRequiredService<ClientInfo>();
+            IActionResult? refused = await RefusalOf(context, method!, client, link);
 
-            // On a page about a thing that does not exist: 404, the same as the page itself.
-            if (await PageRenderer.PageIsMissing(context.Controller, method!, context.ActionArguments))
+            if (refused is not null)
             {
-                context.Result = PageRenderer.NotFound();
+                context.Result = refused;
                 return;
             }
         }
@@ -190,12 +189,34 @@ internal sealed class PageFilter : IAsyncActionFilter
         }
 
         // A slot that was asked for alone answers as a slot.
-        if (!askedAlone || done.Result is not ObjectResult answer || answer.Value is PageSlot)
+        if (askedAlone)
+            AnswerAsSlot(done, context.ActionArguments, method!, link, client);
+    }
+
+    // By a screen it is not for, the method does not run: the answer is the empty slot.
+    // On a page about a thing that does not exist: 404, the same as the page itself.
+    private static async Task<IActionResult?> RefusalOf(ActionExecutingContext context, MethodInfo method, ClientInfo client, string link)
+    {
+        if (!PageRenderer.IsForThisScreen(method, client))
+            return new OkObjectResult(PageRenderer.ToSlot(result: null, link: link, method: method, body: PageRenderer.BodyOf(method, context.ActionArguments)));
+
+        if (await PageRenderer.PageIsMissing(context.Controller, method, context.ActionArguments))
+            return PageRenderer.NotFound();
+
+        return null;
+    }
+
+    private static void AnswerAsSlot(ActionExecutedContext done, IDictionary<string, object?> arguments, MethodInfo method, string link, ClientInfo? client)
+    {
+        if (done.Result is not ObjectResult answer || answer.Value is PageSlot)
             return;
 
-        PageSlot slot = PageRenderer.ToSlot(result: answer.Value, link: link, method: method!, body: PageRenderer.BodyOf(method!, context.ActionArguments), client: client);
+        PageSlot slot = PageRenderer.ToSlot(result: answer.Value, link: link, method: method, body: PageRenderer.BodyOf(method, arguments), client: client);
 
-        done.Result = PageRenderer.IsMissing(slot, method!) switch { true => PageRenderer.NotFound(), false => new OkObjectResult(slot) };
+        if (PageRenderer.IsMissing(slot, method))
+            done.Result = PageRenderer.NotFound();
+        else
+            done.Result = new OkObjectResult(slot);
     }
 }
 
@@ -323,7 +344,10 @@ public sealed class PageRenderer(ClientInfo client)
             return null;
 
         string link = "/" + string.Join('/', http.Request.Path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries).Skip(2));
-        object? result = IsForThisScreen(slot, client) switch { true => await Call(slot, page, NoArguments), false => null };
+        object? result = null;
+
+        if (IsForThisScreen(slot, client))
+            result = await Call(slot, page, NoArguments);
 
         return ToSlot(result: result, link: link, method: slot, client: client) with { Plugin = plugin };
     }
@@ -339,7 +363,11 @@ public sealed class PageRenderer(ClientInfo client)
     {
         string? address = method.GetCustomAttribute<SlotAttribute>()?.Address;
 
-        return (address is not null && address.StartsWith('/')) switch { true => address, false => $"{pageLink}/{address ?? method.Name}" };
+        return address switch
+        {
+            not null when address.StartsWith('/') => address,
+            _ => $"{pageLink}/{address ?? method.Name}"
+        };
     }
 
     // /home/continue -> ["home", "continue"]
@@ -444,8 +472,12 @@ public sealed class PageRenderer(ClientInfo client)
         // A list with more to come gets the address of its next part: this slot, after its last item.
         foreach (IHasNext list in components.Select(component => component.Props).OfType<IHasNext>())
         {
-            if (list.After is { } after)
-                list.SetNext(new($"{link}{(link.Contains('?') switch { true => '&', false => '?' })}after={Uri.EscapeDataString(after)}", UriKind.Relative));
+            if (list.After is not { } after)
+                continue;
+
+            char joiner = link.Contains('?') switch { true => '&', false => '?' };
+
+            list.SetNext(new($"{link}{joiner}after={Uri.EscapeDataString(after)}", UriKind.Relative));
         }
 
         return new()
