@@ -1,0 +1,64 @@
+{
+  "key": [
+    "lists",
+    "new"
+  ],
+  "title": {
+    "key": "New list"
+  },
+  "slots": [
+    {
+      "key": [
+        "lists",
+        "new",
+        "Details"
+      ],
+      "link": "/lists/new/Details",
+      "update": [
+        {
+          "when": "changed",
+          "data": "ShoppingList"
+        }
+      ],
+      "components": [
+        {
+          "component": "ShopForm",
+          "props": {
+            "title": {
+              "key": "New list"
+            },
+            "fields": [
+              {
+                "component": "ShopInput",
+                "props": {
+                  "title": {
+                    "key": "Name"
+                  },
+                  "id": "/lists/new/Details#ShopForm/ShopInput",
+                  "field": {
+                    "name": "name",
+                    "required": true,
+                    "maxLength": 100
+                  }
+                }
+              }
+            ],
+            "id": "/lists/new/Details#ShopForm",
+            "on": {
+              "submit": {
+                "kind": "request",
+                "target": "/lists",
+                "method": "POST"
+              }
+            },
+            "a11y": {
+              "label": {
+                "key": "New list"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

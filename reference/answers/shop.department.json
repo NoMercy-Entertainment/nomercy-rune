@@ -1,0 +1,540 @@
+{
+  "key": [
+    "departments",
+    "garden"
+  ],
+  "title": {
+    "key": "Department"
+  },
+  "slots": [
+    {
+      "key": [
+        "departments",
+        "garden",
+        "Products"
+      ],
+      "link": "/departments/garden/Products",
+      "update": [
+        {
+          "when": "changed",
+          "data": "Catalog"
+        }
+      ],
+      "components": [
+        {
+          "component": "ShopRow",
+          "props": {
+            "items": [
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 01",
+                  "price": "3.50",
+                  "shows": "product/1",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/1",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/1"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 02",
+                  "price": "4.50",
+                  "shows": "product/2",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/2",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/2"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 03",
+                  "price": "5.50",
+                  "shows": "product/3",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/3",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/3"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 04",
+                  "price": "6.50",
+                  "shows": "product/4",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/4",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/4"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 05",
+                  "price": "7.50",
+                  "shows": "product/5",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/5",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/5"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 06",
+                  "price": "8.50",
+                  "shows": "product/6",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/6",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/6"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 07",
+                  "price": "9.50",
+                  "shows": "product/7",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/7",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/7"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 08",
+                  "price": "10.50",
+                  "shows": "product/8",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/8",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/8"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 09",
+                  "price": "11.50",
+                  "shows": "product/9",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/9",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/9"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 10",
+                  "price": "12.50",
+                  "shows": "product/10",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/10",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/10"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 11",
+                  "price": "13.50",
+                  "shows": "product/11",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/11",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/11"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 12",
+                  "price": "14.50",
+                  "shows": "product/12",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/12",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/12"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 13",
+                  "price": "15.50",
+                  "shows": "product/13",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/13",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/13"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 14",
+                  "price": "16.50",
+                  "shows": "product/14",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/14",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/14"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 15",
+                  "price": "17.50",
+                  "shows": "product/15",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/15",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/15"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 16",
+                  "price": "18.50",
+                  "shows": "product/16",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/16",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/16"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 17",
+                  "price": "19.50",
+                  "shows": "product/17",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/17",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/17"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 18",
+                  "price": "20.50",
+                  "shows": "product/18",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/18",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/18"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 19",
+                  "price": "21.50",
+                  "shows": "product/19",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/19",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/19"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 20",
+                  "price": "22.50",
+                  "shows": "product/20",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/20",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/20"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 21",
+                  "price": "23.50",
+                  "shows": "product/21",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/21",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/21"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 22",
+                  "price": "24.50",
+                  "shows": "product/22",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/22",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/22"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 23",
+                  "price": "25.50",
+                  "shows": "product/23",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/23",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/23"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 24",
+                  "price": "26.50",
+                  "shows": "product/24",
+                  "id": "/departments/garden/Products#ShopRow/ProductTile:product/24",
+                  "actions": [
+                    {
+                      "id": "open",
+                      "title": {
+                        "key": "Open"
+                      },
+                      "action": {
+                        "kind": "navigate",
+                        "target": "/products/24"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "next": "/departments/garden/Products?after=24",
+            "id": "/departments/garden/Products#ShopRow"
+          }
+        }
+      ]
+    }
+  ]
+}

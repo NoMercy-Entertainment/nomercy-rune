@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "message": {
+    "key": "List created"
+  },
+  "change": {
+    "changed": [
+      "ShoppingList"
+    ]
+  }
+}

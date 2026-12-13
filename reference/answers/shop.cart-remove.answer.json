@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "message": {
+    "key": "Removed from cart"
+  },
+  "change": {
+    "removed": [
+      {
+        "shows": "product/4",
+        "data": "Cart"
+      }
+    ]
+  }
+}

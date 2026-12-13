@@ -1,0 +1,13 @@
+{
+  "title": "Unprocessable Entity",
+  "status": 422,
+  "detail": "The list was not created",
+  "instance": "/api/v1/lists",
+  "traceId": "rune-dev-trace",
+  "errors": [
+    {
+      "detail": "Give the list a name",
+      "pointer": "#/name"
+    }
+  ]
+}

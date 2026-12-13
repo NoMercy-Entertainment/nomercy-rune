@@ -1,0 +1,54 @@
+{
+  "key": [
+    "shop",
+    "wishlist"
+  ],
+  "link": "/shop/wishlist",
+  "update": [
+    {
+      "when": "changed",
+      "data": "Wishlist"
+    }
+  ],
+  "components": [
+    {
+      "component": "ShopRow",
+      "props": {
+        "title": {
+          "key": "Your wishlist"
+        },
+        "items": [
+          {
+            "component": "ProductTile",
+            "props": {
+              "title": "Product 02",
+              "price": "4.50",
+              "shows": "product/2",
+              "id": "/shop/wishlist#ShopRow/ProductTile:product/2",
+              "actions": [
+                {
+                  "id": "add_to_wishlist",
+                  "title": {
+                    "key": "Add to wishlist"
+                  },
+                  "action": {
+                    "kind": "request",
+                    "target": "/wishlist/2",
+                    "method": "POST"
+                  },
+                  "isOn": true,
+                  "undo": {
+                    "kind": "request",
+                    "target": "/wishlist/2",
+                    "method": "DELETE"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "id": "/shop/wishlist#ShopRow"
+      }
+    }
+  ]
+}

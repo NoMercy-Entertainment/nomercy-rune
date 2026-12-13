@@ -1,0 +1,82 @@
+{
+  "key": [
+    "cart"
+  ],
+  "title": {
+    "key": "Cart"
+  },
+  "slots": [
+    {
+      "key": [
+        "cart",
+        "Items"
+      ],
+      "link": "/cart/Items",
+      "update": [
+        {
+          "when": "changed",
+          "data": "Cart"
+        }
+      ],
+      "components": [
+        {
+          "component": "ShopRow",
+          "props": {
+            "title": {
+              "key": "Your cart"
+            },
+            "items": [
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 04",
+                  "price": "6.50",
+                  "shows": "product/4",
+                  "id": "/cart/Items#ShopRow/ProductTile:product/4",
+                  "menu": [
+                    {
+                      "id": "remove_from_cart",
+                      "title": {
+                        "key": "Remove from cart"
+                      },
+                      "isDestructive": true,
+                      "action": {
+                        "kind": "request",
+                        "target": "/cart/4",
+                        "method": "DELETE"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "ProductTile",
+                "props": {
+                  "title": "Product 05",
+                  "price": "7.50",
+                  "shows": "product/5",
+                  "id": "/cart/Items#ShopRow/ProductTile:product/5",
+                  "menu": [
+                    {
+                      "id": "remove_from_cart",
+                      "title": {
+                        "key": "Remove from cart"
+                      },
+                      "isDestructive": true,
+                      "action": {
+                        "kind": "request",
+                        "target": "/cart/5",
+                        "method": "DELETE"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "id": "/cart/Items#ShopRow"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+// -----------------------------------------------------------------------------
+//  Copyright (c) NoMercy Entertainment
+//
+//  Licensed under the Apache License, Version 2.0. See LICENSE for details.
+//
+//  SPDX-License-Identifier: Apache-2.0
+// -----------------------------------------------------------------------------
+
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
+
+namespace NoMercy.Rune;
+
+// ClientInfo: everything the server knows about the app that asks.
+// It is built once per request, from the request only. It holds no data from the database.
+//
+//   ClientInfo.Account    who is signed in, and what they may do  (the token and the user's flags)
+//   ClientInfo.Device     what the app runs on, and what it can do (the app says so in a header)
+//   ClientInfo.Language   the language of the app                  (the Accept-Language header)
+//   ClientInfo.Country    the country, for age ratings             (the "country" header)
+//
+// A page controller reads it as a property. A service of the same request gets it injected.
+
+public sealed record ClientInfo(Account Account, Device Device, string Language, string Country);
+
+/// <summary>Who is signed in: the token subject as text ("" when nobody is), and the app's own permission names.</summary>
+public sealed record Account(string Id, IReadOnlySet<string> Permissions)
+{
+    /// <summary>May this account do this?</summary>
+    public bool Can(string permission) => Permissions.Contains(permission);
+}
+
+/// <summary>What the app runs on. The app says this about itself. It decides looks, never access.</summary>
+public sealed record Device(Screen Screen, Input Input, IReadOnlySet<string> Abilities)
+{
+    /// <summary>Is this device able to do this? For example "hdr" or "picture_in_picture".</summary>
+    public bool Supports(string ability) => Abilities.Contains(ability);
+}
+
+public enum Screen
+{
+    Phone,
+    Tablet,
+    Desktop,
+    Tv,
+    Cast,
+}
+
+public enum Input
+{
+    Touch,
+    Pointer,
+    Dpad,
+    None, // A cast receiver: the sender holds the remote.
+}
+
+/// <summary>What the app tells the library about a signed-in user: the names of what that user may do.</summary>
+public interface IAccountPermissions
+{
+    IReadOnlySet<string> For(ClaimsPrincipal user);
+}
+
+/// <summary>For an app with clients that do not send the device header yet. It reads the device from the request in the app's old way.
+/// QueryKeys: the query keys it reads; they are not part of a slot address.</summary>
+public interface IOldClientDevice
+{
+    Device? Read(HttpRequest request);
+
+    IReadOnlySet<string> QueryKeys { get; }
+}
+
+/// <summary>Builds the ClientInfo of a request. Behind the scenes.</summary>
+public sealed class ClientInfoReader(IAccountPermissions permissions, IEnumerable<IOldClientDevice> oldClients)
+{
+    // The app sends this header with every request:
+    //   Rune-Device: screen=tv; input=dpad; abilities=hdr,picture_in_picture
+    public const string DeviceHeader = "Rune-Device";
+
+    public ClientInfo Read(HttpContext http)
+    {
+        return new(
+            Account: ReadAccount(http.User),
+            Device: ReadDevice(http.Request),
+            Language: ReadLanguage(http.Request),
+            Country: ReadCountry(http.Request)
+        );
+    }
+
+    private Account ReadAccount(ClaimsPrincipal user)
+    {
+        string id = user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+
+        return new(id, permissions.For(user));
+    }
+
+    // No header: the first old-client reader that gives a device wins. None: a desktop with a pointer.
+    private Device ReadDevice(HttpRequest request)
+    {
+        if (!request.Headers.TryGetValue(DeviceHeader, out Microsoft.Extensions.Primitives.StringValues header))
+            return oldClients.Select(reader => reader.Read(request)).OfType<Device>().FirstOrDefault() ?? new(Screen.Desktop, Input.Pointer, NoAbilities);
+
+        Dictionary<string, string> fields = ParseFields(header.ToString());
+
+        Screen screen = WordOr(fields.GetValueOrDefault("screen"), Screen.Desktop);
+        Input input = WordOr(fields.GetValueOrDefault("input"), Input.Pointer);
+        HashSet<string> abilities = [.. fields.GetValueOrDefault("abilities", "").Split(',', StringSplitOptions.RemoveEmptyEntries)];
+
+        return new(screen, input, abilities);
+    }
+
+    // A newer app may send a word this server does not know yet: the page still answers, for the default.
+    private static T WordOr<T>(string? word, T otherwise)
+        where T : struct, Enum
+    {
+        if (word is { Length: > 0 } && char.IsLetter(word[0]) && Enum.TryParse(word, ignoreCase: true, out T known) && Enum.IsDefined(known))
+            return known;
+
+        return otherwise;
+    }
+
+    private static string ReadLanguage(HttpRequest request) =>
+        request.Headers.AcceptLanguage.FirstOrDefault()?.Split('_', '-', ',').FirstOrDefault() ?? "en";
+
+    private static string ReadCountry(HttpRequest request) => request.Headers["country"].FirstOrDefault() ?? "US";
+
+    private static readonly HashSet<string> NoAbilities = [];
+
+    // "screen=tv; input=dpad" -> { screen: tv, input: dpad }
+    private static Dictionary<string, string> ParseFields(string header) =>
+        header
+            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(field => field.Split('=', 2))
+            .Where(pair => pair.Length == 2)
+            .ToDictionary(pair => pair[0].ToLowerInvariant(), pair => pair[1]);
+}

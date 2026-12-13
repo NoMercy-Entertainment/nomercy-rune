@@ -1,0 +1,53 @@
+{
+  "key": [
+    "abilities",
+    "actions"
+  ],
+  "link": "/abilities/actions",
+  "update": [
+    {
+      "when": "changed",
+      "data": "TestData"
+    },
+    {
+      "when": "interval",
+      "intervalMs": 5000
+    }
+  ],
+  "components": [
+    {
+      "component": "TestTile",
+      "props": {
+        "title": "First tile",
+        "shows": "item/1",
+        "id": "/abilities/actions#TestTile:item/1",
+        "actions": [
+          {
+            "id": "open",
+            "title": {
+              "key": "More info"
+            },
+            "action": {
+              "kind": "navigate",
+              "target": "/abilities"
+            },
+            "isDisabled": true
+          },
+          {
+            "id": "delete",
+            "title": {
+              "key": "Remove from favorites"
+            },
+            "isDestructive": true,
+            "action": {
+              "kind": "request",
+              "target": "/abilities/items/1",
+              "method": "DELETE"
+            },
+            "key": "delete"
+          }
+        ]
+      }
+    }
+  ]
+}

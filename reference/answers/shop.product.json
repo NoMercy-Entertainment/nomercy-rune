@@ -1,0 +1,100 @@
+{
+  "key": [
+    "products",
+    "2"
+  ],
+  "title": {
+    "key": "Product"
+  },
+  "slots": [
+    {
+      "key": [
+        "products",
+        "2",
+        "Details"
+      ],
+      "link": "/products/2/Details",
+      "update": [
+        {
+          "when": "changed",
+          "data": "Catalog"
+        },
+        {
+          "when": "changed",
+          "data": "Wishlist"
+        },
+        {
+          "when": "changed",
+          "data": "Cart"
+        }
+      ],
+      "components": [
+        {
+          "component": "ProductTile",
+          "props": {
+            "title": "Product 02",
+            "price": "4.50",
+            "shows": "product/2",
+            "id": "/products/2/Details#ProductTile:product/2",
+            "actions": [
+              {
+                "id": "add_to_cart",
+                "title": {
+                  "key": "Add to cart"
+                },
+                "isPrimary": true,
+                "action": {
+                  "kind": "request",
+                  "target": "/cart/2",
+                  "method": "POST"
+                }
+              },
+              {
+                "id": "add_to_wishlist",
+                "title": {
+                  "key": "Add to wishlist"
+                },
+                "action": {
+                  "kind": "request",
+                  "target": "/wishlist/2",
+                  "method": "POST"
+                },
+                "isOn": false,
+                "undo": {
+                  "kind": "request",
+                  "target": "/wishlist/2",
+                  "method": "DELETE"
+                }
+              }
+            ],
+            "menu": [
+              {
+                "id": "like",
+                "title": {
+                  "key": "Add to favorites"
+                },
+                "action": {
+                  "kind": "request",
+                  "target": "/products/2/like",
+                  "method": "POST",
+                  "body": {
+                    "value": true
+                  }
+                },
+                "isOn": false,
+                "undo": {
+                  "kind": "request",
+                  "target": "/products/2/like",
+                  "method": "POST",
+                  "body": {
+                    "value": false
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

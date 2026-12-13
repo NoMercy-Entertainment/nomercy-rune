@@ -1,0 +1,9 @@
+{
+  "type": "https://example.test/problems/list-exists",
+  "title": "The list exists",
+  "status": 409,
+  "detail": "A list with that name is already there.",
+  "instance": "/api/v1/host/conflict",
+  "traceId": "rune-dev-trace",
+  "conflictsWith": "list/7"
+}

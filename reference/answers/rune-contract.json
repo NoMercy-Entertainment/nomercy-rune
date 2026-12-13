@@ -1,0 +1,822 @@
+{
+  "version": 1,
+  "engineShapes": [
+    "Accessibility",
+    "ActionData",
+    "Change",
+    "FieldOption",
+    "FieldRule",
+    "FocusRule",
+    "PageAnswer",
+    "PageSlot",
+    "Problem",
+    "ProblemError",
+    "Removed",
+    "Text",
+    "Translations",
+    "UiAction",
+    "UpdateRule",
+    "WriteAnswer"
+  ],
+  "envelope": {
+    "fields": {
+      "component": {
+        "type": "string",
+        "required": true
+      },
+      "props": {
+        "type": "map<any>",
+        "required": true
+      }
+    }
+  },
+  "base": {
+    "props": {
+      "a11y": "Accessibility",
+      "field": "FieldRule",
+      "focus": "FocusRule",
+      "on": "map<ActionData>"
+    },
+    "shapes": {
+      "Accessibility": {
+        "fields": {
+          "busy": {
+            "type": "boolean"
+          },
+          "checked": {
+            "type": "boolean"
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "text"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "expanded": {
+            "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "text"
+          },
+          "labelledBy": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer"
+          },
+          "live": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "selected": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FieldRule": {
+        "fields": {
+          "accept": {
+            "type": "string"
+          },
+          "max": {
+            "type": "number"
+          },
+          "maxDate": {
+            "type": "string"
+          },
+          "maxLength": {
+            "type": "integer"
+          },
+          "min": {
+            "type": "number"
+          },
+          "minDate": {
+            "type": "string"
+          },
+          "minLength": {
+            "type": "integer"
+          },
+          "multiple": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string",
+            "required": true
+          },
+          "options": {
+            "type": "list<FieldOption>"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "placeholder": {
+            "type": "text"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "step": {
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
+          },
+          "value": {
+            "type": "any"
+          }
+        }
+      },
+      "FocusRule": {
+        "fields": {
+          "entry": {
+            "type": "boolean"
+          },
+          "focusable": {
+            "type": "boolean"
+          },
+          "group": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "restore": {
+            "type": "boolean"
+          },
+          "trap": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "triggers": [
+      "press",
+      "longPress",
+      "secondary",
+      "focus",
+      "blur",
+      "hover",
+      "change",
+      "submit",
+      "visible",
+      "nearEnd",
+      "drag",
+      "drop",
+      "key:<name>",
+      "swipe:<direction>"
+    ],
+    "roles": [
+      "button",
+      "link",
+      "heading",
+      "image",
+      "list",
+      "listItem",
+      "grid",
+      "row",
+      "dialog",
+      "menu",
+      "menuItem",
+      "tab",
+      "tabList",
+      "tabPanel",
+      "checkbox",
+      "switch",
+      "slider",
+      "textBox",
+      "search",
+      "navigation",
+      "status",
+      "alert",
+      "progress"
+    ],
+    "fieldTypes": [
+      "text",
+      "number",
+      "date",
+      "time",
+      "dateTime",
+      "color",
+      "email",
+      "url",
+      "password",
+      "search",
+      "phone",
+      "toggle",
+      "choice",
+      "file",
+      "range",
+      "longText"
+    ]
+  },
+  "components": {
+    "ProductTile": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "price": {
+          "type": "string"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        }
+      }
+    },
+    "ShopForm": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "fields": {
+          "type": "list<component>",
+          "required": true,
+          "accepts": [
+            "ShopInput"
+          ]
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
+    "ShopInput": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        }
+      }
+    },
+    "ShopRow": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "items": {
+          "type": "list<component>",
+          "required": true,
+          "accepts": [
+            "ProductTile"
+          ]
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "next": {
+          "type": "string"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
+    "TestGroup": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "items": {
+          "type": "list<component>",
+          "required": true,
+          "accepts": [
+            "TestInput",
+            "TestTile"
+          ]
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
+    "TestInput": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        }
+      }
+    },
+    "TestTile": {
+      "fields": {
+        "a11y": {
+          "type": "Accessibility"
+        },
+        "actions": {
+          "type": "list<UiAction>"
+        },
+        "field": {
+          "type": "FieldRule"
+        },
+        "focus": {
+          "type": "FocusRule"
+        },
+        "id": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "list<UiAction>"
+        },
+        "on": {
+          "type": "map<ActionData>"
+        },
+        "shows": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        }
+      }
+    }
+  },
+  "shapes": {
+    "Accessibility": {
+      "fields": {
+        "busy": {
+          "type": "boolean"
+        },
+        "checked": {
+          "type": "boolean"
+        },
+        "current": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "text"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "expanded": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "text"
+        },
+        "labelledBy": {
+          "type": "string"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "live": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "selected": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ActionData": {
+      "fields": {
+        "body": {
+          "type": "any"
+        },
+        "confirm": {
+          "type": "text"
+        },
+        "kind": {
+          "type": "string",
+          "required": true
+        },
+        "method": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "Change": {
+      "fields": {
+        "changed": {
+          "type": "list<string>"
+        },
+        "removed": {
+          "type": "list<Removed>"
+        },
+        "updated": {
+          "type": "list<string>"
+        }
+      }
+    },
+    "FieldOption": {
+      "fields": {
+        "disabled": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "value": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "FieldRule": {
+      "fields": {
+        "accept": {
+          "type": "string"
+        },
+        "max": {
+          "type": "number"
+        },
+        "maxDate": {
+          "type": "string"
+        },
+        "maxLength": {
+          "type": "integer"
+        },
+        "min": {
+          "type": "number"
+        },
+        "minDate": {
+          "type": "string"
+        },
+        "minLength": {
+          "type": "integer"
+        },
+        "multiple": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "required": true
+        },
+        "options": {
+          "type": "list<FieldOption>"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "placeholder": {
+          "type": "text"
+        },
+        "readOnly": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "step": {
+          "type": "number"
+        },
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "any"
+        }
+      }
+    },
+    "FocusRule": {
+      "fields": {
+        "entry": {
+          "type": "boolean"
+        },
+        "focusable": {
+          "type": "boolean"
+        },
+        "group": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "restore": {
+          "type": "boolean"
+        },
+        "trap": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PageAnswer": {
+      "fields": {
+        "key": {
+          "type": "list<string>",
+          "required": true
+        },
+        "slots": {
+          "type": "list<PageSlot>",
+          "required": true
+        },
+        "title": {
+          "type": "text"
+        }
+      }
+    },
+    "PageSlot": {
+      "fields": {
+        "body": {
+          "type": "any"
+        },
+        "components": {
+          "type": "list<component>",
+          "required": true
+        },
+        "key": {
+          "type": "list<string>",
+          "required": true
+        },
+        "link": {
+          "type": "string",
+          "required": true
+        },
+        "plugin": {
+          "type": "string"
+        },
+        "update": {
+          "type": "list<UpdateRule>"
+        }
+      }
+    },
+    "Problem": {
+      "fields": {
+        "detail": {
+          "type": "string"
+        },
+        "errors": {
+          "type": "list<ProblemError>"
+        },
+        "instance": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer",
+          "required": true
+        },
+        "title": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "ProblemError": {
+      "fields": {
+        "detail": {
+          "type": "string",
+          "required": true
+        },
+        "pointer": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "Removed": {
+      "fields": {
+        "data": {
+          "type": "string"
+        },
+        "shows": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "Text": {
+      "fields": {
+        "key": {
+          "type": "string",
+          "required": true
+        },
+        "values": {
+          "type": "any"
+        }
+      }
+    },
+    "Translations": {
+      "fields": {
+        "language": {
+          "type": "string",
+          "required": true
+        },
+        "texts": {
+          "type": "map<string>",
+          "required": true
+        }
+      }
+    },
+    "UiAction": {
+      "fields": {
+        "action": {
+          "type": "ActionData",
+          "required": true
+        },
+        "icon": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "required": true
+        },
+        "isDestructive": {
+          "type": "boolean"
+        },
+        "isDisabled": {
+          "type": "boolean"
+        },
+        "isOn": {
+          "type": "boolean"
+        },
+        "isPrimary": {
+          "type": "boolean"
+        },
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "text"
+        },
+        "undo": {
+          "type": "ActionData"
+        }
+      }
+    },
+    "UpdateRule": {
+      "fields": {
+        "data": {
+          "type": "string"
+        },
+        "intervalMs": {
+          "type": "integer"
+        },
+        "when": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "WriteAnswer": {
+      "fields": {
+        "change": {
+          "type": "Change"
+        },
+        "message": {
+          "type": "text"
+        },
+        "status": {
+          "type": "string",
+          "required": true
+        }
+      }
+    }
+  }
+}

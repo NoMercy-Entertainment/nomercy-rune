@@ -1,0 +1,12 @@
+{
+  "extends": "@nomercy-entertainment/strict-typescript/tsconfig/node.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "include": [
+    "src",
+    "test",
+    "vitest.config.ts"
+  ]
+}

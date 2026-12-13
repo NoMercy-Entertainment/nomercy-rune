@@ -1,0 +1,55 @@
+{
+  "key": [
+    "shop",
+    "featured"
+  ],
+  "link": "/shop/featured",
+  "update": [
+    {
+      "when": "pageLoad"
+    },
+    {
+      "when": "interval",
+      "intervalMs": 60000
+    },
+    {
+      "when": "changed",
+      "data": "Catalog"
+    }
+  ],
+  "components": [
+    {
+      "component": "ProductTile",
+      "props": {
+        "title": "Product 03",
+        "price": "5.50",
+        "shows": "product/3",
+        "id": "/shop/featured#ProductTile:product/3",
+        "actions": [
+          {
+            "id": "open",
+            "title": {
+              "key": "Open"
+            },
+            "action": {
+              "kind": "navigate",
+              "target": "/products/3"
+            }
+          },
+          {
+            "id": "add_to_cart",
+            "title": {
+              "key": "Add to cart"
+            },
+            "isPrimary": true,
+            "action": {
+              "kind": "request",
+              "target": "/cart/3",
+              "method": "POST"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

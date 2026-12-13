@@ -1,0 +1,157 @@
+{
+  "key": [
+    "shop",
+    "recent"
+  ],
+  "link": "/shop/recent",
+  "update": [
+    {
+      "when": "pageLoad"
+    },
+    {
+      "when": "changed",
+      "data": "Viewed"
+    }
+  ],
+  "components": [
+    {
+      "component": "ShopRow",
+      "props": {
+        "title": {
+          "key": "Recently viewed"
+        },
+        "items": [
+          {
+            "component": "ProductTile",
+            "props": {
+              "title": "Product 02",
+              "price": "4.50",
+              "shows": "product/2",
+              "id": "/shop/recent#ShopRow/ProductTile:product/2",
+              "actions": [
+                {
+                  "id": "share",
+                  "title": {
+                    "key": "Share"
+                  },
+                  "action": {
+                    "kind": "share",
+                    "target": "/products/2"
+                  }
+                }
+              ],
+              "menu": [
+                {
+                  "id": "like",
+                  "title": {
+                    "key": "Add to favorites"
+                  },
+                  "action": {
+                    "kind": "request",
+                    "target": "/products/2/like",
+                    "method": "POST",
+                    "body": {
+                      "value": true
+                    }
+                  },
+                  "isOn": true,
+                  "undo": {
+                    "kind": "request",
+                    "target": "/products/2/like",
+                    "method": "POST",
+                    "body": {
+                      "value": false
+                    }
+                  }
+                },
+                {
+                  "id": "forget_viewed",
+                  "title": {
+                    "key": "Remove from recently viewed"
+                  },
+                  "isDestructive": true,
+                  "action": {
+                    "kind": "request",
+                    "target": "/shop/viewed",
+                    "method": "DELETE",
+                    "body": {
+                      "id": "2"
+                    },
+                    "confirm": {
+                      "key": "Remove this product from recently viewed?"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "component": "ProductTile",
+            "props": {
+              "title": "Product 01",
+              "price": "3.50",
+              "shows": "product/1",
+              "id": "/shop/recent#ShopRow/ProductTile:product/1",
+              "actions": [
+                {
+                  "id": "share",
+                  "title": {
+                    "key": "Share"
+                  },
+                  "action": {
+                    "kind": "share",
+                    "target": "/products/1"
+                  }
+                }
+              ],
+              "menu": [
+                {
+                  "id": "like",
+                  "title": {
+                    "key": "Add to favorites"
+                  },
+                  "action": {
+                    "kind": "request",
+                    "target": "/products/1/like",
+                    "method": "POST",
+                    "body": {
+                      "value": true
+                    }
+                  },
+                  "isOn": false,
+                  "undo": {
+                    "kind": "request",
+                    "target": "/products/1/like",
+                    "method": "POST",
+                    "body": {
+                      "value": false
+                    }
+                  }
+                },
+                {
+                  "id": "forget_viewed",
+                  "title": {
+                    "key": "Remove from recently viewed"
+                  },
+                  "isDestructive": true,
+                  "action": {
+                    "kind": "request",
+                    "target": "/shop/viewed",
+                    "method": "DELETE",
+                    "body": {
+                      "id": "1"
+                    },
+                    "confirm": {
+                      "key": "Remove this product from recently viewed?"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "id": "/shop/recent#ShopRow"
+      }
+    }
+  ]
+}

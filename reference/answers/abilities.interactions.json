@@ -1,0 +1,108 @@
+{
+  "key": [
+    "abilities",
+    "interactions"
+  ],
+  "link": "/abilities/interactions",
+  "update": [
+    {
+      "when": "changed",
+      "data": "TestData"
+    }
+  ],
+  "components": [
+    {
+      "component": "TestTile",
+      "props": {
+        "title": "First tile",
+        "shows": "item/1",
+        "id": "/abilities/interactions#TestTile:item/1",
+        "on": {
+          "press": {
+            "kind": "navigate",
+            "target": "/abilities"
+          },
+          "longPress": {
+            "kind": "navigate",
+            "target": "/abilities"
+          },
+          "secondary": {
+            "kind": "navigate",
+            "target": "/abilities"
+          },
+          "key:delete": {
+            "kind": "request",
+            "target": "/abilities/items/1",
+            "method": "DELETE"
+          },
+          "swipe:left": {
+            "kind": "request",
+            "target": "/abilities/items/1",
+            "method": "DELETE"
+          },
+          "hover": {
+            "kind": "navigate",
+            "target": "/abilities"
+          },
+          "visible": {
+            "kind": "navigate",
+            "target": "/abilities"
+          },
+          "focus": {
+            "kind": "navigate",
+            "target": "/abilities"
+          },
+          "blur": {
+            "kind": "navigate",
+            "target": "/abilities"
+          },
+          "drag": {
+            "kind": "navigate",
+            "target": "/abilities"
+          },
+          "drop": {
+            "kind": "navigate",
+            "target": "/abilities"
+          }
+        },
+        "a11y": {
+          "label": "First tile"
+        }
+      }
+    },
+    {
+      "component": "TestGroup",
+      "props": {
+        "title": "First list",
+        "items": [
+          {
+            "component": "TestTile",
+            "props": {
+              "title": "Second tile",
+              "shows": "item/2",
+              "id": "/abilities/interactions#TestGroup/TestTile:item/2"
+            }
+          },
+          {
+            "component": "TestTile",
+            "props": {
+              "title": "Third tile",
+              "shows": "item/3",
+              "id": "/abilities/interactions#TestGroup/TestTile:item/3"
+            }
+          }
+        ],
+        "id": "/abilities/interactions#TestGroup",
+        "on": {
+          "nearEnd": {
+            "kind": "navigate",
+            "target": "/abilities"
+          }
+        },
+        "a11y": {
+          "label": "First list"
+        }
+      }
+    }
+  ]
+}

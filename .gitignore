@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+node_modules/
+clients/kotlin/**/build/
+.gradle/
+.kotlin/
+local.properties

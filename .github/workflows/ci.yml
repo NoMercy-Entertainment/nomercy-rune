@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # The Android target of the Kotlin modules needs the SDK platform of compileSdk.
+      - uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: platforms;android-36 build-tools;36.0.0
+
+      - name: Android compile of the Kotlin modules
+        run: ./gradlew --no-daemon :core:compileAndroidMain :compose:compileAndroidMain
+        working-directory: clients/kotlin
+
+      # The tests of the Vue layer run in a headless Chromium: it needs its system libraries.
+      - name: Chromium for the Vue layer tests
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+        working-directory: clients/web/vue
+
+      # The library builds alone, every page gives the frozen answer, and the answers follow the rules.
+      - name: Every check
+        run: node tools/check-all.mjs
