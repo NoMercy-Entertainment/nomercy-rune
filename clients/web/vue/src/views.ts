@@ -8,6 +8,7 @@
 
 import type {
   JsonValue,
+  OnMap,
   PageSnapshot,
   PageStore,
   ReadComponent,
@@ -24,6 +25,7 @@ import {
   type ShallowRef,
   type VNode,
 } from 'vue';
+import { eventListeners } from './events.ts';
 import { useRune } from './plugin.ts';
 
 type JsonRecord = { readonly [key: string]: JsonValue };
@@ -95,7 +97,7 @@ export function usePageSnapshot(store: PageStore): ShallowRef<PageSnapshot> {
 // One component from the store. It finds the view in the registry and gives it `props`; a prop that
 // holds components becomes a slot of the view with the name of the prop.
 export const RuneNode = defineComponent((props: { data: ReadComponent }) => {
-  const { registry } = useRune();
+  const { registry, client } = useRune();
 
   return () => {
     const { data } = props;
@@ -114,7 +116,10 @@ export const RuneNode = defineComponent((props: { data: ReadComponent }) => {
             h(RuneNode, { data: child, key: keyOf(child, index) }))]];
     }));
 
-    return h(registry.resolve(data.component), { props: data.props }, slots);
+    // The store checked `on` against the contract: a map of actions.
+    const events = eventListeners(data.props.on as OnMap | undefined, client.run);
+
+    return h(registry.resolve(data.component), { props: data.props, ...events }, slots);
   };
 }, { props: ['data'] });
 

@@ -3,10 +3,10 @@ import { userEvent } from 'vitest/browser';
 import { vi, afterEach, describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { createRegistry } from '../src/registry.ts';
-import { mountRune } from '../src/testing.ts';
+import { mountRune, type MountedRune } from '../src/testing.ts';
 import tableText from '../../../../reference/fixtures/dashboard.table-action.json?raw';
 import contractText from '../../../../reference/answers/rune-contract.json?raw';
-import { pageOf, recorder, translate, unmountAll } from './support.ts';
+import { pageOf, recorder, translate } from './support.ts';
 
 const ACTIONS = '/api/v1/pages/dashboard/devices/actions';
 const ROW = 'device_00000000-0000-4000-8000-000000000001';
@@ -15,7 +15,13 @@ const ROW = 'device_00000000-0000-4000-8000-000000000001';
 const tableContract = readContract((() => {
   const base = JSON.parse(contractText);
 
-  base.components.NMDataTable = { fields: { id: { type: 'string' }, columns: { type: 'any' }, rows: { type: 'any' }, rowActions: { type: 'any' }, on: { type: 'map<ActionData>' } } };
+  base.components.NMDataTable = { fields: {
+    id: { type: 'string' },
+    columns: { type: 'any' },
+    rows: { type: 'any' },
+    rowActions: { type: 'any' },
+    on: { type: 'map<ActionData>' },
+  } };
 
   return parseRune(JSON.stringify(base));
 })());
@@ -24,7 +30,11 @@ const tableContract = readContract((() => {
 const Table = defineComponent((_props: { props: object }, { emit }) => () =>
   h('div', [
     h('button', { id: 'remove', onClick: () => emit('action', { rowId: ROW, action: 'remove-one' }) }),
-    h('button', { id: 'move', onClick: () => emit('action', { rowId: ROW, action: 'move', value: '2' }) }),
+    h('button', { id: 'move', onClick: () => emit('action', {
+      rowId: ROW,
+      action: 'move',
+      value: '2',
+    }) }),
     h('button', { id: 'sort', onClick: () => emit('sort', { key: 'name' }) }),
   ]), { props: ['props'], emits: ['action', 'sort'] });
 
@@ -34,18 +44,37 @@ async function mountTable(answer: RuneJson = parseRune(tableText)) {
 
   registry.register('NMDataTable', Table);
 
-  const rune = await mountRune({ answer: pageOf(answer), contract: tableContract, registry, transport, translate });
+  const rune = await mountRune({
+    answer: pageOf(answer),
+    contract: tableContract,
+    registry,
+    transport,
+    translate,
+  });
 
-  return { ...rune, requests, bodies };
+  mounted.push(rune);
+
+  return {
+    ...rune,
+    requests,
+    bodies,
+  };
 }
 
-afterEach(unmountAll);
+const mounted: MountedRune[] = [];
+
+afterEach(() => {
+  for (const rune of mounted.splice(0)) {
+    rune.wrapper.unmount();
+  }
+});
 
 describe('an event of a component with a key in its on map', () => {
   it('on.action: the event runs the request and sends its payload as the body', async () => {
     const page = await mountTable();
 
     await userEvent.click(document.getElementById('remove')!);
+
     await vi.waitFor(() => {
       expect(page.requests).toEqual([{ method: 'POST', url: ACTIONS }]);
     });
@@ -57,8 +86,13 @@ describe('an event of a component with a key in its on map', () => {
     const page = await mountTable();
 
     await userEvent.click(document.getElementById('move')!);
+
     await vi.waitFor(() => {
-      expect(page.bodies).toEqual([{ rowId: ROW, action: 'move', value: '2' }]);
+      expect(page.bodies).toEqual([{
+        rowId: ROW,
+        action: 'move',
+        value: '2',
+      }]);
     });
   });
 
