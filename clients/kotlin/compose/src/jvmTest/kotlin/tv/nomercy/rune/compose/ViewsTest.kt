@@ -127,6 +127,20 @@ class ViewsTest {
     }
 
     @Test
+    fun `an app arranges the slots of a page itself, as web places a letter index beside the page`() = runComposeUiTest {
+        val still = object : Clock<Unit> {
+            override fun setInterval(handler: () -> Unit, ms: Long) {}
+
+            override fun clearInterval(handle: Unit) {}
+        }
+        val client = createRuneClient(ClientOptions({ TransportResponse(200, pageOf(Slots.accessibility)) }, contract, still, CoroutineScope(Dispatchers.Unconfined)))
+
+        setContent { RuneProvider(client, RuneRegistry(), translate) { RunePage("/home", arrange = { slots -> BasicText("arranged ${slots.size}") }) } }
+        waitUntil(5_000) { client.store.snapshot.value.page != null }
+        onNodeWithText("arranged 1").assertExists()
+    }
+
+    @Test
     fun `a component drawn again with the same props reads its abilities from them once`() = runComposeUiTest {
         val read = Collections.synchronizedList(mutableListOf<String>())
         val props = JsonObject(HeardProps(mapOf("id" to JsonPrimitive("/t#one"), "a11y" to json("""{"label":"One"}""")), read))

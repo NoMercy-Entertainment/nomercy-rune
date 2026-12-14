@@ -99,12 +99,22 @@ public fun RuneSlot(slot: ReadSlot) {
     }
 }
 
+// The slots of a page in their order, one under the other.
+@Composable
+public fun RuneSlots(slots: List<ReadSlot>) {
+    for (slot in slots) {
+        key(slot.link) { RuneSlot(slot) }
+    }
+}
+
 // A page: opens its link when it enters the composition, calls `shown`, and closes on leaving.
+// `arrange` lets an app place slots itself, as a letter index beside the page.
 @Composable
 public fun RunePage(
     link: String,
     loading: @Composable () -> Unit = {},
     failed: @Composable (message: String, retry: () -> Unit) -> Unit = { _, _ -> },
+    arrange: @Composable (slots: List<ReadSlot>) -> Unit = { RuneSlots(it) },
 ) {
     val rune = rune()
     val snapshot by rune.client.store.snapshot.collectAsState()
@@ -124,9 +134,7 @@ public fun RunePage(
     val page = snapshot.page
 
     if (page != null) {
-        for (slot in page.slots) {
-            key(slot.link) { RuneSlot(slot) }
-        }
+        arrange(page.slots)
     } else {
         val state = snapshot.state
 
