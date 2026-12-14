@@ -16,6 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -48,12 +49,24 @@ private fun componentsOf(value: JsonElement?): List<ReadComponent> {
 
 private fun keyOf(data: ReadComponent, index: Int): Any = data.props["id"].asString() ?: index
 
-private class NodeScope(override val component: String, override val props: JsonObject) : RuneNodeScope {
+private class NodeScope(
+    override val component: String,
+    override val props: JsonObject,
+    private val rune: RuneContext,
+) : RuneNodeScope {
+    private val on = onMapOf(props["on"])
+
     @Composable
     override fun Children(name: String) {
         for ((index, child) in componentsOf(props[name]).withIndex()) {
             key(keyOf(child, index)) { RuneNode(child) }
         }
+    }
+
+    override fun emit(event: String, payload: JsonElement?) {
+        val action = on[event]?.takeUnless { isFixedTrigger(event) } ?: return
+
+        rune.scope.launch { rune.client.run(action, eventContext(event, payload)) }
     }
 }
 
@@ -80,7 +93,7 @@ public fun RuneNode(data: ReadComponent) {
             parentFocus = parentFocus,
         )
     }
-    val scope = remember(data.component, props) { NodeScope(data.component, props) }
+    val scope = remember(data.component, props) { NodeScope(data.component, props, rune) }
 
     CompositionLocalProvider(
         LocalRuneNode provides context,

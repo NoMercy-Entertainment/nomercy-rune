@@ -52,7 +52,7 @@ private val Table: RuneView = {
     BasicText("sort", Modifier.semantics { testTag = "sort" }.clickable { emit("sort", jsonObject("""{"key":"name"}""")) })
 }
 
-private fun mountTable(block: ComposeUiTest.(List<TransportRequest>) -> Unit) {
+private fun mountTable(block: ComposeUiTest.(() -> List<TransportRequest>) -> Unit) {
     val registry = RuneRegistry()
 
     registry.register("NMDataTable", Table)
@@ -65,37 +65,38 @@ private fun mountTable(block: ComposeUiTest.(List<TransportRequest>) -> Unit) {
         timers = fakeTimers(),
         translate = translate,
     ) { host ->
-        block(host.requests)
+        // The page's own read is not an event of the table.
+        block { host.requests.toList().filter { it.method == "POST" } }
     }
 }
 
 class EventsTest {
     @Test
-    fun `on_action_ the event runs the request and sends its payload as the body`() = mountTable { requests ->
+    fun `on_action_ the event runs the request and sends its payload as the body`() = mountTable { writes ->
         waitUntil(5_000) { onAllNodesWithTagCount("remove") > 0 }
         node("remove").performClick()
-        waitUntil(5_000) { requests.isNotEmpty() }
+        waitUntil(5_000) { writes().isNotEmpty() }
 
-        assertEquals(listOf("POST $ACTIONS"), requests.map { "${it.method} ${it.url}" })
-        assertEquals(jsonObject("""{"rowId":"$ROW","action":"remove-one"}"""), requests.single().body)
+        assertEquals(listOf("POST $ACTIONS"), writes().map { "${it.method} ${it.url}" })
+        assertEquals(jsonObject("""{"rowId":"$ROW","action":"remove-one"}"""), writes().single().body)
     }
 
     @Test
-    fun `on_action_ the value of the payload reaches the body`() = mountTable { requests ->
+    fun `on_action_ the value of the payload reaches the body`() = mountTable { writes ->
         waitUntil(5_000) { onAllNodesWithTagCount("move") > 0 }
         node("move").performClick()
-        waitUntil(5_000) { requests.isNotEmpty() }
+        waitUntil(5_000) { writes().isNotEmpty() }
 
-        assertEquals(jsonObject("""{"rowId":"$ROW","action":"move","value":"2"}"""), requests.single().body)
+        assertEquals(jsonObject("""{"rowId":"$ROW","action":"move","value":"2"}"""), writes().single().body)
     }
 
     @Test
-    fun `an event with no key in the on map does nothing`() = mountTable { requests ->
+    fun `an event with no key in the on map does nothing`() = mountTable { writes ->
         waitUntil(5_000) { onAllNodesWithTagCount("sort") > 0 }
         node("sort").performClick()
         waitForIdle()
 
-        assertTrue(requests.isEmpty())
+        assertTrue(writes().isEmpty())
     }
 }
 

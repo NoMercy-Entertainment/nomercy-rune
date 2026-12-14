@@ -10,6 +10,7 @@ package tv.nomercy.rune.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import tv.nomercy.rune.ProblemKind
 import tv.nomercy.rune.ReadProblem
@@ -23,6 +24,9 @@ public interface RuneNodeScope {
     // Draws the components that the prop `name` holds (nothing when it holds none).
     @Composable
     public fun Children(name: String)
+
+    // The component raised an event: it runs the action that `on` holds under this name, with the payload as its values.
+    public fun emit(event: String, payload: JsonElement? = null)
 }
 
 // A view takes the props of its component. A prop that holds components is drawn with `Children(name)`.
