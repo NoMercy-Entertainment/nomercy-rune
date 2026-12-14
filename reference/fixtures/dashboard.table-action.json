@@ -1,0 +1,32 @@
+{
+  "key": ["dashboard", "devices"],
+  "link": "/pages/dashboard/devices",
+  "components": [
+    {
+      "component": "NMDataTable",
+      "props": {
+        "id": "/pages/dashboard/devices#NMDataTable:devices",
+        "columns": [
+          { "key": "name", "label": "Name" }
+        ],
+        "rowActions": [
+          { "key": "remove-one", "label": "Remove" }
+        ],
+        "rows": [
+          {
+            "id": "device_00000000-0000-4000-8000-000000000001",
+            "cells": { "name": "Phone" },
+            "actions": ["remove-one"]
+          }
+        ],
+        "on": {
+          "action": {
+            "kind": "request",
+            "method": "POST",
+            "target": "/api/v1/pages/dashboard/devices/actions"
+          }
+        }
+      }
+    }
+  ]
+}
