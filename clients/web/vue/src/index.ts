@@ -9,4 +9,5 @@
 export * from './bindings.ts';
 export * from './plugin.ts';
 export * from './registry.ts';
+export * from './share.ts';
 export * from './views.ts';

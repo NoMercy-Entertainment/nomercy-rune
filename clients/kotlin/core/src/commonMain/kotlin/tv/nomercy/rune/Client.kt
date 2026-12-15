@@ -434,6 +434,9 @@ public class RuneClient internal constructor(
         handlers[kind] = handler
     }
 
+    // Whether a handler is registered for the kind: a layer sets its default only when the host did not.
+    public fun hasAction(kind: String): Boolean = kind in handlers
+
     public fun onConfirm(handler: ConfirmHandler) {
         confirm = handler
     }

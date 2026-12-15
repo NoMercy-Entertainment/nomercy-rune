@@ -170,14 +170,22 @@ private fun rememberActions(source: List<UiAction>, flips: Flips): List<RuneActi
 @Composable
 public fun rememberMenu(source: List<UiAction>): RuneMenu = rememberMenu(source, rememberFlips(source))
 
+// `shown` holds the menu open from outside (the "menu" action); `onClose` tells the owner it closed.
 @Composable
-private fun rememberMenu(source: List<UiAction>, flips: Flips): RuneMenu {
+private fun rememberMenu(source: List<UiAction>, flips: Flips, shown: Boolean = false, onClose: () -> Unit = {}): RuneMenu {
     val rune = rune()
-    var open by remember { mutableStateOf(false) }
+    var own by remember { mutableStateOf(false) }
+    val open = own || shown
     val opener = remember { FocusRequester() }
     val requesters = remember(source.size) { List(source.size) { FocusRequester() } }
     val active = remember { intArrayOf(-1) }
-    val close = { open = false }
+    val close = {
+        own = false
+        onClose()
+    }
+
+    FocusFirstWhenShown(shown, source, requesters)
+
     val items = source.mapIndexed { index, item ->
         binding(
             rune,
@@ -197,29 +205,55 @@ private fun rememberMenu(source: List<UiAction>, flips: Flips): RuneMenu {
             this[RuneSemantics.HasPopup] = "menu"
             this[RuneSemantics.Expanded] = open
         }
-        .clickable(role = Role.Button) { open = !open }
+        .clickable(role = Role.Button) { if (open) close() else own = true }
 
-    val list = Modifier
-        .semantics { this[RuneSemantics.Role] = "menu" }
-        .onPreviewKeyEvent { event ->
-            if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+    val list = menuList(source, requesters, active, opener, close)
 
-            if (event.key == Key.Escape) {
-                open = false
-                runCatching { opener.requestFocus() }
+    return RuneMenu(items, open, { own = true }, close, { if (open) close() else own = true }, trigger, list)
+}
 
-                return@onPreviewKeyEvent true
-            }
+// A menu held open by an action puts focus on its first enabled item, once the kit has drawn the list.
+@Composable
+private fun FocusFirstWhenShown(shown: Boolean, source: List<UiAction>, requesters: List<FocusRequester>) {
+    LaunchedEffect(shown, requesters) {
+        if (shown) {
+            androidx.compose.runtime.withFrameNanos { }
+            androidx.compose.runtime.withFrameNanos { }
+            source.indices.firstOrNull { source[it].isDisabled != true }?.let { runCatching { requesters[it].requestFocus() } }
+        }
+    }
+}
 
-            val enabled = source.indices.filter { source[it].isDisabled != true }
-            val next = nextIndex(event.key, enabled.indexOf(active[0]), enabled.size) ?: return@onPreviewKeyEvent false
+// The list of a menu: the arrow keys move between the enabled items, and Escape closes it and puts focus back.
+private fun menuList(source: List<UiAction>, requesters: List<FocusRequester>, active: IntArray, opener: FocusRequester, close: () -> Unit): Modifier = Modifier
+    .semantics { this[RuneSemantics.Role] = "menu" }
+    .onPreviewKeyEvent { event ->
+        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
 
-            runCatching { requesters[enabled[next]].requestFocus() }
+        if (event.key == Key.Escape) {
+            close()
+            runCatching { opener.requestFocus() }
 
-            true
+            return@onPreviewKeyEvent true
         }
 
-    return RuneMenu(items, open, { open = true }, close, { open = !open }, trigger, list)
+        val enabled = source.indices.filter { source[it].isDisabled != true }
+        val next = nextIndex(event.key, enabled.indexOf(active[0]), enabled.size) ?: return@onPreviewKeyEvent false
+
+        runCatching { requesters[enabled[next]].requestFocus() }
+
+        true
+    }
+
+// The menu of the "menu" action: it is there while an action of that kind is open, and null otherwise.
+// Call it once, in the view that draws the popup.
+@Composable
+public fun rememberActionMenu(): RuneMenu? {
+    val rune = rune()
+    val items = rune.menuItems.orEmpty()
+    val menu = rememberMenu(items, rememberFlips(items), rune.menuItems != null) { rune.menuItems = null }
+
+    return if (rune.menuItems == null) null else menu
 }
 
 // A field of one line takes Enter as "send the form". Choices, toggles and the like do not.

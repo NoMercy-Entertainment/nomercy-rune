@@ -55,7 +55,9 @@ export const TestTile = defineComponent((props: { props: TileProps }) => {
         'data-action-menu': '',
       };
 
-      nodes.push(h('div', part, actionMenu.items.value.map(button)));
+      const buttons = actionMenu.items.value.map(button);
+
+      nodes.push(h('div', part, buttons));
     }
 
     return h('div', { ...attrs.value, ...listeners.value }, nodes);

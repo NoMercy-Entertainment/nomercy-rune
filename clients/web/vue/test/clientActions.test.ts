@@ -27,7 +27,8 @@ const MORE = {
 
 afterEach(unmountAll);
 
-const mountMenu = async () => mountPage(pageOf(withProps(slots.actions, TILE, { actions: [MORE] })));
+const withMore = withProps(slots.actions, TILE, { actions: [MORE] });
+const mountMenu = async () => mountPage(pageOf(withMore));
 
 const choose = (id: string): HTMLElement => {
   const found = document.querySelector<HTMLElement>(`[data-action-menu] [data-id="${id}"]`);

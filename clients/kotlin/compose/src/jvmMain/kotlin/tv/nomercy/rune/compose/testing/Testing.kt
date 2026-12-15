@@ -37,6 +37,7 @@ import tv.nomercy.rune.compose.PlainTranslate
 import tv.nomercy.rune.compose.RunePage
 import tv.nomercy.rune.compose.RuneProvider
 import tv.nomercy.rune.compose.RuneRegistry
+import tv.nomercy.rune.compose.RuneShare
 import tv.nomercy.rune.compose.RuneTimerHandle
 import tv.nomercy.rune.compose.RuneTimers
 import tv.nomercy.rune.compose.RuneTranslate
@@ -107,6 +108,8 @@ public fun runRuneTest(
     translate: RuneTranslate = PlainTranslate,
     link: String = "/",
     setup: (RuneClient) -> Unit = {},
+    // What a "share" action does in the test; the clipboard of the desktop when null.
+    share: RuneShare? = null,
     // The window in pixels and its density: a kit measures a view as a phone or a TV draws it.
     windowWidth: Float = 1024f,
     windowHeight: Float = 4096f,
@@ -144,7 +147,7 @@ public fun runRuneTest(
             focus = LocalFocusManager.current
 
             Column {
-                RuneProvider(client, registry, translate, timers) { around { RunePage(link) } }
+                RuneProvider(client, registry, translate, timers, share) { around { RunePage(link) } }
             }
         }
 

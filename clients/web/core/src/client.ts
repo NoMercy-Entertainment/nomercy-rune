@@ -10,6 +10,7 @@ import type { Contract } from './contract.ts';
 import { isRecord, parseRune, plain, type JsonValue, type RuneJson } from './json.ts';
 import { readProblem, type ProblemDetails } from './problem.ts';
 import { RuneReadError, readWriteAnswer, type ReadComponent } from './read.ts';
+import { canShareWith, shareHandler, type ShareHost } from './share.ts';
 import { createPageStore, type PageStore } from './store.ts';
 import type { ActionData, Change, Text } from './wire.ts';
 
@@ -70,6 +71,8 @@ export interface ClientOptions<Handle> {
   readonly contract: Contract;
   readonly clock: Clock<Handle>;
   readonly device?: Device;
+  // What the "share" action uses. Without one, a host registers its own onAction('share').
+  readonly shareHost?: ShareHost;
 }
 
 export interface RuneClient {
@@ -85,6 +88,8 @@ export interface RuneClient {
   applyChange: (change: Change) => Promise<void>;
   onNavigate: (handler: NavigateHandler) => void;
   onAction: (kind: string, handler: ActionHandler) => void;
+  // Whether a handler is registered for the kind: a layer sets its default only when the host did not.
+  hasAction: (kind: string) => boolean;
   onConfirm: (handler: ConfirmHandler) => void;
 }
 
@@ -206,6 +211,10 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
   let navigate: NavigateHandler | undefined;
   let confirm: ConfirmHandler | undefined;
   const handlers = new Map<string, ActionHandler>();
+
+  if (options.shareHost !== undefined && canShareWith(options.shareHost)) {
+    handlers.set('share', shareHandler(options.shareHost));
+  }
 
   const begin = (address: string) => {
     const seq = (sequence.get(address) ?? 0) + 1;
@@ -529,6 +538,7 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     onAction(kind, handler) {
       handlers.set(kind, handler);
     },
+    hasAction: (kind) => handlers.has(kind),
     onConfirm(handler) {
       confirm = handler;
     },

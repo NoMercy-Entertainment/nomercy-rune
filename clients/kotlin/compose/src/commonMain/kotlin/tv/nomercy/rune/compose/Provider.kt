@@ -11,13 +11,17 @@ package tv.nomercy.rune.compose
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tv.nomercy.rune.RuneClient
 import tv.nomercy.rune.Text
+import tv.nomercy.rune.UiAction
 
 // The one timer of the layer (long press). The tests of a kit pass a fake one.
 public fun interface RuneTimerHandle {
@@ -58,6 +62,16 @@ public class RuneContext internal constructor(
 ) {
     internal val tracker: FocusTracker = FocusTracker()
     internal val drops: DropRegistry = DropRegistry()
+
+    // The items of the "menu" action that is open, or null.
+    internal var menuItems: List<UiAction>? by mutableStateOf(null)
+}
+
+// The defaults of the actions a client runs by itself. A handler the host registered first stays.
+private fun RuneContext.registerDefaults(share: RuneShare?) {
+    if (!client.hasAction("menu")) client.onAction("menu") { action, _ -> menuItems = action.items }
+
+    if (share != null && !client.hasAction("share")) client.onAction("share") { action, _ -> share.share(action.target) }
 }
 
 internal val LocalRune = compositionLocalOf<RuneContext?> { null }
@@ -68,12 +82,17 @@ public fun RuneProvider(
     registry: RuneRegistry,
     translate: RuneTranslate = PlainTranslate,
     timers: RuneTimers? = null,
+    // What a "share" action does. Defaults to the share of the platform.
+    share: RuneShare? = null,
     content: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val platformShare = rememberPlatformShare()
     val context = remember(client, registry, translate, timers) {
         RuneContext(client, registry, translate, timers ?: CoroutineTimers(scope), scope)
     }
+
+    remember(context, share, platformShare) { context.registerDefaults(share ?: platformShare) }
 
     CompositionLocalProvider(LocalRune provides context, content = content)
 }

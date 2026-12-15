@@ -86,7 +86,7 @@ public sealed record ComponentData
     public required object Props { get; init; }
 }
 
-/// <summary>What happens on a click. Three kinds. Every client knows all three.</summary>
+/// <summary>What happens on a click. Five kinds. Every client knows all five.</summary>
 public sealed record ActionData
 {
     /// <summary>"navigate", "request", "share", "menu" and "play" are the engine's. An app adds its own kinds.</summary>

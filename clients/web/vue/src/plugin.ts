@@ -6,9 +6,10 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-import type { RuneClient, Text } from '@nomercy-entertainment/rune';
-import { inject, type InjectionKey, type Plugin } from 'vue';
+import { canShareWith, shareHandler, type RuneClient, type ShareHost, type Text, type UiAction } from '@nomercy-entertainment/rune';
+import { inject, shallowRef, type InjectionKey, type Plugin, type ShallowRef } from 'vue';
 import type { Registry } from './registry.ts';
+import { browserShareHost } from './share.ts';
 
 export type Translate = (text: Text) => string;
 
@@ -32,16 +33,50 @@ export interface RuneContext {
   readonly translate: Translate;
   // Defaults to the timer of the page.
   readonly timers?: Timers;
+  // What the "share" action uses. Defaults to the share of the browser, then the clipboard.
+  readonly shareHost?: ShareHost;
 }
 
 const RUNE: InjectionKey<RuneContext> = Symbol('rune');
 
+// The items of the last "menu" action that ran, until the menu closes.
+export type MenuRequest = ShallowRef<readonly UiAction[] | undefined>;
+
+const MENU_REQUEST: InjectionKey<MenuRequest> = Symbol('rune-menu-request');
+
 export function createRune(context: RuneContext) {
   return {
     install(app) {
+      const { client } = context;
+      const request: MenuRequest = shallowRef(undefined);
+
       app.provide(RUNE, context);
+      app.provide(MENU_REQUEST, request);
+
+      // A handler the host registered first stays: these are the defaults.
+      if (!client.hasAction('menu')) {
+        client.onAction('menu', (action) => {
+          request.value = action.items;
+        });
+      }
+
+      const host = context.shareHost ?? browserShareHost();
+
+      if (!client.hasAction('share') && canShareWith(host)) {
+        client.onAction('share', shareHandler(host));
+      }
     },
   } as const satisfies Plugin;
+}
+
+export function useMenuRequest(): MenuRequest {
+  const request = inject(MENU_REQUEST, undefined);
+
+  if (request === undefined) {
+    throw new Error('Rune is not set up: call app.use(createRune({ client, registry, translate })) first.');
+  }
+
+  return request;
 }
 
 export function useRune(): RuneContext {

@@ -9,6 +9,7 @@
 export * from './client.ts';
 export * from './contract.ts';
 export * from './problem.ts';
+export * from './share.ts';
 export * from './store.ts';
 export * from './read.ts';
 export * from './realtime/envelope.ts';

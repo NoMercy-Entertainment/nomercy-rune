@@ -24,6 +24,7 @@ import {
   computed,
   getCurrentInstance,
   inject,
+  nextTick,
   onScopeDispose,
   provide,
   shallowRef,
@@ -36,7 +37,7 @@ import {
   type Ref,
   type ShallowRef,
 } from 'vue';
-import { pageTimers, useRune, type Timers, type Translate } from './plugin.ts';
+import { pageTimers, useMenuRequest, useRune, type Timers, type Translate } from './plugin.ts';
 
 // What a view puts on its root element: v-bind="attrs" and v-bind="listeners", or h(tag, { ...attrs, ...listeners }).
 export type Listener = (event: Event) => void;
@@ -1143,6 +1144,10 @@ export function useMenu(menu: UiActionList) {
     },
   } as const satisfies MenuPart;
 
+  const focusFirst = (): void => {
+    list?.querySelector<HTMLElement>(MENU_ITEM)?.focus();
+  };
+
   const press: Listener = (event) => {
     if (!(event instanceof KeyboardEvent) || list === undefined) return;
 
@@ -1187,9 +1192,37 @@ export function useMenu(menu: UiActionList) {
     show,
     close,
     toggle,
+    focusFirst,
     trigger,
     list: body,
   };
+}
+
+// The menu of the "menu" action: it opens when an action of that kind runs, with focus on its first item.
+// Call it once, in the view that draws the popup.
+export function useActionMenu() {
+  const request = useMenuRequest();
+  const menu = useMenu(request);
+
+  watch(request, async (items) => {
+    if (items === undefined) {
+      menu.close();
+
+      return;
+    }
+
+    menu.show();
+    await nextTick();
+    menu.focusFirst();
+  });
+
+  watch(menu.open, (isOpen) => {
+    if (!isOpen) {
+      request.value = undefined;
+    }
+  });
+
+  return menu;
 }
 
 // ---- all four------------------------------------------------------------------------------
