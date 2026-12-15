@@ -1,6 +1,6 @@
 import type { BaseProps, Text } from '@nomercy-entertainment/rune';
 import { defineComponent, h, type VNode } from 'vue';
-import { useAbilities, useRune, type ActionBinding } from '../src/index.ts';
+import { useAbilities, useActionMenu, useRune, type ActionBinding } from '../src/index.ts';
 
 // Plain views with no look: unstyled elements, one view for each kind of test component.
 // Every interaction, aria attribute, focus rule and field rule comes from useAbilities.
@@ -15,6 +15,7 @@ interface TileProps extends BaseProps {
 export const TestTile = defineComponent((props: { props: TileProps }) => {
   const { translate } = useRune();
   const { attrs, listeners, actions, menu } = useAbilities(() => props.props, OPTIONS);
+  const actionMenu = useActionMenu();
 
   const button = (item: ActionBinding): VNode =>
     h('button', {
@@ -45,6 +46,16 @@ export const TestTile = defineComponent((props: { props: TileProps }) => {
 
         nodes.push(h('div', part, buttons));
       }
+    }
+
+    if (actionMenu.open.value) {
+      const part = {
+        ...actionMenu.list.attrs.value,
+        ...actionMenu.list.listeners,
+        'data-action-menu': '',
+      };
+
+      nodes.push(h('div', part, actionMenu.items.value.map(button)));
     }
 
     return h('div', { ...attrs.value, ...listeners.value }, nodes);

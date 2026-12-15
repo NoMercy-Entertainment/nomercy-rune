@@ -1,0 +1,110 @@
+import { userEvent } from 'vitest/browser';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { browserShareHost } from '../src/index.ts';
+import { mountPage, pageOf, settle, slots, unmountAll, withProps, type Json } from './support.ts';
+
+const TILE = '/abilities/actions#TestTile:item/1';
+const SHARE = { kind: 'share', target: 'https://example.com/movie/1' } as const satisfies Json;
+const OPEN = {
+  id: 'open',
+  title: 'More info',
+  action: { kind: 'navigate', target: '/abilities' },
+} as const satisfies Json;
+const COPY = {
+  id: 'copy',
+  title: 'Share',
+  action: SHARE,
+} as const satisfies Json;
+const MORE = {
+  id: 'more',
+  title: 'More',
+  action: {
+    kind: 'menu',
+    target: '',
+    items: [OPEN, COPY],
+  },
+} as const satisfies Json;
+
+afterEach(unmountAll);
+
+const mountMenu = async () => mountPage(pageOf(withProps(slots.actions, TILE, { actions: [MORE] })));
+
+const choose = (id: string): HTMLElement => {
+  const found = document.querySelector<HTMLElement>(`[data-action-menu] [data-id="${id}"]`);
+
+  if (found === null)
+    throw new Error(`no menu item ${id}`);
+
+  return found;
+};
+
+describe('the browser share', () => {
+  it('uses the native share when the browser has one', async () => {
+    const share = vi.fn(async (_data: { url: string }) => undefined);
+    const host = browserShareHost({ share });
+
+    await host.share?.('https://example.com/movie/1');
+
+    expect(share).toHaveBeenCalledWith({ url: 'https://example.com/movie/1' });
+  });
+
+  it('copies to the clipboard when the browser has no native share', async () => {
+    const writeText = vi.fn(async (_text: string) => undefined);
+    const host = browserShareHost({ clipboard: { writeText } });
+
+    expect(host.share).toBeUndefined();
+
+    await host.copy?.('https://example.com/movie/1');
+
+    expect(writeText).toHaveBeenCalledWith('https://example.com/movie/1');
+  });
+});
+
+describe('the menu action', () => {
+  it('opens a menu of its items and puts focus on the first one', async () => {
+    const page = await mountMenu();
+
+    expect(page.client.canRun(MORE.action)).toBe(true);
+    expect(document.querySelector('[data-action-menu]')).toBeNull();
+
+    document.querySelector<HTMLElement>('[data-id="more"]')?.click();
+    await settle();
+
+    const list = document.querySelector('[data-action-menu]');
+
+    expect(list?.getAttribute('role')).toBe('menu');
+    expect(list?.querySelectorAll('[role="menuitem"]')).toHaveLength(2);
+    expect(document.activeElement).toBe(choose('open'));
+  });
+
+  it('moves between the items with the arrow keys and closes on Escape', async () => {
+    await mountMenu();
+
+    document.querySelector<HTMLElement>('[data-id="more"]')?.click();
+    await settle();
+    await userEvent.keyboard('{ArrowDown}');
+
+    expect(document.activeElement).toBe(choose('copy'));
+
+    await userEvent.keyboard('{ArrowUp}');
+
+    expect(document.activeElement).toBe(choose('open'));
+
+    await userEvent.keyboard('{Escape}');
+    await settle();
+
+    expect(document.querySelector('[data-action-menu]')).toBeNull();
+  });
+
+  it('an item runs its own action and closes the menu', async () => {
+    const page = await mountMenu();
+
+    document.querySelector<HTMLElement>('[data-id="more"]')?.click();
+    await settle();
+    choose('open').click();
+    await settle();
+
+    expect(page.triggers).toEqual(['press']);
+    expect(document.querySelector('[data-action-menu]')).toBeNull();
+  });
+});

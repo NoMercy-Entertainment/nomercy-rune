@@ -7,7 +7,7 @@
 // -----------------------------------------------------------------------------
 
 import { describe, expect, it } from 'vitest';
-import { createRuneClient, type ActionData, type RuneJson } from '../src/index.ts';
+import { createRuneClient, type ActionData, type RuneJson, type ShareHost } from '../src/index.ts';
 import { createFakeClock, createFakeServer } from './fake.ts';
 import { readAnswerFile, referenceContract } from './support.ts';
 
@@ -28,12 +28,13 @@ const MENU = {
   ],
 } as const satisfies ActionData;
 
-function setup(page: RuneJson) {
+function setup(page: RuneJson, shareHost?: ShareHost) {
   const server = createFakeServer();
   const client = createRuneClient({
     transport: server.transport,
     contract: referenceContract(),
     clock: createFakeClock(),
+    shareHost,
   });
 
   server.serveJson('GET', '/test', 200, page);
@@ -102,5 +103,96 @@ describe('the actions a client runs by itself', () => {
     client.onAction('share', () => undefined);
 
     expect(client.canRun(MENU)).toBe(true);
+  });
+});
+
+describe('the share a client runs by default', () => {
+  const page = { key: ['test'], slots: [] } as const satisfies RuneJson;
+
+  it('shares the url with the native share of the host', async () => {
+    const shared: string[] = [];
+    const { client } = setup(page, {
+      share: (url) => {
+        shared.push(url);
+
+        return Promise.resolve();
+      },
+    });
+
+    expect(client.canRun(SHARE)).toBe(true);
+    expect((await client.run(SHARE)).status).toBe('ok');
+    expect(shared).toEqual(['https://example.com/movie/1']);
+  });
+
+  it('copies the url and tells the host when there is no native share', async () => {
+    const copied: string[] = [];
+    const told: string[] = [];
+    const { client } = setup(page, {
+      copy: (text) => {
+        copied.push(text);
+
+        return Promise.resolve();
+      },
+      notify: (message) => {
+        told.push(message);
+      },
+    });
+
+    expect((await client.run(SHARE)).status).toBe('ok');
+    expect(copied).toEqual(['https://example.com/movie/1']);
+    expect(told).toEqual(['copied']);
+  });
+
+  it('a native share the user closed does not copy', async () => {
+    const copied: string[] = [];
+    const { client } = setup(page, {
+      share: () => Promise.reject(new DOMException('closed', 'AbortError')),
+      copy: (text) => {
+        copied.push(text);
+
+        return Promise.resolve();
+      },
+    });
+
+    expect((await client.run(SHARE)).status).toBe('ok');
+    expect(copied).toEqual([]);
+  });
+
+  it('a native share that fails falls back to the copy', async () => {
+    const copied: string[] = [];
+    const { client } = setup(page, {
+      share: () => Promise.reject(new Error('no')),
+      copy: (text) => {
+        copied.push(text);
+
+        return Promise.resolve();
+      },
+    });
+
+    expect((await client.run(SHARE)).status).toBe('ok');
+    expect(copied).toEqual(['https://example.com/movie/1']);
+  });
+
+  it('hasAction tells a registered handler from none', () => {
+    const { client } = setup(page);
+
+    expect(client.hasAction('menu')).toBe(false);
+
+    client.onAction('menu', () => undefined);
+
+    expect(client.hasAction('menu')).toBe(true);
+  });
+
+  it('a handler the host registers replaces the default', async () => {
+    const seen: string[] = [];
+    const { client } = setup(page, { share: () => Promise.resolve() });
+
+    client.onAction('share', (action) => {
+      seen.push(action.target);
+    });
+
+    await client.run(SHARE);
+
+    expect(seen).toEqual(['https://example.com/movie/1']);
   });
 });

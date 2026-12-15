@@ -109,6 +109,7 @@ fun mountPage(
     routes: Map<String, Route> = emptyMap(),
     timers: FakeTimers = fakeTimers(),
     prepare: (RuneClient) -> Unit = {},
+    share: RuneShare? = null,
     block: ComposeUiTest.(Page) -> Unit,
 ) {
     val registry = RuneRegistry()
@@ -131,6 +132,7 @@ fun mountPage(
         timers = timers,
         translate = translate,
         setup = prepare,
+        share = share,
     ) { host ->
         block(Page(host))
     }

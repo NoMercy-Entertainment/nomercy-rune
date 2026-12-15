@@ -36,10 +36,19 @@ private fun JsonObject.text(name: String): String = this[name].asString() ?: ""
 
 val TestTile: RuneView = { props ->
     val abilities = rememberAbilities(props)
+    val actionMenu = rememberActionMenu()
 
     Box(Modifier.fillMaxWidth().then(abilities.modifier)) {
         Column {
             BasicText(props.text("title"))
+
+            if (actionMenu != null && actionMenu.open) {
+                Column(Modifier.semantics { testTag = "actionmenu" }.then(actionMenu.list)) {
+                    for (item in actionMenu.items) {
+                        BasicText(item.title ?: item.id, Modifier.semantics { testTag = "actionmenu:${item.id}" }.then(item.modifier))
+                    }
+                }
+            }
 
             for (action in abilities.actions) {
                 BasicText(action.title ?: action.id, Modifier.semantics { testTag = "action:${action.id}" }.then(action.modifier))

@@ -114,6 +114,17 @@ class ClientActionsTest {
     }
 
     @Test
+    fun `hasAction tells a registered handler from none`() = runTest {
+        val client = setup(emptyPage())
+
+        assertFalse(client.hasAction("menu"))
+
+        client.onAction("menu") { _, _ -> }
+
+        assertTrue(client.hasAction("menu"))
+    }
+
+    @Test
     fun `canRun a menu is true while one item can run, and false when none can`() = runTest {
         val client = setup(emptyPage())
 
