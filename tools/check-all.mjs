@@ -11,6 +11,7 @@
 //   node tools/check-all.mjs
 //
 // 1. The library builds alone (no page, no fake data).
+// 1b. The unit tests pass: the word table, the key rule RUNE0010, the translations request, the page link.
 // 2. The reference: a fresh run of every page gives the same answers, byte for byte.
 // 3. The answers follow the rules: ids, empty slots, text keys, action ids, the contract, no typed addresses.
 // 4. The engine names no component of the example or the tests.
@@ -28,6 +29,8 @@ const tool = (name, ...args) => [process.execPath, [join(ROOT, 'tools', name), .
 const STEPS = [
     ['the library builds alone', ['dotnet', ['build', 'server/NoMercy.Rune/NoMercy.Rune.csproj',
         '-m:1', '-nodeReuse:false', '-p:UseSharedCompilation=false', '--nologo', '-v', 'q']]],
+    ['the unit tests', ['dotnet', ['test', 'server/NoMercy.Rune.Tests/NoMercy.Rune.Tests.csproj',
+        '-m:1', '-nodeReuse:false', '-p:UseSharedCompilation=false', '--nologo']]],
     ['the reference answers are the same', tool('check-reference.mjs')],
     ['component ids', tool('check-component-ids.mjs', ANSWERS)],
     ['empty slots', tool('check-empty-slots.mjs', ANSWERS)],

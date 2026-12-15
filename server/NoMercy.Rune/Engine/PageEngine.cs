@@ -269,6 +269,24 @@ public sealed class PageRenderer(ClientInfo client)
     /// <summary>The words of a page: every [Words] mark, and every text of the slots as built for this request.</summary>
     public async Task<Translations> Translations(PageController page, IDictionary<string, object?> arguments)
     {
+        // A page built with the generator has its words in a table: no slot is built.
+        IReadOnlyList<string> keys = PageWords.Declared(page.GetType()) ?? await WordsOfBuiltSlots(page, arguments);
+
+        IPageTexts? texts = page.HttpContext.RequestServices.GetService<IPageTexts>();
+        Dictionary<string, string> found = [];
+
+        foreach (string key in keys.Distinct())
+        {
+            if (texts?.TextOf(key, client.Language) is { } text && text != key)
+                found[key] = text;
+        }
+
+        return new() { Language = client.Language, Texts = found };
+    }
+
+    // The way for a page without a table (built against an older Rune): build each slot and read its words.
+    private async Task<IReadOnlyList<string>> WordsOfBuiltSlots(PageController page, IDictionary<string, object?> arguments)
+    {
         List<string> keys = [];
 
         foreach (MethodInfo slot in SlotsOf(page))
@@ -293,16 +311,7 @@ public sealed class PageRenderer(ClientInfo client)
             }
         }
 
-        IPageTexts? texts = page.HttpContext.RequestServices.GetService<IPageTexts>();
-        Dictionary<string, string> found = [];
-
-        foreach (string key in keys.Distinct())
-        {
-            if (texts?.TextOf(key, client.Language) is { } text && text != key)
-                found[key] = text;
-        }
-
-        return new() { Language = client.Language, Texts = found };
+        return keys;
     }
 
     // /api/v1/home/continue -> /home/continue

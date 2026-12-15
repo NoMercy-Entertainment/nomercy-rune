@@ -26,6 +26,13 @@
 
   <ItemGroup>
     <None Include="../../README.md" Pack="true" PackagePath="" />
+    <InternalsVisibleTo Include="NoMercy.Rune.Tests" />
+  </ItemGroup>
+
+  <!-- The generator and the key rule ship inside the package as an analyzer. Rune itself does not run them. -->
+  <ItemGroup>
+    <ProjectReference Include="../NoMercy.Rune.Generators/NoMercy.Rune.Generators.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="../NoMercy.Rune.Generators/bin/$(Configuration)/netstandard2.0/NoMercy.Rune.Generators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

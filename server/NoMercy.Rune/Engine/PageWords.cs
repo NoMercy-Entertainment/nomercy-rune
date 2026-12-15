@@ -17,6 +17,16 @@ internal static class PageWords
     // Deep enough for a page of rows of cards with actions; a stop for a graph that points back at itself.
     private const int Deepest = 12;
 
+    /// <summary>The word table the generator wrote for a page. Null: the page has none (built against an older Rune).</summary>
+    internal static IReadOnlyList<string>? Declared(Type page)
+    {
+        PageWordTableAttribute? entry = page
+            .Assembly.GetCustomAttributes<PageWordTableAttribute>()
+            .FirstOrDefault(each => each.Page == page.FullName);
+
+        return entry?.Table.GetProperty(nameof(IPageWords.PageWords))?.GetValue(null) as IReadOnlyList<string>;
+    }
+
     /// <summary>The component a slot gives: Task&lt;IEnumerable&lt;Row&gt;&gt; -> Row. Null: it is not one type.</summary>
     internal static Type? ComponentOf(Type returned)
     {
