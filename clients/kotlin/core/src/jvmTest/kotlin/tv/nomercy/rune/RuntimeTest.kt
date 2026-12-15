@@ -33,7 +33,7 @@ import kotlinx.serialization.json.put
 
 private const val CONTINUE = "shop.recent.before.json"
 private const val DEPARTMENTS = "shop.departments.json"
-private const val HERO = "shop.featured.none.json"
+private const val HERO = "shop.featured.json"
 private const val LINK_CONTINUE = "/shop/recent"
 
 private val contract = referenceContract()
@@ -613,14 +613,15 @@ class FailureModelTest {
     }
 
     @Test
-    fun `failure (g) a 404 for a slot fails that slot and the rest of the page stays`() = runTest {
+    fun `a 404 for a slot leaves that slot on the page, empty, and the rest of the page stays`() = runTest {
         val world = openPage(CONTINUE, HERO)
         val hero = world.slotAt("/shop/featured")
 
         world.server.serveJson("GET", LINK_CONTINUE, 404, parseRune("""{"status":"error"}"""))
         world.client.applyChange(changeOf(changed = listOf("Viewed")))
 
-        assertIs<LoadState.Failed>(world.client.store.snapshot.value.slots[LINK_CONTINUE])
+        assertEquals(LoadState.Ready, world.client.store.snapshot.value.slots[LINK_CONTINUE])
+        assertEquals(emptyList(), world.slotAt(LINK_CONTINUE).components)
         assertEquals(LoadState.Ready, world.client.store.snapshot.value.slots["/shop/featured"])
         assertSame(hero, world.slotAt("/shop/featured"))
     }

@@ -115,6 +115,16 @@ public sealed class ShowForAttribute : Attribute
         && (Permissions.Count == 0 || Permissions.Any(client.Account.Can));
 }
 
+/// <summary>Only for a route with this value: [Page("pages/{kind}/{id}")] + [When("tv")] runs on /pages/tv/42 alone.</summary>
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class WhenAttribute(params string[] values) : Attribute
+{
+    public IReadOnlyList<string> Values => values;
+
+    public bool Fits(IDictionary<string, object?> route) =>
+        route.Values.OfType<string>().Any(value => values.Contains(value, StringComparer.Ordinal));
+}
+
 public enum When
 {
     /// <summary>Each time the user comes to the page, also when coming back to it.</summary>

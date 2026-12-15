@@ -1,17 +1,7 @@
 {
-  "key": [
-    "shop",
-    "recent"
-  ],
-  "link": "/shop/recent",
-  "update": [
-    {
-      "when": "pageLoad"
-    },
-    {
-      "when": "changed",
-      "data": "Viewed"
-    }
-  ],
-  "components": []
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Not found",
+  "instance": "/api/v1/shop/recent",
+  "traceId": "rune-dev-trace"
 }

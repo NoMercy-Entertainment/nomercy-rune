@@ -59,10 +59,13 @@ public static class PageLink
 
         for (int index = 0; index < parts.Length; index++)
             if (parts[index].StartsWith('{'))
-                parts[index] = requestValues[parts[index].Trim('{', '}')]!.ToString()!;
+                parts[index] = requestValues[NameOf(parts[index])]!.ToString()!;
 
         return new("/" + string.Join('/', parts), UriKind.Relative);
     }
+
+    // "{kind:regex(^(movie|tv)$)}" -> "kind": the route value has the name without its constraint.
+    private static string NameOf(string part) => part.Trim('{', '}').Split(':')[0];
 }
 
 /// <summary>One entry of the navigation, as data. The app makes its own component from it.</summary>

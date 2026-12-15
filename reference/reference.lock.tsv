@@ -8,7 +8,7 @@ abilities.json	200	GET	/api/v1/abilities		e88bc87faa7a6be72241928ab65c2e954984cc
 host.conflict.json	409	POST	/api/v1/host/conflict		cf14443b79d7b9e178998d46200da482626e942077629c20c988abfd6c99c307
 host.not-a-problem.json	502	POST	/api/v1/host/not-a-problem		5fd82eedf369bb5b934389202c848bc8f2ba45842d18fbf6c538f3e1c9716c3b
 host.validation.json	400	POST	/api/v1/host/validation		09c8e7e5eeca24d99d0b3b15b273153539cf78d1c60174b7eaa24d9f8a377e5c
-openapi.json	200	GET	/swagger/v1/swagger.json		057454da22dac6dd10ee4b040744576b8b42538b1ebdc283717c1edcd4e59eac
+openapi.json	200	GET	/swagger/v1/swagger.json		6c435fb00fc71d64dedc76ca220b3f3c3f6e5408d82084731a5554d67f76e5f5
 rune-contract.json	-	-	-		2397c4bb85058414f0d4ba884a50ebfdf7cabd93f9d2aebc08aec2eed640909d
 shop.cart-remove.answer.json	200	DELETE	/api/v1/cart/4		917b009b7ace02510b9c4b1626a4675477dde18156aba21e4ea971335cb269cb
 shop.cart.json	200	GET	/api/v1/cart		e4f3d4116f1bc04357b56d5d5ffeb8f779224ab9516577089e9062c0302298f4
@@ -16,7 +16,7 @@ shop.department.Products.next.json	200	GET	/api/v1/departments/garden/Products?a
 shop.department.json	200	GET	/api/v1/departments/garden		199f52a30b82995e473dba8b3696fc5d3793650ae0920ad49e0809f5e5d2d323
 shop.departments.json	200	GET	/api/v1/shop/departments		76a957210dcb8c4527e5bd991e2d4e56f81028ec0b9cbf76c03d2737d23b8d2a
 shop.featured.json	200	GET	/api/v1/shop/featured		3bb2b73bb04ed6e676c5bcd82845f6974ded2e02378b6d40c69f031bf217dfc4
-shop.featured.none.json	200	GET	/api/v1/shop/featured		ea96e2287e83e47a081fc39136b42e7ca5691f5a2af622e6a61d2c928655d78f
+shop.featured.none.json	404	GET	/api/v1/shop/featured		43a8cca555869dd6a4d6a5979c406c9eb02a2b156885b36bfc083d7091d1b3cd
 shop.json	200	GET	/api/v1/shop		406cc23f23ce074a78150c607aff70e9cb182c68d221207445a7557d80238b82
 shop.like.answer.json	200	POST	/api/v1/products/2/like		22b07e27bc719cb6f4483cbb81b3df2ede13ef56d4e38c4454fd6a6944f82de4
 shop.lists.create.answer.json	200	POST	/api/v1/lists		f6fea94dac58b30499dc8d8cb368d61bcef31b4e542b20c99a18fdd8b2fdf533
@@ -28,7 +28,7 @@ shop.recent-remove.last.answer.json	200	DELETE	/api/v1/shop/viewed		b0d8e6885a60
 shop.recent.after-like.json	200	GET	/api/v1/shop/recent		fb9914de7f072b438b2235fbab2b709f0e1751ab7eaee16dcbc91f501e4e327a
 shop.recent.after.json	200	GET	/api/v1/shop/recent		816feecd11c010b412961eca56ddd226c9e7bc8cf9ad689121c44dfc6994c46f
 shop.recent.before.json	200	GET	/api/v1/shop/recent		459df0d102dd1a74d64ffa67d437594dcca68fbc0c5f42a02cd08fb45eb61408
-shop.recent.empty.json	200	GET	/api/v1/shop/recent		b0c019574c949db1ca7ddcd8ebda7c7fb1a01d3de9a13553060f942fa80b3f18
+shop.recent.empty.json	404	GET	/api/v1/shop/recent		664ac9ea1426a1ea780ea295feeae90e151707126d522f34205044c654f182cb
 shop.tv.json	200	GET	/api/v1/shop	screen=tv; input=dpad	406cc23f23ce074a78150c607aff70e9cb182c68d221207445a7557d80238b82
 shop.unlike.answer.json	200	POST	/api/v1/products/2/like		50b986c9881244744dd602188c220473c8e0d0d3145817959f76c7cad3a751c4
 shop.wishlist-add.answer.json	200	POST	/api/v1/wishlist/2		a1644da971bfd0330449c268907d3cedcf930d0f46afc4a083a2001f351639de

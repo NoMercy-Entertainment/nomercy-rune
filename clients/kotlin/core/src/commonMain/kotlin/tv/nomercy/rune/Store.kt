@@ -124,6 +124,24 @@ public class PageStore internal constructor(private val contract: Contract) {
         return true
     }
 
+    // The slot has nothing to show: it stays on the page, empty, for its next update. False when the page has no slot with this link.
+    public fun emptySlot(link: String): Boolean {
+        val current = state.value
+        val page = current.page
+
+        if (page == null || page.slots.none { it.link == link }) return false
+
+        publish(
+            current.copy(
+                page = page.copy(slots = page.slots.map { if (it.link == link) it.copy(components = emptyList()) else it }),
+                slots = current.slots + (link to LoadState.Ready),
+                problems = current.problems.filter { !it.path.startsWith("$link:") },
+            ),
+        )
+
+        return true
+    }
+
     // Adds the items of the next part of a list. False when nothing was there to add to.
     public fun appendNext(componentId: String, json: JsonElement): Boolean {
         val current = state.value

@@ -60,6 +60,8 @@ export interface PageStore {
   setPage: (json: RuneJson) => void;
   // False when the page has no slot with this link.
   replaceSlot: (json: RuneJson) => boolean;
+  // The slot has nothing to show: it stays on the page, empty, for its next update. False when the page has no slot with this link.
+  emptySlot: (link: string) => boolean;
   // Adds the items of the next part of a list. False when nothing was there to add to.
   appendNext: (componentId: string, json: RuneJson) => boolean;
   applyChange: (change: Change) => ChangeResult;
@@ -87,6 +89,25 @@ const failedState = (message: string, retry: () => void, problem: ProblemDetails
     ? {}
     : { traceId: problem.traceId }),
 }) as const satisfies LoadState;
+
+// The page with this slot empty: it stays on the page, ready for its next update.
+// Undefined when the page has no slot with this link.
+const withEmptySlot = (snapshot: PageSnapshot, link: string): PageSnapshot | undefined => {
+  const { page } = snapshot;
+
+  if (page === undefined || !page.slots.some((slot) => slot.link === link))
+    return undefined;
+
+  return {
+    ...snapshot,
+    page: { ...page, slots: page.slots.map((slot) =>
+      slot.link === link
+        ? { ...slot, components: [] }
+        : slot) },
+    slots: { ...snapshot.slots, [link]: READY },
+    problems: snapshot.problems.filter((problem) => !problem.path.startsWith(`${link}:`)),
+  };
+};
 
 const hasChangedRule = (slot: ReadSlot, data: string): boolean =>
   slot.update?.some((rule) => rule.when === 'changed' && rule.data === data) ?? false;
@@ -197,6 +218,16 @@ export function createPageStore(contract: Contract) {
       });
 
       return true;
+    },
+
+    emptySlot(link) {
+      const next = withEmptySlot(snapshot, link);
+
+      if (next !== undefined) {
+        publish(next);
+      }
+
+      return next !== undefined;
     },
 
     appendNext(componentId, json) {

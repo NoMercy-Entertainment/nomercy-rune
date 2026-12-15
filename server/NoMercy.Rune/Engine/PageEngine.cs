@@ -133,8 +133,7 @@ internal sealed class PageConvention(RuneOptions options) : IControllerModelConv
 
             // For the API description (Swagger): a slot method returns a component, the answer is a slot.
             action.Filters.Add(new ProducesResponseTypeAttribute(typeof(PageSlot), StatusCodes.Status200OK));
-            if (action.Attributes.OfType<NotFoundWhenEmptyAttribute>().Any())
-                action.Filters.Add(new ProducesResponseTypeAttribute(typeof(Problem), StatusCodes.Status404NotFound));
+            action.Filters.Add(new ProducesResponseTypeAttribute(typeof(Problem), StatusCodes.Status404NotFound));
 
             // A slot is asked with GET. A slot that takes a body (a search, a filter) is also asked with QUERY.
             bool takesBody = action.Parameters.Any(parameter => parameter.Attributes.OfType<FromBodyAttribute>().Any());
@@ -193,11 +192,11 @@ internal sealed class PageFilter : IAsyncActionFilter
             AnswerAsSlot(done, context.ActionArguments, method!, link, client);
     }
 
-    // By a screen it is not for, the method does not run: the answer is the empty slot.
+    // By a screen or a route it is not for, the method does not run: the answer is the empty slot.
     // On a page about a thing that does not exist: 404, the same as the page itself.
     private static async Task<IActionResult?> RefusalOf(ActionExecutingContext context, MethodInfo method, ClientInfo client, string link)
     {
-        if (!PageRenderer.IsForThisScreen(method, client))
+        if (!PageRenderer.Runs(method, client, context.RouteData.Values))
             return new OkObjectResult(PageRenderer.ToSlot(result: null, link: link, method: method, body: PageRenderer.BodyOf(method, context.ActionArguments)));
 
         if (await PageRenderer.PageIsMissing(context.Controller, method, context.ActionArguments))
@@ -213,7 +212,8 @@ internal sealed class PageFilter : IAsyncActionFilter
 
         PageSlot slot = PageRenderer.ToSlot(result: answer.Value, link: link, method: method, body: PageRenderer.BodyOf(method, arguments), client: client);
 
-        if (PageRenderer.IsMissing(slot, method))
+        // Nothing to show: 404. The page that holds the slot keeps it, empty, for its next update.
+        if (slot.Components.Count == 0)
             done.Result = PageRenderer.NotFound();
         else
             done.Result = new OkObjectResult(slot);
@@ -244,7 +244,7 @@ public sealed class PageRenderer(ClientInfo client)
         {
             // First the check, then the call. A slot that is not for this screen never runs:
             // its method is not called, so its database query is not made.
-            if (!IsForThisScreen(slot.Method, client))
+            if (!Runs(slot.Method, client, page.RouteData.Values))
                 continue;
 
             object? result = await Call(slot.Method, slot.Target, arguments);
@@ -256,6 +256,10 @@ public sealed class PageRenderer(ClientInfo client)
 
             answer.Add(filled);
         }
+
+        // A page about one thing (a route with an id) where no slot found anything: that thing does not exist.
+        if (IsAboutOneThing(page) && answer.Count > 0 && answer.All(slot => slot.Components.Count == 0))
+            throw new PageNotFound();
 
         return new() { Key = KeyOf(pageLink), Title = TitleOf(page), Slots = answer };
     }
@@ -271,7 +275,7 @@ public sealed class PageRenderer(ClientInfo client)
             keys.AddRange(slot.GetCustomAttributes<WordsAttribute>().SelectMany(words => words.Keys));
             keys.AddRange(PageWords.OfType(PageWords.ComponentOf(slot.ReturnType)));
 
-            if (!IsForThisScreen(slot, client))
+            if (!Runs(slot, client, page.RouteData.Values))
                 continue;
 
             try
@@ -408,6 +412,13 @@ public sealed class PageRenderer(ClientInfo client)
 
     internal static bool IsForThisScreen(MethodInfo method, ClientInfo client) =>
         method.GetCustomAttributes<ShowForAttribute>().All(showFor => showFor.Fits(client));
+
+    // A slot runs for the screens of its [ShowFor] and the route values of its [When].
+    internal static bool Runs(MethodInfo method, ClientInfo client, IDictionary<string, object?> route) =>
+        IsForThisScreen(method, client) && method.GetCustomAttributes<WhenAttribute>().All(when => when.Fits(route));
+
+    private static bool IsAboutOneThing(PageController page) =>
+        page.GetType().GetCustomAttribute<PageAttribute>()?.Route.Contains('{') ?? false;
 
     // Calls a slot method. A parameter gets the page action's argument of the same name (an id, a body).
     private static async Task<object?> Call(MethodInfo slot, object? controller, IDictionary<string, object?> arguments)

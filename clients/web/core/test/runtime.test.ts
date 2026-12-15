@@ -29,7 +29,7 @@ const contract = referenceContract();
 
 const CONTINUE = 'shop.recent.before.json';
 const DEPARTMENTS = 'shop.departments.json';
-const HERO = 'shop.featured.none.json';
+const HERO = 'shop.featured.json';
 const LINK_CONTINUE = '/shop/recent';
 
 // Lets every promise that is waiting on the fake server finish: the chain is promises only, so it drains in microtasks.
@@ -605,14 +605,15 @@ describe('the failure model', () => {
     expect(server.urls().filter((url) => url === '/lists/new/Details')).toHaveLength(1);
   });
 
-  it('failure (g): a 404 for a slot fails that slot and the rest of the page stays', async () => {
+  it('a 404 for a slot leaves that slot on the page, empty, and the rest of the page stays', async () => {
     const { server, client } = await openPage(CONTINUE, HERO);
     const hero = slotAt(client, '/shop/featured');
 
     server.serveJson('GET', LINK_CONTINUE, 404, { status: 'error' });
     await client.applyChange({ changed: ['Viewed'] });
 
-    expect(client.store.getSnapshot().slots[LINK_CONTINUE]?.status).toBe('failed');
+    expect(client.store.getSnapshot().slots[LINK_CONTINUE]?.status).toBe('ready');
+    expect(slotAt(client, LINK_CONTINUE).components).toEqual([]);
     expect(client.store.getSnapshot().slots['/shop/featured']?.status).toBe('ready');
     expect(slotAt(client, '/shop/featured')).toBe(hero);
   });

@@ -201,10 +201,10 @@ describe('the client reads the problem on every failed request', () => {
       traceId: 'trace-1',
     });
 
-    server.serveJson('GET', '/a', 404, { title: 'Not Found' });
+    server.serveJson('GET', '/a', 400, { title: 'Bad Request' });
     await client.shown();
 
-    expect(client.store.getSnapshot().slots['/a']).toMatchObject({ status: 'failed', message: 'Not Found' });
+    expect(client.store.getSnapshot().slots['/a']).toMatchObject({ status: 'failed', message: 'Bad Request' });
   });
 
   it('a failed write gives status failed and the problem, with the errors of the fields', async () => {
