@@ -112,7 +112,7 @@ private class Ticket(val epoch: Int, val address: String, val seq: Int)
 
 private fun isSuccess(status: Int): Boolean = status in 200..299
 
-private const val NOT_FOUND = 404
+private const val NO_CONTENT = 204
 
 // The body a request sends: the body of the action, with the values of a form laid over it by name.
 private fun bodyOf(action: ActionData, values: JsonElement?): JsonElement? {
@@ -214,8 +214,8 @@ public class RuneClient internal constructor(
 
         if (!isCurrent(ticket)) return
 
-        // 404: the slot has nothing to show now. The page keeps it, empty, for its next update.
-        if (outcome is Reply.Answer && outcome.status == NOT_FOUND) {
+        // 204: the slot has nothing to show now. The page keeps it, empty, for its next update.
+        if (outcome is Reply.Answer && outcome.status == NO_CONTENT) {
             store.emptySlot(link)
 
             return

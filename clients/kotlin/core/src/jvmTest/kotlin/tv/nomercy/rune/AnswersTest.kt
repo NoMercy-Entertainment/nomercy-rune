@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 
 private enum class Outcome { Page, Slot, WriteAnswer, Problem, Skipped }
@@ -32,7 +33,12 @@ private val RULES = listOf(
 // A failed request is problem details (RFC 9457): its "status" is the HTTP number, a write answer's is "ok".
 private val PROBLEM = Rule("problem details have \"status\" as a number", "status", Outcome.Problem)
 
+// A 204 (a slot with nothing to show) has no body: its file holds null.
+private val NO_CONTENT = Rule("no content (a 204) is null", "", Outcome.Skipped)
+
 private fun decide(json: JsonElement): Rule? {
+    if (json is JsonNull) return NO_CONTENT
+
     val obj = json as? JsonObject
 
     if (obj?.get("status").asString() == null && obj?.get("status") != null) return PROBLEM

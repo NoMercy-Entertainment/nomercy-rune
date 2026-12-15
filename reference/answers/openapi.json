@@ -99,6 +99,9 @@
               }
             }
           },
+          "204": {
+            "description": "No Content"
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -147,6 +150,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "Not Found",
@@ -197,6 +203,9 @@
               }
             }
           },
+          "204": {
+            "description": "No Content"
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -246,6 +255,9 @@
               }
             }
           },
+          "204": {
+            "description": "No Content"
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -294,6 +306,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "Not Found",
@@ -480,6 +495,9 @@
               }
             }
           },
+          "204": {
+            "description": "No Content"
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -620,6 +638,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "Not Found",
@@ -892,6 +913,9 @@
               }
             }
           },
+          "204": {
+            "description": "No Content"
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -998,6 +1022,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "Not Found",
@@ -1192,6 +1219,9 @@
               }
             }
           },
+          "204": {
+            "description": "No Content"
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -1363,6 +1393,9 @@
               }
             }
           },
+          "204": {
+            "description": "No Content"
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -1411,6 +1444,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "Not Found",
@@ -1461,6 +1497,9 @@
               }
             }
           },
+          "204": {
+            "description": "No Content"
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -1509,6 +1548,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "Not Found",

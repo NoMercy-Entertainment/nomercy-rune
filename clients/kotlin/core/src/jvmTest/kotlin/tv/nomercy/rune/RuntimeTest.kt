@@ -23,6 +23,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -613,11 +614,11 @@ class FailureModelTest {
     }
 
     @Test
-    fun `a 404 for a slot leaves that slot on the page, empty, and the rest of the page stays`() = runTest {
+    fun `a 204 for a slot leaves that slot on the page, empty, and the rest of the page stays`() = runTest {
         val world = openPage(CONTINUE, HERO)
         val hero = world.slotAt("/shop/featured")
 
-        world.server.serveJson("GET", LINK_CONTINUE, 404, parseRune("""{"status":"error"}"""))
+        world.server.serveJson("GET", LINK_CONTINUE, 204, JsonNull)
         world.client.applyChange(changeOf(changed = listOf("Viewed")))
 
         assertEquals(LoadState.Ready, world.client.store.snapshot.value.slots[LINK_CONTINUE])

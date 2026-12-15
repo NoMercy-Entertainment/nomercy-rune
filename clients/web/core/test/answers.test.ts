@@ -66,7 +66,17 @@ const PROBLEM = {
   outcome: 'problem',
 } as const satisfies Rule;
 
+// A 204 (a slot with nothing to show) has no body: its file holds null.
+const NO_CONTENT = {
+  says: 'no content (a 204) is null',
+  has: '',
+  outcome: 'skipped',
+} as const satisfies Rule;
+
 function decide(json: unknown): Rule | undefined {
+  if (json === null)
+    return NO_CONTENT;
+
   if (isRecord(json) && typeof json.status === 'number')
     return PROBLEM;
 

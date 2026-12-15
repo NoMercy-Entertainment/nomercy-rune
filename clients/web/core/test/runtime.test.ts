@@ -605,11 +605,11 @@ describe('the failure model', () => {
     expect(server.urls().filter((url) => url === '/lists/new/Details')).toHaveLength(1);
   });
 
-  it('a 404 for a slot leaves that slot on the page, empty, and the rest of the page stays', async () => {
+  it('a 204 for a slot leaves that slot on the page, empty, and the rest of the page stays', async () => {
     const { server, client } = await openPage(CONTINUE, HERO);
     const hero = slotAt(client, '/shop/featured');
 
-    server.serveJson('GET', LINK_CONTINUE, 404, { status: 'error' });
+    server.serveJson('GET', LINK_CONTINUE, 204, null);
     await client.applyChange({ changed: ['Viewed'] });
 
     expect(client.store.getSnapshot().slots[LINK_CONTINUE]?.status).toBe('ready');

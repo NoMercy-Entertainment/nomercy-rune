@@ -1,7 +1,1 @@
-{
-  "title": "Not Found",
-  "status": 404,
-  "detail": "Not found",
-  "instance": "/api/v1/shop/featured",
-  "traceId": "rune-dev-trace"
-}
+null

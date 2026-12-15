@@ -112,7 +112,8 @@ async Task Save(string file, HttpMethod method, string path, string? device = nu
     HttpResponseMessage response = await http.SendAsync(request);
     string text = await response.Content.ReadAsStringAsync();
     // Always "\n": a saved answer has the same bytes on Windows and on Linux.
-    string pretty = (text.Length > 0) switch { true => JToken.Parse(text).ToString(Formatting.Indented).ReplaceLineEndings("\n"), false => "" };
+    // No body (a 204) is saved as null: every answer file stays JSON.
+    string pretty = (text.Length > 0) switch { true => JToken.Parse(text).ToString(Formatting.Indented).ReplaceLineEndings("\n"), false => "null" };
 
     await File.WriteAllTextAsync(Path.Combine(output, file), pretty + "\n");
     Console.WriteLine($"{(int)response.StatusCode} {method.Method} {path}{(device switch { null => "", _ => $"  [{device}]" })} -> {file} ({pretty.Length} chars)");

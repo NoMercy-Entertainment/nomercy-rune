@@ -149,7 +149,7 @@ interface Ticket {
 
 const isSuccess = (status: number): boolean => status >= 200 && status < 300;
 
-const NOT_FOUND = 404;
+const NO_CONTENT = 204;
 
 // The body a request sends: the body of the action, with the values of a form laid over it by name.
 function bodyOf(action: ActionData, values: JsonValue | undefined): JsonValue | undefined {
@@ -262,8 +262,8 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
 
     if (!isCurrent(ticket)) return;
 
-    // 404: the slot has nothing to show now. The page keeps it, empty, for its next update.
-    if (outcome.ok && outcome.status === NOT_FOUND) {
+    // 204: the slot has nothing to show now. The page keeps it, empty, for its next update.
+    if (outcome.ok && outcome.status === NO_CONTENT) {
       store.emptySlot(link);
 
       return;

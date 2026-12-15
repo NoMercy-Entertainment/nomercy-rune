@@ -181,6 +181,8 @@ const files = readdirSync(answers)
 
 for (const name of files) {
     const answer = readJson(join(answers, name));
+    // A 204 (a slot with nothing to show) has no body: its file holds null.
+    if (answer === null) continue;
     const shape = shapeOf(answer);
     if (shape === null) fail(name, 'is none of the 5 answer shapes');
     else check(answer, shape, name);

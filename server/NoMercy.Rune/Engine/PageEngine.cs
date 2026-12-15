@@ -24,7 +24,8 @@ namespace NoMercy.Rune.Engine;
 //   2. Page(...) builds the page:                  GET /home
 //   3. Every slot gets its key, from its address:  ["home", "ContinueWatching"]
 //   4. Each [UpdateOn] becomes one update rule of the slot.
-//   5. A slot with [ShowFor] is left out for other screens.
+//   5. A slot with [ShowFor] or [When] that does not fit is not processed: not on the page, 204 alone.
+//   6. A slot with nothing to show answers 204 alone; on the page it stays, empty, for its next update.
 
 /// <summary>One line in the server startup turns the system on.</summary>
 public static class ComponentsSetup
@@ -133,6 +134,7 @@ internal sealed class PageConvention(RuneOptions options) : IControllerModelConv
 
             // For the API description (Swagger): a slot method returns a component, the answer is a slot.
             action.Filters.Add(new ProducesResponseTypeAttribute(typeof(PageSlot), StatusCodes.Status200OK));
+            action.Filters.Add(new ProducesResponseTypeAttribute(StatusCodes.Status204NoContent));
             action.Filters.Add(new ProducesResponseTypeAttribute(typeof(Problem), StatusCodes.Status404NotFound));
 
             // A slot is asked with GET. A slot that takes a body (a search, a filter) is also asked with QUERY.
@@ -168,7 +170,7 @@ internal sealed class PageFilter : IAsyncActionFilter
         if (askedAlone)
         {
             client = context.HttpContext.RequestServices.GetRequiredService<ClientInfo>();
-            IActionResult? refused = await RefusalOf(context, method!, client, link);
+            IActionResult? refused = await RefusalOf(context, method!, client);
 
             if (refused is not null)
             {
@@ -192,12 +194,12 @@ internal sealed class PageFilter : IAsyncActionFilter
             AnswerAsSlot(done, context.ActionArguments, method!, link, client);
     }
 
-    // By a screen or a route it is not for, the method does not run: the answer is the empty slot.
+    // By a screen or a route it is not for, the method is not processed: 204.
     // On a page about a thing that does not exist: 404, the same as the page itself.
-    private static async Task<IActionResult?> RefusalOf(ActionExecutingContext context, MethodInfo method, ClientInfo client, string link)
+    private static async Task<IActionResult?> RefusalOf(ActionExecutingContext context, MethodInfo method, ClientInfo client)
     {
         if (!PageRenderer.Runs(method, client, context.RouteData.Values))
-            return new OkObjectResult(PageRenderer.ToSlot(result: null, link: link, method: method, body: PageRenderer.BodyOf(method, context.ActionArguments)));
+            return new NoContentResult();
 
         if (await PageRenderer.PageIsMissing(context.Controller, method, context.ActionArguments))
             return PageRenderer.NotFound();
@@ -212,9 +214,9 @@ internal sealed class PageFilter : IAsyncActionFilter
 
         PageSlot slot = PageRenderer.ToSlot(result: answer.Value, link: link, method: method, body: PageRenderer.BodyOf(method, arguments), client: client);
 
-        // Nothing to show: 404. The page that holds the slot keeps it, empty, for its next update.
+        // Nothing to show now: 204. The page that holds the slot keeps it, empty, for its next update.
         if (slot.Components.Count == 0)
-            done.Result = PageRenderer.NotFound();
+            done.Result = new NoContentResult();
         else
             done.Result = new OkObjectResult(slot);
     }
