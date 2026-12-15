@@ -13,7 +13,11 @@ import { readAnswerFile, referenceContract } from './support.ts';
 
 // The three actions a client runs by itself: share, menu and play.
 const SHARE = { kind: 'share', target: 'https://example.com/movie/1' } as const satisfies ActionData;
-const PLAY = { kind: 'play', target: '', sources: [{ provider: 'youtube', key: 'abc123' }] } as const satisfies ActionData;
+const PLAY = {
+  kind: 'play',
+  target: '',
+  sources: [{ provider: 'youtube', key: 'abc123' }],
+} as const satisfies ActionData;
 const NAVIGATE = { kind: 'navigate', target: '/movie/1' } as const satisfies ActionData;
 const MENU = {
   kind: 'menu',
@@ -26,7 +30,11 @@ const MENU = {
 
 function setup(page: RuneJson) {
   const server = createFakeServer();
-  const client = createRuneClient({ transport: server.transport, contract: referenceContract(), clock: createFakeClock() });
+  const client = createRuneClient({
+    transport: server.transport,
+    contract: referenceContract(),
+    clock: createFakeClock(),
+  });
 
   server.serveJson('GET', '/test', 200, page);
 
@@ -78,7 +86,12 @@ describe('the actions a client runs by itself', () => {
 
     expect(client.canRun(SHARE)).toBe(false);
     expect(client.canRun(NAVIGATE)).toBe(true);
-    expect(client.canRun({ kind: 'request', target: '/like', method: 'POST' })).toBe(true);
+
+    expect(client.canRun({
+      kind: 'request',
+      target: '/like',
+      method: 'POST',
+    })).toBe(true);
   });
 
   it('canRun: a menu is true while one item can run, and false when none can', () => {

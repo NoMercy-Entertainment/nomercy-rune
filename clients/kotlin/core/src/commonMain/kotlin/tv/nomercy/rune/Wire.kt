@@ -26,8 +26,10 @@ public val wireShapes: Map<String, ShapeSpec> = mapOf(
         mapOf(
             "body" to FieldSpec("any"),
             "confirm" to FieldSpec("text"),
+            "items" to FieldSpec("list<UiAction>"),
             "kind" to FieldSpec("string", required = true),
             "method" to FieldSpec("string"),
+            "sources" to FieldSpec("list<MediaSource>"),
             "target" to FieldSpec("string", required = true),
         ),
     ),
@@ -74,6 +76,12 @@ public val wireShapes: Map<String, ShapeSpec> = mapOf(
             "order" to FieldSpec("integer"),
             "restore" to FieldSpec("boolean"),
             "trap" to FieldSpec("boolean"),
+        ),
+    ),
+    "MediaSource" to ShapeSpec(
+        mapOf(
+            "key" to FieldSpec("string", required = true),
+            "provider" to FieldSpec("string", required = true),
         ),
     ),
     "PageAnswer" to ShapeSpec(
@@ -231,8 +239,10 @@ public data class Accessibility(
 public data class ActionData(
     val body: JsonElement? = null,
     val confirm: Text? = null,
+    val items: List<UiAction>? = null,
     val kind: String,
     val method: String? = null,
+    val sources: List<MediaSource>? = null,
     val target: String,
 ) {
     public companion object {
@@ -242,8 +252,10 @@ public data class ActionData(
             return ActionData(
                 body = obj["body"],
                 confirm = Text.fromJson(obj["confirm"]),
+                items = obj["items"].asList { v1 -> UiAction.fromJson(v1) },
                 kind = obj["kind"].asString() ?: return null,
                 method = obj["method"].asString(),
+                sources = obj["sources"].asList { v1 -> MediaSource.fromJson(v1) },
                 target = obj["target"].asString() ?: return null,
             )
         }
@@ -351,6 +363,22 @@ public data class FocusRule(
                 order = obj["order"].asLong(),
                 restore = obj["restore"].asBoolean(),
                 trap = obj["trap"].asBoolean(),
+            )
+        }
+    }
+}
+
+public data class MediaSource(
+    val key: String,
+    val provider: String,
+) {
+    public companion object {
+        public fun fromJson(json: JsonElement?): MediaSource? {
+            val obj = json as? JsonObject ?: return null
+
+            return MediaSource(
+                key = obj["key"].asString() ?: return null,
+                provider = obj["provider"].asString() ?: return null,
             )
         }
     }

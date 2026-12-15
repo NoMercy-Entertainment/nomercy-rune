@@ -34,8 +34,10 @@ export const wireShapes = {
     fields: {
       body: { type: 'any' },
       confirm: { type: 'text' },
+      items: { type: 'list<UiAction>' },
       kind: { type: 'string', required: true },
       method: { type: 'string' },
+      sources: { type: 'list<MediaSource>' },
       target: { type: 'string', required: true },
     },
   },
@@ -82,6 +84,12 @@ export const wireShapes = {
       order: { type: 'integer' },
       restore: { type: 'boolean' },
       trap: { type: 'boolean' },
+    },
+  },
+  MediaSource: {
+    fields: {
+      key: { type: 'string', required: true },
+      provider: { type: 'string', required: true },
     },
   },
   PageAnswer: {
@@ -215,6 +223,7 @@ export type Change = WireTypes['Change'];
 export type FieldOption = WireTypes['FieldOption'];
 export type FieldRule = WireTypes['FieldRule'];
 export type FocusRule = WireTypes['FocusRule'];
+export type MediaSource = WireTypes['MediaSource'];
 export type PageAnswer = WireTypes['PageAnswer'];
 export type PageSlot = WireTypes['PageSlot'];
 export type ProblemError = WireTypes['ProblemError'];

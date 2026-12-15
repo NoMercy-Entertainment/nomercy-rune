@@ -7,6 +7,7 @@
     "FieldOption",
     "FieldRule",
     "FocusRule",
+    "MediaSource",
     "PageAnswer",
     "PageSlot",
     "Problem",
@@ -523,12 +524,18 @@
         "confirm": {
           "type": "text"
         },
+        "items": {
+          "type": "list<UiAction>"
+        },
         "kind": {
           "type": "string",
           "required": true
         },
         "method": {
           "type": "string"
+        },
+        "sources": {
+          "type": "list<MediaSource>"
         },
         "target": {
           "type": "string",
@@ -639,6 +646,18 @@
         },
         "trap": {
           "type": "boolean"
+        }
+      }
+    },
+    "MediaSource": {
+      "fields": {
+        "key": {
+          "type": "string",
+          "required": true
+        },
+        "provider": {
+          "type": "string",
+          "required": true
         }
       }
     },

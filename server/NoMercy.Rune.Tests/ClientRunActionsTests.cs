@@ -28,7 +28,11 @@ public sealed class ClientRunActionsTests
     [Fact]
     public void Menu_GivenItems_WritesEachItemAsItsOwnAction()
     {
-        UiAction menu = UiActions.Menu("more", UiActions.Navigate("a", new Uri("/a", UriKind.Relative)), UiActions.Share("b", new Uri("https://example.com/b")));
+        UiAction menu = UiActions.Menu(
+            "more",
+            UiActions.Navigate("a", new Uri("/a", UriKind.Relative)),
+            UiActions.Share("b", new Uri("https://example.com/b"))
+        );
 
         JObject wire = Wire(menu);
 

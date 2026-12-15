@@ -9,7 +9,7 @@ host.conflict.json	409	POST	/api/v1/host/conflict		cf14443b79d7b9e178998d46200da
 host.not-a-problem.json	502	POST	/api/v1/host/not-a-problem		5fd82eedf369bb5b934389202c848bc8f2ba45842d18fbf6c538f3e1c9716c3b
 host.validation.json	400	POST	/api/v1/host/validation		09c8e7e5eeca24d99d0b3b15b273153539cf78d1c60174b7eaa24d9f8a377e5c
 openapi.json	200	GET	/swagger/v1/swagger.json		7c0920797aceb5234f5d9d033466f042af0756c94ecf8513310fbb4ddd2dcf05
-rune-contract.json	-	-	-		2397c4bb85058414f0d4ba884a50ebfdf7cabd93f9d2aebc08aec2eed640909d
+rune-contract.json	-	-	-		af6e93a9feec206e75452a7c8fb430277374d1e70a69092e5fcd35e84bd6958b
 shop.cart-remove.answer.json	200	DELETE	/api/v1/cart/4		917b009b7ace02510b9c4b1626a4675477dde18156aba21e4ea971335cb269cb
 shop.cart.json	200	GET	/api/v1/cart		e4f3d4116f1bc04357b56d5d5ffeb8f779224ab9516577089e9062c0302298f4
 shop.department.Products.next.json	200	GET	/api/v1/departments/garden/Products?after=24		ac7625e2c6fce372f87b42dbdb610cb212e435a59c9ce38bc5923643c80bab02

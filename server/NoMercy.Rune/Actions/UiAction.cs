@@ -65,11 +65,23 @@ public sealed record UiAction
         this with { Action = Action with { Confirm = new(key, values) } };
 }
 
-/// <summary>The two kinds of action. An app adds its own.</summary>
+/// <summary>The kinds of action of the engine. An app adds its own.</summary>
 public static class UiActions
 {
     public static UiAction Navigate(string id, Uri page) =>
         new() { Id = id, Action = new() { Kind = "navigate", Target = page.OriginalString } };
+
+    /// <summary>The client shares this address with its own share function. No call to the server.</summary>
+    public static UiAction Share(string id, Uri url) =>
+        new() { Id = id, Action = new() { Kind = "share", Target = url.OriginalString } };
+
+    /// <summary>The client shows these items as a menu. Each item runs as its own action.</summary>
+    public static UiAction Menu(string id, params UiAction[] items) =>
+        new() { Id = id, Action = new() { Kind = "menu", Target = "", Items = items } };
+
+    /// <summary>The client gives these sources to the player of the app. With no player, the client hides it.</summary>
+    public static UiAction Play(string id, params MediaSource[] sources) =>
+        new() { Id = id, Action = new() { Kind = "play", Target = "", Sources = sources } };
 
     /// <summary>
     /// Call one method of a controller. The verb and the address come from that method's own route label.

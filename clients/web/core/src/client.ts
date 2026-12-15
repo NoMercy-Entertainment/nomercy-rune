@@ -78,12 +78,25 @@ export interface RuneClient {
   shown: () => Promise<void>;
   close: () => void;
   run: (action: ActionData, context?: ActionContext) => Promise<RunResult>;
+  // False for an action no handler runs (a "play" with no player): the view hides its button.
+  canRun: (action: ActionData) => boolean;
   loadNext: (component: ReadComponent) => Promise<void>;
   // A change that did not come from run: from a socket, for example.
   applyChange: (change: Change) => Promise<void>;
   onNavigate: (handler: NavigateHandler) => void;
   onAction: (kind: string, handler: ActionHandler) => void;
   onConfirm: (handler: ConfirmHandler) => void;
+}
+
+// Whether a client with these handlers can run the action. A view hides a button that it cannot run.
+function canRunWith(handlers: ReadonlyMap<string, ActionHandler>, action: ActionData): boolean {
+  if (action.kind === 'request' || action.kind === 'navigate')
+    return true;
+
+  if (action.kind === 'menu')
+    return (action.items ?? []).some((item) => canRunWith(handlers, item.action));
+
+  return handlers.has(action.kind);
 }
 
 // The form the server reads (ClientInfo.cs:85-86): "screen=tv; input=dpad; abilities=hdr,picture_in_picture".
@@ -507,6 +520,7 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     shown,
     close,
     run,
+    canRun: (action) => canRunWith(handlers, action),
     loadNext,
     applyChange,
     onNavigate(handler) {

@@ -89,7 +89,7 @@ public sealed record ComponentData
 /// <summary>What happens on a click. Three kinds. Every client knows all three.</summary>
 public sealed record ActionData
 {
-    /// <summary>"navigate" and "request" are the engine's. An app adds its own kinds.</summary>
+    /// <summary>"navigate", "request", "share", "menu" and "play" are the engine's. An app adds its own kinds.</summary>
     public required string Kind { get; init; }
 
     /// <summary>The page, the title to play, or the API address.</summary>
@@ -104,7 +104,16 @@ public sealed record ActionData
 
     /// <summary>The client asks the user this first.</summary>
     public Text? Confirm { get; init; }
+
+    /// <summary>For "menu": the choices. Each one runs as its own action.</summary>
+    public IReadOnlyList<UiAction>? Items { get; init; }
+
+    /// <summary>For "play": what the app's player can play. The client hides the button when the app has no player.</summary>
+    public IReadOnlyList<MediaSource>? Sources { get; init; }
 }
+
+/// <summary>One thing to play: the provider ("youtube") and its key for that thing.</summary>
+public sealed record MediaSource(string Provider, string Key);
 
 /// <summary>The answer of a write that worked (POST, PUT, PATCH, DELETE). A write that failed answers with a Problem.</summary>
 public sealed record WriteAnswer

@@ -335,6 +335,13 @@ public class RuneClient internal constructor(
         return result
     }
 
+    // False for an action no handler runs (a "play" with no player): the view hides its button.
+    public fun canRun(action: ActionData): Boolean = when (action.kind) {
+        "request", "navigate" -> true
+        "menu" -> action.items.orEmpty().any { canRun(it.action) }
+        else -> action.kind in handlers
+    }
+
     public suspend fun run(action: ActionData, given: ActionContext = emptyMap()): RunResult {
         val values = given["values"]
         val context = given - "values"
