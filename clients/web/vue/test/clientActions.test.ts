@@ -59,6 +59,20 @@ describe('the browser share', () => {
 
     expect(writeText).toHaveBeenCalledWith('https://example.com/movie/1');
   });
+
+  it('shares nothing and does not throw where there is no navigator, as in node or SSR', () => {
+    vi.stubGlobal('navigator', undefined);
+
+    try {
+      const host = browserShareHost();
+
+      expect(host.share).toBeUndefined();
+      expect(host.copy).toBeUndefined();
+    }
+    finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('the menu action', () => {

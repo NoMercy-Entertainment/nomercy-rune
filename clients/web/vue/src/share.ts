@@ -15,7 +15,8 @@ export interface NavigatorLike {
 }
 
 // The share of a browser: the native share when it has one, the clipboard when it has not.
-export function browserShareHost(nav: NavigatorLike = window.navigator): ShareHost {
+// Without a navigator (node, SSR) it shares nothing, so the plugin still installs.
+export function browserShareHost(nav: NavigatorLike = globalThis.navigator ?? {}): ShareHost {
   const { share, clipboard } = nav;
   const shareUrl = async (url: string): Promise<void> => nav.share?.({ url });
   const copyText = async (text: string): Promise<void> => clipboard?.writeText(text);
