@@ -18,7 +18,8 @@
     <Description>A server-driven UI engine for .NET. Pages are described as data and the engine renders them for any client.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/NoMercy-Entertainment/nomercy-rune</RepositoryUrl>
+    <!-- The feed links a package to the repo in this URL; the server's workflow token reads it only when this is the server repo. -->
+    <RepositoryUrl>https://github.com/NoMercy-Entertainment/nomercy-media-server</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/NoMercy-Entertainment/nomercy-rune</PackageProjectUrl>
   </PropertyGroup>
