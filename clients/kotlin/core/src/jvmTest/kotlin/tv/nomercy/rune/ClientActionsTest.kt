@@ -1,0 +1,126 @@
+// -----------------------------------------------------------------------------
+//  Copyright (c) NoMercy Entertainment
+//
+//  Licensed under the Apache License, Version 2.0. See LICENSE for details.
+//
+//  SPDX-License-Identifier: Apache-2.0
+// -----------------------------------------------------------------------------
+
+package tv.nomercy.rune
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+// The three actions a client runs by itself: share, menu and play.
+
+private val contract = referenceContract()
+
+private val share = ActionData(kind = "share", target = "https://example.com/movie/1")
+private val play = ActionData(kind = "play", target = "", sources = listOf(MediaSource(provider = "youtube", key = "abc123")))
+private val navigate = ActionData(kind = "navigate", target = "/movie/1")
+private val menu = ActionData(
+    kind = "menu",
+    target = "",
+    items = listOf(UiAction(id = "share", action = share), UiAction(id = "trailer", action = play)),
+)
+
+private fun TestScope.setup(page: JsonElement): RuneClient {
+    val server = FakeServer()
+
+    server.serveJson("GET", "/test", 200, page)
+
+    return createRuneClient(
+        ClientOptions(transport = server.transport, contract = contract, clock = FakeClock(), scope = backgroundScope),
+    )
+}
+
+private fun emptyPage(): JsonElement = buildJsonObject {
+    put("key", JsonArray(listOf(kotlinx.serialization.json.JsonPrimitive("test"))))
+    put("slots", JsonArray(emptyList()))
+}
+
+class ClientActionsTest {
+    @Test
+    fun `the wire reads a menu with its items and a play with its sources`() {
+        val json = parseRune(
+            """{"kind":"menu","target":"","items":[{"id":"t","action":{"kind":"play","target":"","sources":[{"provider":"youtube","key":"abc123"}]}}]}""",
+        )
+
+        val read = ActionData.fromJson(json)
+
+        assertEquals("youtube", read?.items?.first()?.action?.sources?.first()?.provider)
+        assertEquals("abc123", read?.items?.first()?.action?.sources?.first()?.key)
+    }
+
+    @Test
+    fun `a page that has a share, a menu and a play action reads without a problem`() = runTest {
+        val tile = (readAnswerFile("shop.featured.json") as JsonObject)
+        val text = tile.toString().replace(
+            "\"actions\":[",
+            """"actions":[{"id":"share","action":{"kind":"share","target":"https://example.com/movie/1"}},""" +
+                """{"id":"more","action":{"kind":"menu","target":"","items":[{"id":"t","action":{"kind":"play","target":"","sources":[{"provider":"youtube","key":"abc123"}]}}]}},""",
+        )
+        val client = setup(
+            buildJsonObject {
+                put("key", JsonArray(listOf(kotlinx.serialization.json.JsonPrimitive("test"))))
+                put("slots", JsonArray(listOf(parseRune(text))))
+            },
+        )
+
+        client.open("/test")
+
+        assertEquals(1, client.store.snapshot.value.page?.slots?.size)
+        assertEquals(emptyList(), client.store.snapshot.value.problems)
+    }
+
+    @Test
+    fun `run a play action reaches the handler of its kind with its sources`() = runTest {
+        val client = setup(emptyPage())
+        val seen = mutableListOf<String>()
+
+        client.onAction("play") { action, _ -> seen.add(action.sources.orEmpty().joinToString { it.provider + ":" + it.key }) }
+
+        assertEquals("ok", client.run(play).status)
+        assertEquals(listOf("youtube:abc123"), seen)
+    }
+
+    @Test
+    fun `canRun play with no handler is false, with a handler it is true`() = runTest {
+        val client = setup(emptyPage())
+
+        assertFalse(client.canRun(play))
+
+        client.onAction("play") { _, _ -> }
+
+        assertTrue(client.canRun(play))
+    }
+
+    @Test
+    fun `canRun share with no handler is false, request and navigate are always true`() = runTest {
+        val client = setup(emptyPage())
+
+        assertFalse(client.canRun(share))
+        assertTrue(client.canRun(navigate))
+        assertTrue(client.canRun(ActionData(kind = "request", target = "/like", method = "POST")))
+    }
+
+    @Test
+    fun `canRun a menu is true while one item can run, and false when none can`() = runTest {
+        val client = setup(emptyPage())
+
+        assertFalse(client.canRun(menu))
+
+        client.onAction("share") { _, _ -> }
+
+        assertTrue(client.canRun(menu))
+    }
+}
