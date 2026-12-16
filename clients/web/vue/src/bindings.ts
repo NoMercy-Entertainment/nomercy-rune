@@ -1115,7 +1115,15 @@ export function useMenu(menu: UiActionList) {
   })));
 
   const show = (): void => {
-    opener ??= asHtml(document.activeElement);
+    const focused = asHtml(document.activeElement);
+
+    // Each opening takes the control that has focus now; with none, the trigger's ref stays.
+    const outside = focused !== undefined && focused !== document.body && !list?.contains(focused);
+
+    if (outside) {
+      opener = focused;
+    }
+
     open.value = true;
   };
 

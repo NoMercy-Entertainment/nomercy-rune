@@ -111,6 +111,37 @@ describe('the menu action', () => {
     expect(document.querySelector('[data-action-menu]')).toBeNull();
   });
 
+  it('Escape puts focus back on the button that opened the menu, also the second one', async () => {
+    const other = { ...MORE, id: 'other' } as const satisfies Json;
+
+    const page = withProps(slots.actions, TILE, { actions: [MORE, other] });
+
+    await mountPage(pageOf(page));
+
+    const button = (id: string): HTMLElement => {
+      const found = document.querySelector<HTMLElement>(`[data-id="${id}"]`);
+
+      if (found === null)
+        throw new Error(`no button ${id}`);
+
+      return found;
+    };
+
+    await userEvent.click(button('more'));
+    await settle();
+    await userEvent.keyboard('{Escape}');
+    await settle();
+
+    expect(document.activeElement).toBe(button('more'));
+
+    await userEvent.click(button('other'));
+    await settle();
+    await userEvent.keyboard('{Escape}');
+    await settle();
+
+    expect(document.activeElement).toBe(button('other'));
+  });
+
   it('an item runs its own action and closes the menu', async () => {
     const page = await mountMenu();
 
