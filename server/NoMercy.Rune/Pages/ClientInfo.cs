@@ -70,7 +70,10 @@ public interface IOldClientDevice
 }
 
 /// <summary>Builds the ClientInfo of a request. Behind the scenes.</summary>
-public sealed class ClientInfoReader(IAccountPermissions permissions, IEnumerable<IOldClientDevice> oldClients)
+public sealed class ClientInfoReader(
+    IAccountPermissions permissions,
+    IEnumerable<IOldClientDevice> oldClients
+)
 {
     // The app sends this header with every request:
     //   Rune-Device: screen=tv; input=dpad; abilities=hdr,picture_in_picture
@@ -96,14 +99,28 @@ public sealed class ClientInfoReader(IAccountPermissions permissions, IEnumerabl
     // No header: the first old-client reader that gives a device wins. None: a desktop with a pointer.
     private Device ReadDevice(HttpRequest request)
     {
-        if (!request.Headers.TryGetValue(DeviceHeader, out Microsoft.Extensions.Primitives.StringValues header))
-            return oldClients.Select(reader => reader.Read(request)).OfType<Device>().FirstOrDefault() ?? new(Screen.Desktop, Input.Pointer, NoAbilities);
+        if (
+            !request.Headers.TryGetValue(
+                DeviceHeader,
+                out Microsoft.Extensions.Primitives.StringValues header
+            )
+        )
+            return oldClients
+                .Select(reader => reader.Read(request))
+                .OfType<Device>()
+                .FirstOrDefault()
+                ?? new(Screen.Desktop, Input.Pointer, NoAbilities);
 
         Dictionary<string, string> fields = ParseFields(header.ToString());
 
         Screen screen = WordOr(fields.GetValueOrDefault("screen"), Screen.Desktop);
         Input input = WordOr(fields.GetValueOrDefault("input"), Input.Pointer);
-        HashSet<string> abilities = [.. fields.GetValueOrDefault("abilities", "").Split(',', StringSplitOptions.RemoveEmptyEntries)];
+        HashSet<string> abilities =
+        [
+            .. fields
+                .GetValueOrDefault("abilities", "")
+                .Split(',', StringSplitOptions.RemoveEmptyEntries),
+        ];
 
         return new(screen, input, abilities);
     }
@@ -112,16 +129,29 @@ public sealed class ClientInfoReader(IAccountPermissions permissions, IEnumerabl
     private static T WordOr<T>(string? word, T otherwise)
         where T : struct, Enum
     {
-        if (word is { Length: > 0 } && char.IsLetter(word[0]) && Enum.TryParse(word, ignoreCase: true, out T known) && Enum.IsDefined(known))
+        if (
+            word is { Length: > 0 }
+            && char.IsLetter(word[0])
+            && Enum.TryParse(word, ignoreCase: true, out T known)
+            && Enum.IsDefined(known)
+        )
             return known;
 
         return otherwise;
     }
 
+    // "en;q=0.5,nl-NL;q=0.9" -> "nl": the tag of the highest quality, its language part, in lower case.
     private static string ReadLanguage(HttpRequest request) =>
-        request.Headers.AcceptLanguage.FirstOrDefault()?.Split('_', '-', ',').FirstOrDefault() ?? "en";
+        request
+            .GetTypedHeaders()
+            .AcceptLanguage.Where(tag => tag.Value.HasValue && tag.Value.Value != "*")
+            .OrderByDescending(tag => tag.Quality ?? 1)
+            .Select(tag => tag.Value.Value!.Split('-', '_')[0].ToLowerInvariant())
+            .FirstOrDefault(language => language.Length > 0)
+        ?? "en";
 
-    private static string ReadCountry(HttpRequest request) => request.Headers["country"].FirstOrDefault() ?? "US";
+    private static string ReadCountry(HttpRequest request) =>
+        request.Headers["country"].FirstOrDefault() ?? "US";
 
     private static readonly HashSet<string> NoAbilities = [];
 
