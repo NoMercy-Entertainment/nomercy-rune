@@ -1,0 +1,56 @@
+name: Publish
+
+# Trusted publishing: no stored registry keys. NuGet exchanges the OIDC token for a
+# short-lived key; npm accepts the OIDC token directly (with provenance).
+# Rune is unreleased: versions stay 0.x.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  nuget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Pack NoMercy.Rune
+        run: dotnet pack server/NoMercy.Rune/NoMercy.Rune.csproj -c Release --nologo -o out
+
+      - name: Get a short-lived NuGet key
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push NoMercy.Rune
+        run: dotnet nuget push "out/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+  npm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [clients/web/core, clients/web/vue]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Publish ${{ matrix.package }}
+        run: npm publish --provenance --access public
+        working-directory: ${{ matrix.package }}
