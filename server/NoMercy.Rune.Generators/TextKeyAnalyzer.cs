@@ -47,9 +47,7 @@ public sealed class TextKeyAnalyzer : DiagnosticAnalyzer
         if (TextKeys.KeyOf(context.Operation) is not { } key)
             return;
 
-        foreach (
-            IOperation part in TextKeys.Parts(key).Where(part => !TextKeys.IsConstantKey(part))
-        )
+        foreach (IOperation part in TextKeys.Parts(key).Where(part => !TextKeys.IsAllowedKey(part)))
             context.ReportDiagnostic(
                 Diagnostic.Create(KeyNotConstant, part.Syntax.GetLocation(), Help)
             );
