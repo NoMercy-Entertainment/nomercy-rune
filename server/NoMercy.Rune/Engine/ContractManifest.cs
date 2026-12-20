@@ -8,6 +8,8 @@
 
 using System.Reflection;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Serialization;
 
 namespace NoMercy.Rune.Engine;
 
@@ -171,13 +173,21 @@ public static class ContractManifest
     {
         SortedDictionary<string, object> fields = new(StringComparer.Ordinal);
 
+        // The serializer's own resolver decides which members are written and under which name.
+        Dictionary<string, JsonProperty> written = [];
+        if (
+            RuneJson.Settings.ContractResolver!.ResolveContract(type) is JsonObjectContract contract
+        )
+            foreach (JsonProperty member in contract.Properties.Where(member => !member.Ignored))
+                written.TryAdd(member.UnderlyingName!, member);
+
         foreach (
             PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
         )
         {
             if (
-                property.GetCustomAttribute<JsonIgnoreAttribute>() is not null
-                || property.GetIndexParameters().Length > 0
+                property.GetIndexParameters().Length > 0
+                || !written.TryGetValue(property.Name, out JsonProperty? member)
             )
                 continue;
             if (property.Name == "EqualityContract")
@@ -187,7 +197,7 @@ public static class ContractManifest
                 Nullable.GetUnderlyingType(property.PropertyType) is null
                 && Nullability.Create(property).ReadState == NullabilityState.NotNull;
 
-            string wireName = char.ToLowerInvariant(property.Name[0]) + property.Name[1..];
+            string wireName = member.PropertyName!;
             Dictionary<string, object> field = new()
             {
                 ["type"] = NameOf(property.PropertyType, shapes),
@@ -200,6 +210,19 @@ public static class ContractManifest
         }
 
         return fields;
+    }
+
+    // What each member of an enum is on the wire: written by the serializer itself, so a converter is followed.
+    private static List<JToken> EnumValuesOf(Type enumType)
+    {
+        JsonSerializer serializer = JsonSerializer.Create(RuneJson.Settings);
+
+        return
+        [
+            .. Enum.GetValues(enumType)
+                .Cast<object>()
+                .Select(value => JToken.FromObject(value, serializer)),
+        ];
     }
 
     // The name of a type in the contract. A class of our own becomes a shape, written once.
@@ -225,6 +248,11 @@ public static class ContractManifest
             return "any";
         if (type.IsArray)
             return $"list<{NameOf(type.GetElementType()!, shapes)}>";
+        if (type.IsEnum)
+        {
+            shapes[type.Name] = new { values = EnumValuesOf(type) };
+            return type.Name;
+        }
 
         if (type.IsGenericType)
         {
