@@ -24,6 +24,7 @@ namespace NoMercy.Rune;
 //   - a component with nothing to show  -> left out          (IsEmpty)
 //   - you want something in its place   -> .WhenEmpty(x)
 
+/// <summary>A component of a page: it builds the data a client draws.</summary>
 public interface IComponent
 {
     /// <summary>The component on the wire. Null when there is nothing to show.</summary>
@@ -36,13 +37,17 @@ public interface IComponent
 /// <summary>What the library needs to give a list the address of its next part.</summary>
 public interface IHasNext
 {
+    /// <summary>The cursor after the last item shown, or null when there is no next part.</summary>
     string? After { get; }
+
+    /// <summary>Sets the address of the next part of the list.</summary>
     void SetNext(Uri next);
 }
 
 /// <summary>A component that fits itself to who asks. The library calls it once, before the build.</summary>
 public interface IForClient
 {
+    /// <summary>Fits the component to the client that asks.</summary>
     void For(ClientInfo client);
 }
 
@@ -54,6 +59,8 @@ internal interface IHasId
     void SetId(string id);
 }
 
+/// <summary>The base of every component. Each With... method returns the same component, so calls chain.</summary>
+/// <typeparam name="TSelf">The component itself, so a With... method returns its own type.</typeparam>
 public abstract class Component<TSelf> : IComponent, IHasId
     where TSelf : Component<TSelf>
 {
@@ -115,13 +122,15 @@ public abstract class Component<TSelf> : IComponent, IHasId
     public TSelf WithId(string name) => With(() => _name = name);
 
     /// <summary>Replace the buttons. A button that is null is skipped: nothing in, nothing out.</summary>
-    public TSelf WithActions(params UiAction?[] actions) => With(() => Actions = [.. actions.OfType<UiAction>()]);
+    public TSelf WithActions(params UiAction?[] actions) =>
+        With(() => Actions = [.. actions.OfType<UiAction>()]);
 
     /// <summary>Replace the menu.</summary>
     public TSelf WithMenu(params UiAction[] menu) => With(() => Menu = menu);
 
     /// <summary>Keep the default menu and add to it.</summary>
-    public TSelf AddToMenu(params UiAction[] extra) => With(() => Menu = [.. Menu ?? [.. DefaultMenu()], .. extra]);
+    public TSelf AddToMenu(params UiAction[] extra) =>
+        With(() => Menu = [.. Menu ?? [.. DefaultMenu()], .. extra]);
 
     /// <summary>
     /// Keep the component only when this is true. Else it is left out.
@@ -135,8 +144,14 @@ public abstract class Component<TSelf> : IComponent, IHasId
     /// <summary>What happens on a trigger: WithOn(Triggers.Press, action). The action's own kind and target are used.</summary>
     public TSelf WithOn(string trigger, UiAction action) => WithOn(trigger, action.Action);
 
+    /// <summary>What happens on a trigger, as action data: WithOn(Triggers.Press, data).</summary>
     public TSelf WithOn(string trigger, ActionData action) =>
-        With(() => On = new Dictionary<string, ActionData>(On ?? new Dictionary<string, ActionData>()) { [trigger] = action });
+        With(() =>
+            On = new Dictionary<string, ActionData>(On ?? new Dictionary<string, ActionData>())
+            {
+                [trigger] = action,
+            }
+        );
 
     /// <summary>What it is: WithRole(Roles.Button).</summary>
     public TSelf WithRole(string role) => WithA11y(a11y => a11y with { Role = role });
@@ -150,7 +165,8 @@ public abstract class Component<TSelf> : IComponent, IHasId
         WithA11y(a11y => a11y with { Description = new(key, values) });
 
     /// <summary>Change the rest of the accessibility facts: WithA11y(a => a with { Selected = true }).</summary>
-    public TSelf WithA11y(Func<Accessibility, Accessibility> change) => With(() => A11y = change(A11y ?? new()));
+    public TSelf WithA11y(Func<Accessibility, Accessibility> change) =>
+        With(() => A11y = change(A11y ?? new()));
 
     /// <summary>Focus can land on this component.</summary>
     public TSelf Focusable() => WithFocus(focus => focus with { Focusable = true });
@@ -165,14 +181,23 @@ public abstract class Component<TSelf> : IComponent, IHasId
     public TSelf TrapsFocus() => WithFocus(focus => focus with { Trap = true });
 
     /// <summary>Change the rest of the focus rule: WithFocus(f => f with { Order = 2 }).</summary>
-    public TSelf WithFocus(Func<FocusRule, FocusRule> change) => With(() => Focus = change(Focus ?? new()));
+    public TSelf WithFocus(Func<FocusRule, FocusRule> change) =>
+        With(() => Focus = change(Focus ?? new()));
 
     /// <summary>This component holds a value the user can change. The rules are optional.</summary>
-    public TSelf AsField(string name, object? value = null, Func<FieldRule, FieldRule>? rules = null) =>
+    public TSelf AsField(
+        string name,
+        object? value = null,
+        Func<FieldRule, FieldRule>? rules = null
+    ) =>
         With(() =>
         {
             FieldRule field = new() { Name = name, Value = value };
-            Field = rules switch { null => field, _ => rules(field).Checked() };
+            Field = rules switch
+            {
+                null => field,
+                _ => rules(field).Checked(),
+            };
         });
 
     // ---- 3. THE DEFAULTS a component can give ----
@@ -194,18 +219,28 @@ public abstract class Component<TSelf> : IComponent, IHasId
     // ---- Behind the scenes ----
 
     // The properties marked [Accepts]: read once for each component class.
-    private static readonly (PropertyInfo Property, IReadOnlyList<string> Names)[] Accepting = AcceptsAttribute.RulesOf(typeof(TSelf));
+    private static readonly (PropertyInfo Property, IReadOnlyList<string> Names)[] Accepting =
+        AcceptsAttribute.RulesOf(typeof(TSelf));
 
     private IComponent? _whenEmpty;
     private bool _leftOut;
     private string? _name;
 
-    string IHasId.IdPart => _name ?? (IdName switch { { } name => $"{Type}:{name}", _ => Type });
+    string IHasId.IdPart =>
+        _name
+        ?? (
+            IdName switch
+            {
+                { } name => $"{Type}:{name}",
+                _ => Type,
+            }
+        );
 
     IEnumerable<ComponentData> IHasId.Children => Children;
 
     void IHasId.SetId(string id) => Id = id;
 
+    /// <summary>Runs a change on this component and returns it, so a With... method can chain.</summary>
     protected TSelf With(Action change)
     {
         change();
@@ -227,7 +262,11 @@ public abstract class Component<TSelf> : IComponent, IHasId
         Menu ??= NullWhenEmpty(DefaultMenu());
 
         // A component the user can act on must have a name for a screen reader.
-        if ((On is not null || Focus?.Focusable == true) && A11y?.Label is null && DefaultLabel is { } label)
+        if (
+            (On is not null || Focus?.Focusable == true)
+            && A11y?.Label is null
+            && DefaultLabel is { } label
+        )
             A11y = (A11y ?? new()) with { Label = label };
 
         return new() { Component = Type, Props = this };
@@ -256,6 +295,6 @@ public abstract class Component<TSelf> : IComponent, IHasId
         actions.ToList() switch
         {
             { Count: > 0 } list => list,
-            _ => null
+            _ => null,
         };
 }

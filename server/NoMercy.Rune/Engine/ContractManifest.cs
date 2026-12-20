@@ -29,6 +29,7 @@ namespace NoMercy.Rune.Engine;
 //
 // A field that holds components can have "accepts": the wire names of the components it takes (from [Accepts]).
 
+/// <summary>Writes the contract of every component and shape as JSON, for the Kotlin and TypeScript libraries.</summary>
 public static class ContractManifest
 {
     /// <summary>The whole contract of the library and of the app that uses it, as JSON.</summary>
@@ -38,7 +39,12 @@ public static class ContractManifest
         SortedDictionary<string, object> components = new(StringComparer.Ordinal);
 
         // Every component class, of the library and of each app or plugin that adds its own.
-        foreach (Type type in assemblies.Prepend(typeof(ContractManifest).Assembly).Distinct().SelectMany(assembly => assembly.GetTypes()))
+        foreach (
+            Type type in assemblies
+                .Prepend(typeof(ContractManifest).Assembly)
+                .Distinct()
+                .SelectMany(assembly => assembly.GetTypes())
+        )
         {
             if (type.IsAbstract || !typeof(IComponent).IsAssignableFrom(type))
                 continue;
@@ -47,7 +53,17 @@ public static class ContractManifest
         }
 
         // The answers themselves: a page, a slot, the answer of a write, the texts.
-        foreach (Type answer in new[] { typeof(PageAnswer), typeof(PageSlot), typeof(ComponentData), typeof(WriteAnswer), typeof(Problem), typeof(Translations) })
+        foreach (
+            Type answer in new[]
+            {
+                typeof(PageAnswer),
+                typeof(PageSlot),
+                typeof(ComponentData),
+                typeof(WriteAnswer),
+                typeof(Problem),
+                typeof(Translations),
+            }
+        )
             NameOf(answer, shapes);
 
         // What every component can have, named once: the shapes, the triggers and the roles.
@@ -108,7 +124,10 @@ public static class ContractManifest
     // The shapes of this library: the ones whose type is declared in this assembly. A client keeps no list of its own.
     private static List<string> EngineShapes(Dictionary<string, object> shapes)
     {
-        HashSet<string> declared = typeof(ContractManifest).Assembly.GetTypes().Select(type => type.Name).ToHashSet();
+        HashSet<string> declared = typeof(ContractManifest)
+            .Assembly.GetTypes()
+            .Select(type => type.Name)
+            .ToHashSet();
 
         return [.. shapes.Keys.Where(declared.Contains).Order(StringComparer.Ordinal)];
     }
@@ -118,12 +137,24 @@ public static class ContractManifest
     {
         List<string> texts = [];
 
-        foreach (FieldInfo constant in holder.GetFields(BindingFlags.Public | BindingFlags.Static).Where(field => field.IsLiteral))
+        foreach (
+            FieldInfo constant in holder
+                .GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Where(field => field.IsLiteral)
+        )
             texts.Add((string)constant.GetRawConstantValue()!);
 
-        foreach (MethodInfo method in holder.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+        foreach (
+            MethodInfo method in holder.GetMethods(
+                BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly
+            )
+        )
         {
-            if (method.GetParameters() is [{ ParameterType: var kind } word] && kind == typeof(string) && method.ReturnType == typeof(string))
+            if (
+                method.GetParameters() is [{ ParameterType: var kind } word]
+                && kind == typeof(string)
+                && method.ReturnType == typeof(string)
+            )
                 texts.Add((string)method.Invoke(obj: null, parameters: [$"<{word.Name}>"])!);
         }
 
@@ -133,13 +164,21 @@ public static class ContractManifest
     private static readonly NullabilityInfoContext Nullability = new();
 
     // The fields of one class as they are on the wire: the C# name in camelCase, without what is marked [JsonIgnore].
-    private static SortedDictionary<string, object> FieldsOf(Type type, Dictionary<string, object> shapes)
+    private static SortedDictionary<string, object> FieldsOf(
+        Type type,
+        Dictionary<string, object> shapes
+    )
     {
         SortedDictionary<string, object> fields = new(StringComparer.Ordinal);
 
-        foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        foreach (
+            PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+        )
         {
-            if (property.GetCustomAttribute<JsonIgnoreAttribute>() is not null || property.GetIndexParameters().Length > 0)
+            if (
+                property.GetCustomAttribute<JsonIgnoreAttribute>() is not null
+                || property.GetIndexParameters().Length > 0
+            )
                 continue;
             if (property.Name == "EqualityContract")
                 continue;
@@ -149,7 +188,10 @@ public static class ContractManifest
                 && Nullability.Create(property).ReadState == NullabilityState.NotNull;
 
             string wireName = char.ToLowerInvariant(property.Name[0]) + property.Name[1..];
-            Dictionary<string, object> field = new() { ["type"] = NameOf(property.PropertyType, shapes) };
+            Dictionary<string, object> field = new()
+            {
+                ["type"] = NameOf(property.PropertyType, shapes),
+            };
             if (required)
                 field["required"] = true;
             if (property.GetCustomAttribute<AcceptsAttribute>() is { } accepts)
@@ -189,7 +231,11 @@ public static class ContractManifest
             Type[] arguments = type.GetGenericArguments();
             bool isMap = type.GetGenericTypeDefinition() == typeof(IReadOnlyDictionary<,>);
 
-            return isMap switch { true => $"map<{NameOf(arguments[1], shapes)}>", false => $"list<{NameOf(arguments[0], shapes)}>" };
+            return isMap switch
+            {
+                true => $"map<{NameOf(arguments[1], shapes)}>",
+                false => $"list<{NameOf(arguments[0], shapes)}>",
+            };
         }
 
         // First the name, then the fields: a shape can hold itself.

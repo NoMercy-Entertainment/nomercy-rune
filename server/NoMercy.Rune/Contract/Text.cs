@@ -18,6 +18,9 @@ namespace NoMercy.Rune;
 //
 // The English text is the key. The values are raw. The client formats them in its language.
 
+/// <summary>A text the user reads: a translation key with its values, or data shown as it is.</summary>
+/// <param name="Key">The English text, which is also the translation key. It must be a constant.</param>
+/// <param name="Values">The raw values for the placeholders of the key.</param> <param name="Translate">False for data shown as it is.</param>
 [JsonConverter(typeof(TextConverter))]
 public sealed record Text(string Key, object? Values = null, bool Translate = true)
 {
@@ -25,6 +28,7 @@ public sealed record Text(string Key, object? Values = null, bool Translate = tr
     public static implicit operator Text(string key) => new(key);
 }
 
+/// <summary>Makes a Text that is data, not a translation key.</summary>
 public static class Words
 {
     /// <summary>Text that is data (a brand name, a book title). It is shown as it is.</summary>
@@ -59,6 +63,11 @@ internal sealed class TextConverter : JsonConverter<Text>
         writer.WriteEndObject();
     }
 
-    public override Text ReadJson(JsonReader reader, Type type, Text? existing, bool hasExisting, JsonSerializer serializer) =>
-        throw new NotSupportedException("The server only writes a Text.");
+    public override Text ReadJson(
+        JsonReader reader,
+        Type type,
+        Text? existing,
+        bool hasExisting,
+        JsonSerializer serializer
+    ) => throw new NotSupportedException("The server only writes a Text.");
 }

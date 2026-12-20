@@ -21,6 +21,9 @@ namespace NoMercy.Rune;
 //
 // A page controller reads it as a property. A service of the same request gets it injected.
 
+/// <summary>Everything the server knows about the app that asks. It is built once per request.</summary>
+/// <param name="Account">Who is signed in.</param> <param name="Device">What the app runs on.</param>
+/// <param name="Language">The language of the app.</param> <param name="Country">The country, for age ratings.</param>
 public sealed record ClientInfo(Account Account, Device Device, string Language, string Country);
 
 /// <summary>Who is signed in: the token subject as text ("" when nobody is), and the app's own permission names.</summary>
@@ -37,26 +40,45 @@ public sealed record Device(Screen Screen, Input Input, IReadOnlySet<string> Abi
     public bool Supports(string ability) => Abilities.Contains(ability);
 }
 
+/// <summary>The kind of screen the app draws on.</summary>
 public enum Screen
 {
+    /// <summary>A phone.</summary>
     Phone,
+
+    /// <summary>A tablet.</summary>
     Tablet,
+
+    /// <summary>A desktop or laptop.</summary>
     Desktop,
+
+    /// <summary>A television.</summary>
     Tv,
+
+    /// <summary>A cast receiver.</summary>
     Cast,
 }
 
+/// <summary>How the user moves around the app.</summary>
 public enum Input
 {
+    /// <summary>A touch screen.</summary>
     Touch,
+
+    /// <summary>A mouse or a trackpad.</summary>
     Pointer,
+
+    /// <summary>A remote with arrow keys.</summary>
     Dpad,
-    None, // A cast receiver: the sender holds the remote.
+
+    /// <summary>No input: a cast receiver, where the sender holds the remote.</summary>
+    None,
 }
 
 /// <summary>What the app tells the library about a signed-in user: the names of what that user may do.</summary>
 public interface IAccountPermissions
 {
+    /// <summary>The permission names of this signed-in user.</summary>
     IReadOnlySet<string> For(ClaimsPrincipal user);
 }
 
@@ -64,8 +86,10 @@ public interface IAccountPermissions
 /// QueryKeys: the query keys it reads; they are not part of a slot address.</summary>
 public interface IOldClientDevice
 {
+    /// <summary>The device of this request, or null when the request is not from an old client.</summary>
     Device? Read(HttpRequest request);
 
+    /// <summary>The query keys this reads. They are not part of a slot address.</summary>
     IReadOnlySet<string> QueryKeys { get; }
 }
 
@@ -77,8 +101,10 @@ public sealed class ClientInfoReader(
 {
     // The app sends this header with every request:
     //   Rune-Device: screen=tv; input=dpad; abilities=hdr,picture_in_picture
+    /// <summary>The name of the request header in which the app describes its device.</summary>
     public const string DeviceHeader = "Rune-Device";
 
+    /// <summary>Reads the client info of a request.</summary>
     public ClientInfo Read(HttpContext http)
     {
         return new(

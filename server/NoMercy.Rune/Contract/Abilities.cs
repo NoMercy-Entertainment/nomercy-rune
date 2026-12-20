@@ -21,19 +21,26 @@ public sealed record Accessibility
     /// <summary>What it is called. A component that can be acted on gets its DefaultLabel when this is not set.</summary>
     public Text? Label { get; init; }
 
+    /// <summary>A longer explanation, read after the label.</summary>
+    /// <summary>A longer explanation, read after the label.</summary>
     public Text? Description { get; init; }
 
     /// <summary>For a heading: 1 is the highest.</summary>
     public int? Level { get; init; }
 
+    /// <summary>Whether the item is selected.</summary>
     public bool? Selected { get; init; }
 
+    /// <summary>Whether the item is checked.</summary>
     public bool? Checked { get; init; }
 
+    /// <summary>Whether the item is open: a menu or a section.</summary>
     public bool? Expanded { get; init; }
 
+    /// <summary>Whether the item is not available now.</summary>
     public bool? Disabled { get; init; }
 
+    /// <summary>Whether the item is loading.</summary>
     public bool? Busy { get; init; }
 
     /// <summary>The current item of its set: the open page in a menu.</summary>
@@ -52,6 +59,7 @@ public sealed record Accessibility
 /// <summary>Where focus goes. The client finds the next component from the order of the list.</summary>
 public sealed record FocusRule
 {
+    /// <summary>Whether the component can take focus.</summary>
     public bool? Focusable { get; init; }
 
     /// <summary>This component is one focus group: the arrow keys move inside it.</summary>
@@ -66,6 +74,7 @@ public sealed record FocusRule
     /// <summary>When this closes, focus returns to where it was.</summary>
     public bool? Restore { get; init; }
 
+    /// <summary>Where this component sits in the focus order, when the list order is not enough.</summary>
     public int? Order { get; init; }
 }
 
@@ -75,6 +84,7 @@ public sealed record FieldRule
     /// <summary>The name of the value in the body of a submit.</summary>
     public required string Name { get; init; }
 
+    /// <summary>The value the field holds now.</summary>
     public object? Value { get; init; }
 
     /// <summary>The kind of input: "date". Use a value of FieldTypes, or your own.</summary>
@@ -98,10 +108,13 @@ public sealed record FieldRule
     /// <summary>For a file: the kinds it takes, "image/*".</summary>
     public string? Accept { get; init; }
 
+    /// <summary>The user must give a value.</summary>
     public bool? Required { get; init; }
 
+    /// <summary>For a number: the lowest value allowed.</summary>
     public double? Min { get; init; }
 
+    /// <summary>For a number: the highest value allowed.</summary>
     public double? Max { get; init; }
 
     /// <summary>For a date, a time or a dateTime: the first one allowed ("2026-01-31", "13:45", "2026-01-31T13:45:00").</summary>
@@ -110,8 +123,10 @@ public sealed record FieldRule
     /// <summary>For a date, a time or a dateTime: the last one allowed.</summary>
     public string? MaxDate { get; init; }
 
+    /// <summary>For text: the fewest characters allowed.</summary>
     public int? MinLength { get; init; }
 
+    /// <summary>For text: the most characters allowed.</summary>
     public int? MaxLength { get; init; }
 
     /// <summary>A pattern the client checks the text against. The server checks it again.</summary>
@@ -123,10 +138,14 @@ public sealed record FieldRule
         bool isDate = Type is FieldTypes.Date or FieldTypes.Time or FieldTypes.DateTime;
 
         if (!isDate && (MinDate is not null || MaxDate is not null))
-            throw new InvalidOperationException($"Field \"{Name}\": minDate and maxDate are for a date, a time or a dateTime, and its type is \"{Type}\".");
+            throw new InvalidOperationException(
+                $"Field \"{Name}\": minDate and maxDate are for a date, a time or a dateTime, and its type is \"{Type}\"."
+            );
 
         if (isDate && (Min is not null || Max is not null))
-            throw new InvalidOperationException($"Field \"{Name}\": min and max are for numbers. A {Type} takes minDate and maxDate.");
+            throw new InvalidOperationException(
+                $"Field \"{Name}\": min and max are for numbers. A {Type} takes minDate and maxDate."
+            );
 
         return this;
     }
@@ -138,8 +157,10 @@ public sealed record FieldOption
     /// <summary>What the field holds when this is picked.</summary>
     public required string Value { get; init; }
 
+    /// <summary>The text of the choice.</summary>
     public required Text Label { get; init; }
 
+    /// <summary>The user cannot pick this choice now.</summary>
     public bool? Disabled { get; init; }
 }
 
@@ -244,27 +265,72 @@ public static class Triggers
 /// <summary>The common roles. An app may use its own text.</summary>
 public static class Roles
 {
+    /// <summary>A button.</summary>
     public const string Button = "button";
+
+    /// <summary>A link to another page.</summary>
     public const string Link = "link";
+
+    /// <summary>A heading.</summary>
     public const string Heading = "heading";
+
+    /// <summary>An image.</summary>
     public const string Image = "image";
+
+    /// <summary>A list.</summary>
     public const string List = "list";
+
+    /// <summary>One item of a list.</summary>
     public const string ListItem = "listItem";
+
+    /// <summary>A table the user moves through by cell.</summary>
     public const string DataGrid = "grid";
+
+    /// <summary>One row of a table.</summary>
     public const string Row = "row";
+
+    /// <summary>A dialog.</summary>
     public const string Dialog = "dialog";
+
+    /// <summary>A menu.</summary>
     public const string Menu = "menu";
+
+    /// <summary>One item of a menu.</summary>
     public const string MenuItem = "menuItem";
+
+    /// <summary>One tab.</summary>
     public const string Tab = "tab";
+
+    /// <summary>The row of tabs.</summary>
     public const string TabList = "tabList";
+
+    /// <summary>The content of one tab.</summary>
     public const string TabPanel = "tabPanel";
+
+    /// <summary>A checkbox.</summary>
     public const string Checkbox = "checkbox";
+
+    /// <summary>A switch.</summary>
     public const string Switch = "switch";
+
+    /// <summary>A slider.</summary>
     public const string Slider = "slider";
+
+    /// <summary>A text input.</summary>
     public const string TextBox = "textBox";
+
+    /// <summary>A search input.</summary>
     public const string Search = "search";
+
+    /// <summary>A group of navigation links.</summary>
     public const string Navigation = "navigation";
+
+    /// <summary>A status message that is read out politely.</summary>
     public const string Status = "status";
+
+    /// <summary>An urgent message that is read out at once.</summary>
     public const string Alert = "alert";
+
+    /// <summary>A progress bar.</summary>
     public const string Progress = "progress";
 }
