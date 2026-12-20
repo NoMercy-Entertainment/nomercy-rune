@@ -11,6 +11,7 @@ package tv.nomercy.rune
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonArray
@@ -265,6 +266,66 @@ class ReadTest {
             listOf("$.components[0].props.kind"),
             readSlot(slotWith("radio"), withKind).problems.map { it.path },
         )
+    }
+
+    private fun newerContract(): Contract {
+        val raw = readAnswerFile("rune-contract.json") as JsonObject
+        val box = parseRune(
+            """{"fields":{"kind":{"type":"Kind"},"kinds":{"type":"list<Kind>"},"options":{"type":"list<FieldOption>"},""" +
+                """"note":{"type":"string"},"need":{"type":"string","required":true}}}""",
+        )
+        val kind = parseRune("""{"values":["movie","tv"]}""")
+
+        return readContract(
+            JsonObject(
+                raw + mapOf(
+                    "components" to JsonObject(raw["components"] as JsonObject + ("Box" to box)),
+                    "shapes" to JsonObject(raw["shapes"] as JsonObject + ("Kind" to kind)),
+                ),
+            ),
+        )
+    }
+
+    private fun readBox(propsJson: String, withNeed: Boolean = true): Pair<List<String>, ReadComponent.Known> {
+        val need = if (withNeed) """"need":"x",""" else ""
+        val component = parseRune("""{"component":"Box","props":{$need$propsJson}}""")
+        val result = readSlot(slotOf(component), newerContract())
+
+        return result.problems.map { it.path } to (result.value.components.single() as ReadComponent.Known)
+    }
+
+    @Test
+    fun `a newer server keeps an unknown enum word, reports it and stays usable`() {
+        val (paths, box) = readBox(""""kind":"radio","kinds":["tv","radio"]""")
+
+        assertEquals(listOf("$.components[0].props.kind", "$.components[0].props.kinds[1]"), paths)
+        assertTrue(box.usable)
+        assertEquals(parseRune("""["tv","radio"]"""), box.props["kinds"])
+    }
+
+    @Test
+    fun `a newer server leaves a list entry that does not fit out and keeps the rest`() {
+        val (paths, box) = readBox(""""options":[{"label":"A","value":"a"},{"label":"B"},7,{"label":"C","value":"c"}]""")
+
+        assertEquals(listOf("$.components[0].props.options[1].value", "$.components[0].props.options[2]"), paths)
+        assertTrue(box.usable)
+        assertEquals(parseRune("""[{"label":"A","value":"a"},{"label":"C","value":"c"}]"""), box.props["options"])
+    }
+
+    @Test
+    fun `a null on a field that is not required counts as absent`() {
+        val (paths, box) = readBox(""""note":null,"options":[{"label":"A","value":"a","disabled":null}]""")
+
+        assertEquals(emptyList(), paths)
+        assertTrue(box.usable)
+        assertFalse(box.props.containsKey("note"))
+    }
+
+    @Test
+    fun `a missing or null required prop still makes the component unusable`() {
+        assertFalse(readBox("", withNeed = false).second.usable)
+        assertFalse(readBox(""""need":null""", withNeed = false).second.usable)
+        assertFalse(readBox(""""note":5""").second.usable)
     }
 
     @Test

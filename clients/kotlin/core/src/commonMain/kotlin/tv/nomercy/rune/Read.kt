@@ -99,6 +99,9 @@ private fun readFields(value: JsonElement, spec: ShapeSpec, path: String, walk: 
             continue
         }
 
+        // A null on an optional field is the same as no field.
+        if (item is JsonNull && field.required != true) continue
+
         val part = readKind(item, field.type, "$path.$name", walk, field.accepts)
 
         ok = ok && part.ok
@@ -209,6 +212,11 @@ private fun readKind(value: JsonElement, kind: String, path: String, walk: Walk,
 
         val parts = value.mapIndexed { index, item -> readKind(item, list, "$path[$index]", walk, accepts) }
 
+        // A newer server may send a list entry this client cannot read: drop it, keep the rest.
+        val entry = walk.contract.shapes[list]
+
+        if (entry != null && entry.values == null) return Part(JsonArray(parts.filter { it.ok }.map { it.value }), true)
+
         return Part(JsonArray(parts.map { it.value }), parts.all { it.ok })
     }
 
@@ -230,7 +238,9 @@ private fun readKind(value: JsonElement, kind: String, path: String, walk: Walk,
     if (values != null) {
         val text = value.asString()
 
-        return if (text != null && text in values) Part(value, true) else bad(walk, path, "is not one of ${values.joinToString(", ")}", value)
+        if (text == null || text !in values) bad(walk, path, "is not one of ${values.joinToString(", ")}", value)
+
+        return Part(value, true)
     }
 
     return readFields(value, shape, path, walk)

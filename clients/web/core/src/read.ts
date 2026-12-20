@@ -123,6 +123,9 @@ function readFields(value: RuneJson, spec: ShapeSpec, path: string, walk: Walk) 
       continue;
     }
 
+    // A null on an optional field is the same as no field.
+    if (item === null && field.required !== true) continue;
+
     const part = readKind(item, field.type, `${path}.${name}`, walk, field.accepts);
 
     ok &&= part.ok;
@@ -240,6 +243,13 @@ function readKind(
 
     const parts = value.map((item, index) => readKind(item, list, `${path}[${index}]`, walk, accepts));
 
+    // A newer server may send a list entry this client cannot read: drop it, keep the rest.
+    const entry = walk.contract.shapes[list];
+
+    if (entry !== undefined && entry.values === undefined) {
+      return { value: parts.filter((part) => part.ok).map((part) => part.value), ok: true };
+    }
+
     return { value: parts.map((part) => part.value), ok: parts.every((part) => part.ok) };
   }
 
@@ -266,7 +276,7 @@ function readKind(
   if (shape.values !== undefined) {
     return typeof value === 'string' && shape.values.includes(value)
       ? { value, ok: true }
-      : bad(walk, path, `is not one of ${shape.values.join(', ')}`, value);
+      : { ...bad(walk, path, `is not one of ${shape.values.join(', ')}`, value), ok: true };
   }
 
   return readFields(value, shape, path, walk);

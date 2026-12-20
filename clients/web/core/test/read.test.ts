@@ -260,6 +260,74 @@ describe('readContract', () => {
     expect(problems('radio')).toEqual(['$.components[0].props.kind']);
   });
 
+  describe('a newer server', () => {
+    const raw = readAnswerFile('rune-contract.json') as {
+      components: Record<string, RuneJson>;
+      shapes: Record<string, RuneJson>;
+    };
+    const newer = readContract({
+      ...raw,
+      components: {
+        ...raw.components,
+        Box: {
+          fields: {
+            kind: { type: 'Kind' },
+            kinds: { type: 'list<Kind>' },
+            options: { type: 'list<FieldOption>' },
+            note: { type: 'string' },
+            need: { type: 'string', required: true },
+          },
+        },
+      },
+      shapes: { ...raw.shapes, Kind: { values: ['movie', 'tv'] } },
+    });
+    const boxOf = (props: Record<string, RuneJson>): RuneJson =>
+      slotOf({ component: 'Box', props: { need: 'x', ...props } });
+    const read = (props: Record<string, RuneJson>) => {
+      const result = readSlot(boxOf(props), newer);
+      const [component] = result.value.components;
+
+      return {
+        paths: result.problems.map((problem) => problem.path),
+        usable: usableOf(component),
+        props: component?.props,
+      };
+    };
+
+    it('keeps an unknown enum word, reports it and stays usable', () => {
+      const result = read({ kind: 'radio', kinds: ['tv', 'radio'] });
+
+      expect(result.paths).toEqual(['$.components[0].props.kind', '$.components[0].props.kinds[1]']);
+      expect(result.usable).toBe(true);
+      expect(result.props).toMatchObject({ kind: 'radio', kinds: ['tv', 'radio'] });
+    });
+
+    it('leaves a list entry that does not fit out and keeps the rest', () => {
+      const result = read({ options: [{ label: 'A', value: 'a' }, { label: 'B' }, 7, { label: 'C', value: 'c' }] });
+
+      expect(result.paths).toEqual(['$.components[0].props.options[1].value', '$.components[0].props.options[2]']);
+      expect(result.usable).toBe(true);
+      expect(result.props?.options).toEqual([{ label: 'A', value: 'a' }, { label: 'C', value: 'c' }]);
+    });
+
+    it('counts a null on a field that is not required as absent', () => {
+      const result = read({ note: null, options: [{ label: 'A', value: 'a', disabled: null }] });
+
+      expect(result.paths).toEqual([]);
+      expect(result.usable).toBe(true);
+      expect(result.props).not.toHaveProperty('note');
+    });
+
+    it('stays strict on the component itself: a missing or null required prop is unusable', () => {
+      const missing = readSlot(slotOf({ component: 'Box', props: {} }), newer);
+      const nulled = read({ need: null });
+
+      expect(usableOf(missing.value.components[0])).toBe(false);
+      expect(nulled.usable).toBe(false);
+      expect(read({ note: 5 }).usable).toBe(false);
+    });
+  });
+
   it('names the path when the lists the generator needs are missing', () => {
     const { version, envelope, base, components, shapes } = minimalContract;
     const noEngineShapes = {
