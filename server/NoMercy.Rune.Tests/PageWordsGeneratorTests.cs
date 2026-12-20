@@ -96,6 +96,50 @@ public sealed class PageWordsGeneratorTests
         Assert.Equal(["Inner key"], words);
     }
 
+    private const string Forwarders = """
+        private static Text Fwd([System.Diagnostics.CodeAnalysis.ConstantExpected] string key) => new Text(key);
+        private static Text Fwd2([System.Diagnostics.CodeAnalysis.ConstantExpected] string key) => Fwd(key);
+        """;
+
+    [Fact]
+    public void Table_ConstantExpectedForwarder_HoldsTheLiteralOfTheCall() =>
+        Assert.Equal(
+            ["Hello"],
+            WordsOf(Forwarders + """[Slot] public Chip A() => new(Fwd("Hello"));""")
+        );
+
+    [Fact]
+    public void Table_ChainOfTwoForwarders_HoldsTheLiteralOfTheOuterCall() =>
+        Assert.Equal(
+            ["Deep"],
+            WordsOf(Forwarders + """[Slot] public Chip A() => new(Fwd2("Deep"));""")
+        );
+
+    [Fact]
+    public void Table_ForwarderAndPlainKey_HoldBoth() =>
+        Assert.Equal(
+            ["Hello", "Other"],
+            WordsOf(
+                Forwarders
+                    + """
+                    [Slot] public Chip A() => new(Fwd("Hello"));
+                    [Slot] public Chip B() => new("Other");
+                    """
+            )
+        );
+
+    [Fact]
+    public void Table_ConstantExpectedParameterNotUsedAsAKey_LeavesItsLiteralOut() =>
+        Assert.Equal(
+            ["Fixed"],
+            WordsOf(
+                """
+                private static Chip Plain([System.Diagnostics.CodeAnalysis.ConstantExpected] string name) => new("Fixed");
+                [Slot] public Chip A() => Plain("home");
+                """
+            )
+        );
+
     [Fact]
     public void Table_VerbatimAndUntranslatedText_AreLeftOut() =>
         Assert.Equal(

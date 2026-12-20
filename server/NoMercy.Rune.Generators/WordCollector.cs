@@ -21,6 +21,9 @@ internal sealed class WordCollector(Compilation compilation, CancellationToken c
     private readonly HashSet<ISymbol> _seen = new(SymbolEqualityComparer.Default);
     private readonly HashSet<ISymbol> _typesSeen = new(SymbolEqualityComparer.Default);
     private readonly Queue<ISymbol> _work = new();
+    private readonly Dictionary<IParameterSymbol, bool> _keyParameters = new(
+        SymbolEqualityComparer.Default
+    );
 
     internal static ImmutableArray<string> WordsOf(
         INamedTypeSymbol page,
@@ -60,6 +63,12 @@ internal sealed class WordCollector(Compilation compilation, CancellationToken c
 
     private void ReadCode(ISymbol symbol)
     {
+        foreach (IOperation operation in OperationsOf(symbol))
+            ReadOperation(operation);
+    }
+
+    private IEnumerable<IOperation> OperationsOf(ISymbol symbol)
+    {
         foreach (SyntaxReference reference in symbol.DeclaringSyntaxReferences)
         {
             SyntaxNode node = reference.GetSyntax(cancel);
@@ -67,8 +76,69 @@ internal sealed class WordCollector(Compilation compilation, CancellationToken c
 
             foreach (IOperation root in RootsOf(model, node))
             foreach (IOperation operation in root.DescendantsAndSelf())
-                ReadOperation(operation);
+                yield return operation;
         }
+    }
+
+    // A [ConstantExpected] string parameter that the method uses as a key, itself or through another forwarder.
+    private bool IsKeyParameter(IParameterSymbol parameter)
+    {
+        if (
+            !TextKeys.IsConstantExpected(parameter)
+            || parameter.Type.SpecialType != SpecialType.System_String
+        )
+            return false;
+        if (_keyParameters.TryGetValue(parameter, out bool known))
+            return known;
+
+        _keyParameters[parameter] = false; // a forwarding cycle ends here
+        bool isKey =
+            parameter.ContainingSymbol is IMethodSymbol method
+            && OperationsOf(method).Any(operation => UsesAsKey(operation, parameter));
+
+        return _keyParameters[parameter] = isKey;
+    }
+
+    private bool UsesAsKey(IOperation operation, IParameterSymbol parameter)
+    {
+        if (
+            TextKeys.KeyOf(operation) is { } key
+            && TextKeys.Parts(key).Any(part => IsReferenceTo(part, parameter))
+        )
+            return true;
+
+        return ArgumentsOf(operation)
+            .Any(argument =>
+                IsReferenceTo(argument.Value, parameter)
+                && argument.Parameter is { } target
+                && IsKeyParameter(target.OriginalDefinition)
+            );
+    }
+
+    private static bool IsReferenceTo(IOperation operation, IParameterSymbol parameter) =>
+        operation is IParameterReferenceOperation reference
+        && SymbolEqualityComparer.Default.Equals(reference.Parameter, parameter);
+
+    private static IEnumerable<IArgumentOperation> ArgumentsOf(IOperation operation) =>
+        operation switch
+        {
+            IInvocationOperation call => call.Arguments,
+            IObjectCreationOperation creation => creation.Arguments,
+            _ => Enumerable.Empty<IArgumentOperation>(),
+        };
+
+    // The literal at the call site is the key, so it goes in the table: Fwd("Hello").
+    private void AddForwardedLiterals(IOperation operation)
+    {
+        foreach (
+            IArgumentOperation argument in ArgumentsOf(operation)
+                .Where(argument =>
+                    argument.Value.ConstantValue is { HasValue: true, Value: string }
+                    && argument.Parameter is { } parameter
+                    && IsKeyParameter(parameter.OriginalDefinition)
+                )
+        )
+            _keys.Add((string)argument.Value.ConstantValue.Value!);
     }
 
     // A method or a class has an operation or not; where it has none, its parts may.
@@ -88,6 +158,8 @@ internal sealed class WordCollector(Compilation compilation, CancellationToken c
             foreach (IOperation part in TextKeys.Parts(key).Where(TextKeys.IsConstantKey))
                 _keys.Add((string)part.ConstantValue.Value!);
         }
+
+        AddForwardedLiterals(operation);
 
         switch (operation)
         {
