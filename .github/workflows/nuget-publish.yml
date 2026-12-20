@@ -2,12 +2,13 @@ name: nuget-publish
 
 # Publishes NoMercy.Rune to nuget.org by NuGet trusted publishing (short-lived key, no stored secret).
 # The nuget.org policy must name this repo and this file: nomercy-rune, nuget-publish.yml.
-# Start it by hand with the version, for example 0.1.0 (Rune stays 0.x).
+# Start it by hand from master with the version, for example 0.1.2 (Rune stays 0.x).
+# A nuget.org version is permanent, so every check below runs before the push.
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: The package version, for example 0.1.0
+        description: The package version as major.minor.patch, for example 0.1.2
         required: true
 
 permissions:
@@ -16,12 +17,22 @@ permissions:
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      VERSION: ${{ inputs.version }}
     steps:
-      - uses: actions/checkout@v7
+      - name: Check the version
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "The version must be major.minor.patch, for example 0.1.2." >&2
+            exit 1
+          fi
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
@@ -29,15 +40,42 @@ jobs:
         run: dotnet test server/NoMercy.Rune.Tests --configuration Release
 
       - name: Pack
-        env:
-          VERSION: ${{ inputs.version }}
         run: dotnet pack server/NoMercy.Rune --configuration Release -p:Version="$VERSION" --output ./artifacts
+
+      - name: Check the package
+        run: |
+          package="./artifacts/NoMercy.Rune.$VERSION.nupkg"
+          nuspec_version="$(unzip -p "$package" NoMercy.Rune.nuspec | sed -n 's|.*<version>\(.*\)</version>.*|\1|p')"
+          if [ "$nuspec_version" != "$VERSION" ]; then
+            echo "The package says $nuspec_version, the input says $VERSION." >&2
+            exit 1
+          fi
+
+          expected="$(printf '%s\n' \
+            '[Content_Types].xml' \
+            '_rels/.rels' \
+            'NoMercy.Rune.nuspec' \
+            'README.md' \
+            'analyzers/dotnet/cs/NoMercy.Rune.Generators.dll' \
+            'lib/net10.0/NoMercy.Rune.dll' \
+            'lib/net10.0/NoMercy.Rune.xml' \
+            'package/services/metadata/core-properties/nuget.psmdcp' | LC_ALL=C sort)"
+          actual="$(unzip -Z1 "$package" | LC_ALL=C sort)"
+          if [ "$actual" != "$expected" ]; then
+            echo "The package holds other files than expected:" >&2
+            diff <(echo "$expected") <(echo "$actual") >&2 || true
+            exit 1
+          fi
+
+          test -f "./artifacts/NoMercy.Rune.$VERSION.snupkg"
 
       - name: NuGet login (trusted publishing, short-lived key)
         id: login
-        uses: NuGet/login@v1
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
         with:
           user: ${{ vars.NUGET_USER }}
 
       - name: Publish package
-        run: dotnet nuget push "./artifacts/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "./artifacts/NoMercy.Rune.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
