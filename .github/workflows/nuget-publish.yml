@@ -1,0 +1,43 @@
+name: nuget-publish
+
+# Publishes NoMercy.Rune to nuget.org by NuGet trusted publishing (short-lived key, no stored secret).
+# The nuget.org policy must name this repo and this file: nomercy-rune, nuget-publish.yml.
+# Start it by hand with the version, for example 0.1.0 (Rune stays 0.x).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The package version, for example 0.1.0
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Test
+        run: dotnet test server/NoMercy.Rune.Tests --configuration Release
+
+      - name: Pack
+        env:
+          VERSION: ${{ inputs.version }}
+        run: dotnet pack server/NoMercy.Rune --configuration Release -p:Version="$VERSION" --output ./artifacts
+
+      - name: NuGet login (trusted publishing, short-lived key)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Publish package
+        run: dotnet nuget push "./artifacts/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
