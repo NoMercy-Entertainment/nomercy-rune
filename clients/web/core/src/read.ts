@@ -263,6 +263,12 @@ function readKind(
   if (shape === undefined)
     return bad(walk, path, `the contract names a type '${kind}' it does not describe`, value);
 
+  if (shape.values !== undefined) {
+    return typeof value === 'string' && shape.values.includes(value)
+      ? { value, ok: true }
+      : bad(walk, path, `is not one of ${shape.values.join(', ')}`, value);
+  }
+
   return readFields(value, shape, path, walk);
 }
 

@@ -225,6 +225,14 @@ private fun readKind(value: JsonElement, kind: String, path: String, walk: Walk,
     val shape = walk.contract.shapes[kind]
         ?: return bad(walk, path, "the contract names a type '$kind' it does not describe", value)
 
+    val values = shape.values
+
+    if (values != null) {
+        val text = value.asString()
+
+        return if (text != null && text in values) Part(value, true) else bad(walk, path, "is not one of ${values.joinToString(", ")}", value)
+    }
+
     return readFields(value, shape, path, walk)
 }
 

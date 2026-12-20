@@ -246,6 +246,28 @@ class ReadTest {
     )
 
     @Test
+    fun `readContract reads an enum shape of values and checks a field against it`() {
+        val raw = readAnswerFile("rune-contract.json") as JsonObject
+        val box = parseRune("""{"fields":{"kind":{"type":"Kind"}}}""")
+        val kind = parseRune("""{"values":["movie","tv"]}""")
+        val withKind = readContract(
+            JsonObject(
+                raw + mapOf(
+                    "components" to JsonObject(raw["components"] as JsonObject + ("Box" to box)),
+                    "shapes" to JsonObject(raw["shapes"] as JsonObject + ("Kind" to kind)),
+                ),
+            ),
+        )
+        fun slotWith(value: String) = slotOf(parseRune("""{"component":"Box","props":{"kind":"$value"}}"""))
+
+        assertEquals(emptyList(), readSlot(slotWith("movie"), withKind).problems)
+        assertEquals(
+            listOf("$.components[0].props.kind"),
+            readSlot(slotWith("radio"), withKind).problems.map { it.path },
+        )
+    }
+
+    @Test
     fun `readContract reads the reference contract file`() {
         assertTrue(contract.components.containsKey("ProductTile"))
     }

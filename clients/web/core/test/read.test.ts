@@ -18,7 +18,7 @@ import {
   type ReadComponent,
   type RuneJson,
 } from '../src/index.ts';
-import { openContract, referenceContract } from './support.ts';
+import { openContract, readAnswerFile, referenceContract } from './support.ts';
 
 const contract = referenceContract();
 const open = openContract();
@@ -240,6 +240,24 @@ describe('readContract', () => {
     expect(() => readContract({ version: 'one' })).toThrow('$.version');
     expect(() => readContract(contractWith('Nope'))).toThrow('$.components.Box.fields.title.type');
     expect(() => readContract(contractWith('list<Nope>'))).toThrow(RuneContractError);
+  });
+
+  it('reads an enum shape of values and checks a field against it', () => {
+    const raw = readAnswerFile('rune-contract.json') as {
+      components: Record<string, RuneJson>;
+      shapes: Record<string, RuneJson>;
+    };
+    const withKind = readContract({
+      ...raw,
+      components: { ...raw.components, Box: { fields: { kind: { type: 'Kind' } } } },
+      shapes: { ...raw.shapes, Kind: { values: ['movie', 'tv'] } },
+    });
+    const slotWith = (kind: string): RuneJson => slotOf({ component: 'Box', props: { kind } });
+    const problems = (kind: string): string[] =>
+      readSlot(slotWith(kind), withKind).problems.map((problem) => problem.path);
+
+    expect(problems('movie')).toEqual([]);
+    expect(problems('radio')).toEqual(['$.components[0].props.kind']);
   });
 
   it('names the path when the lists the generator needs are missing', () => {
