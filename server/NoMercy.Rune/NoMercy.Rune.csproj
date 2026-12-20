@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <!-- The library. It compiles alone: no page, no fake data, no dev server. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -7,21 +6,32 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <!-- A translation key must be a constant. A variable fails the build. -->
-    <WarningsAsErrors>CA1857</WarningsAsErrors>
+    <WarningsAsErrors>CA1857;CS1591</WarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <PackageId>NoMercy.Rune</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.2</Version>
     <Authors>NoMercy Entertainment</Authors>
     <Description>A server-driven UI engine for .NET. Pages are described as data and the engine renders them for any client.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <!-- The feed links a package to the repo in this URL; the server's workflow token reads it only when this is the server repo. -->
-    <RepositoryUrl>https://github.com/NoMercy-Entertainment/nomercy-media-server</RepositoryUrl>
+    <RepositoryUrl>https://github.com/NoMercy-Entertainment/nomercy-rune</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/NoMercy-Entertainment/nomercy-rune</PackageProjectUrl>
+    <PackageTags>server-driven-ui;sdui;aspnetcore;ui;rune;nomercy</PackageTags>
+    <Copyright>Copyright (c) NoMercy Entertainment</Copyright>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>
@@ -31,13 +41,21 @@
 
   <!-- The generator and the key rule ship inside the package as an analyzer. Rune itself does not run them. -->
   <ItemGroup>
-    <ProjectReference Include="../NoMercy.Rune.Generators/NoMercy.Rune.Generators.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
-    <None Include="../NoMercy.Rune.Generators/bin/$(Configuration)/netstandard2.0/NoMercy.Rune.Generators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <ProjectReference
+      Include="../NoMercy.Rune.Generators/NoMercy.Rune.Generators.csproj"
+      ReferenceOutputAssembly="false"
+      PrivateAssets="all"
+    />
+    <None
+      Include="../NoMercy.Rune.Generators/bin/$(Configuration)/netstandard2.0/NoMercy.Rune.Generators.dll"
+      Pack="true"
+      PackagePath="analyzers/dotnet/cs"
+      Visible="false"
+    />
   </ItemGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
-
 </Project>
