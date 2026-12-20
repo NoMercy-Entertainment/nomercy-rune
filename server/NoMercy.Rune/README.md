@@ -54,7 +54,7 @@ public sealed class MyPublisher : IChangePublisher
 ```
 
 - `IAccountPermissions.For(user)` returns your own permission names for a signed-in user, for example `"moderator"`.
-- `IChangePublisher` has `ToUser(userId, change)` and `ToEveryone(change)`. Wire it to your own socket (SignalR, WebSocket).
+- `IChangePublisher` has `ToUser(userId, change)` and `ToEveryone(change)`. Wire it to your own socket (SignalR, WebSocket). Rune calls `ToUser` after a write; `ToEveryone` is for your own code.
 - A user id is text: the token subject as it is. An app with Guid ids passes `userId.ToString()`.
 - Rune writes its own JSON. You do not need `AddNewtonsoftJson()`.
 
@@ -117,13 +117,13 @@ Run it and `GET /api/v1/cart` answers the page with its slot `Items`.
 
 - `[Page]` gives the page its address.
 - `[Slot]` is one part of the page. A client asks for each slot on its own.
-- `[UpdateOn<T>]` asks the slot again on every client when a write reports a change to `T`.
-- A write returns `Changed<T>` or `Removed<T>`. Rune sends the change to the right devices.
+- `[UpdateOn<T>]` asks the slot again on a client when a write reports a change to `T`.
+- A write returns `Changed<T>` or `Removed<T>`. The answer carries the change to the device that wrote, and Rune calls `IChangePublisher.ToUser` so the other devices of that user get it. Rune never calls `ToEveryone`: call it yourself for data shared by all users.
 
 ## Text and languages
 
 `Text` is a translation key. A key must be a constant; a variable fails the build with `RUNE0010`, an analyzer shipped in the package.
-A wrapper method can forward its key when the parameter is `[ConstantExpected]`; the compiler then checks the callers (CA1857).
+A wrapper method can forward its key when the parameter is `[ConstantExpected]`; the compiler then checks the callers (CA1857, a warning unless your project makes it an error). A parameter that the wrapper changes before use is not constant, and `RUNE0010` reports it.
 
 Use `Words.Verbatim(value)` only for data that is never translated, such as a product name. The page language comes from the request's `Accept-Language`.
 

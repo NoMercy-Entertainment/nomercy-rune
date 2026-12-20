@@ -175,7 +175,7 @@ public sealed class UpdateOnAttribute(When when, int intervalMs = 0) : Attribute
 /// <summary>
 /// When this data changes, the slot is replaced with a fresh one.
 ///   [UpdateOn&lt;UserData&gt;]
-/// A write says which data it changed: return await Done&lt;UserData&gt;("Item removed");
+/// A write says which data it changed: return await Changed&lt;UserData&gt;("Item removed");
 /// The data class is the name. Nothing is typed twice.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
