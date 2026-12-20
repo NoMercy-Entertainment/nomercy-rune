@@ -1,31 +1,45 @@
 {
   "name": "@nomercy-entertainment/rune-vue",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.1-sdui.5.readable.4",
   "description": "Draws any Rune component set with Vue: a registry, page and slot views, and one binding for the four abilities. It has no looks.",
   "license": "Apache-2.0",
   "author": "NoMercy Entertainment",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./testing": "./src/testing.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
     "test": "vitest run",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
     "check": "strict-typescript check"
   },
-  "dependencies": {
-    "@nomercy-entertainment/rune": "file:../core"
-  },
   "peerDependencies": {
+    "@nomercy-entertainment/rune": "0.1.1-sdui.5.readable.4",
     "@vue/test-utils": ">=2.4.0",
     "vue": ">=3.5.0"
   },
@@ -35,6 +49,7 @@
     }
   },
   "devDependencies": {
+    "@nomercy-entertainment/rune": "file:../core",
     "@nomercy-entertainment/strict-typescript": "^0.1.1",
     "@types/node": "^26.6.6",
     "@vitest/browser-playwright": "^5.1.1",

@@ -8,3 +8,4 @@ clients/kotlin/**/build/
 .gradle/
 .kotlin/
 local.properties
+clients/web/*/dist/

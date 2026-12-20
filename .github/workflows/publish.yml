@@ -25,7 +25,11 @@ jobs:
           global-json-file: global.json
 
       - name: Pack NoMercy.Rune
-        run: dotnet pack server/NoMercy.Rune/NoMercy.Rune.csproj -c Release --nologo -o out
+        # The tag names the version (v0.1.1-sdui.5.readable.4 packs 0.1.1-sdui.5.readable.4).
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then version="$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' server/NoMercy.Rune/NoMercy.Rune.csproj | head -1)"; fi
+          dotnet pack server/NoMercy.Rune/NoMercy.Rune.csproj -c Release --nologo -p:Version="$version" -o out
 
       - name: Get a short-lived NuGet key
         id: login
@@ -51,6 +55,22 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
+      # rune-vue builds against ../core (a dev dependency by file:); the published
+      # rune-vue asks for the published core version as a peer.
+      - name: Install ${{ matrix.package }}
+        run: npm ci
+        working-directory: ${{ matrix.package }}
+
+      - name: Build core first (rune-vue resolves it from ../core)
+        if: matrix.package == 'clients/web/vue'
+        run: npm ci && npm run build
+        working-directory: clients/web/core
+
+      - name: Build ${{ matrix.package }}
+        run: npm run build
+        working-directory: ${{ matrix.package }}
+
+      # Versions are prereleases (0.x): npm needs a tag other than latest.
       - name: Publish ${{ matrix.package }}
-        run: npm publish --provenance --access public
+        run: npm publish --provenance --access public --tag next
         working-directory: ${{ matrix.package }}
