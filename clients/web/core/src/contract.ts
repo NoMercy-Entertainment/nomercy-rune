@@ -79,11 +79,11 @@ function readField(value: RuneJson | undefined, path: string) {
   } as const satisfies FieldSpec;
 }
 
-function readShape(shape: RuneJson | undefined, path: string): ShapeSpec {
+function readShape(shape: RuneJson | undefined, path: string) {
   const record = readRecord(shape, path);
 
   if (record.values !== undefined)
-    return { fields: {}, values: readNames(record.values, `${path}.values`) };
+    return { fields: {}, values: readNames(record.values, `${path}.values`) } as const satisfies ShapeSpec;
 
   const fields = readRecord(record.fields, `${path}.fields`);
   const specs = Object.entries(fields).map(([field, spec]) =>

@@ -83,7 +83,8 @@ private fun bad(walk: Walk, path: String, message: String, value: JsonElement): 
     return Part(value, false)
 }
 
-private fun readFields(value: JsonElement, spec: ShapeSpec, path: String, walk: Walk): Part {
+// drop: inside component props a list entry that does not fit is left out. The answer's own lists keep every entry.
+private fun readFields(value: JsonElement, spec: ShapeSpec, path: String, walk: Walk, drop: Boolean = false): Part {
     if (value !is JsonObject) return bad(walk, path, "is ${typeName(value)}, not an object", value)
 
     var ok = true
@@ -102,7 +103,7 @@ private fun readFields(value: JsonElement, spec: ShapeSpec, path: String, walk: 
         // A null on an optional field is the same as no field.
         if (item is JsonNull && field.required != true) continue
 
-        val part = readKind(item, field.type, "$path.$name", walk, field.accepts)
+        val part = readKind(item, field.type, "$path.$name", walk, field.accepts, drop)
 
         ok = ok && part.ok
         entries[name] = part.value
@@ -170,7 +171,7 @@ private fun readComponent(value: JsonElement, path: String, walk: Walk, accepts:
         return Part(readEnvelope(component, props, known = false, usable = null), true)
     }
 
-    val read = readFields(props, spec, "$path.props", walk)
+    val read = readFields(props, spec, "$path.props", walk, true)
 
     return Part(readEnvelope(component, read.value as JsonObject, known = true, usable = read.ok), true)
 }
@@ -194,7 +195,7 @@ private fun innerKind(kind: String, word: String): String? =
     kind.takeIf { it.startsWith("$word<") && it.endsWith(">") && it.length > word.length + 2 }
         ?.removePrefix("$word<")?.dropLast(1)
 
-private fun readKind(value: JsonElement, kind: String, path: String, walk: Walk, accepts: List<String>?): Part {
+private fun readKind(value: JsonElement, kind: String, path: String, walk: Walk, accepts: List<String>?, drop: Boolean = false): Part {
     if (kind == "any") return Part(value, true)
 
     val scalar = scalarCheck(kind)
@@ -207,29 +208,36 @@ private fun readKind(value: JsonElement, kind: String, path: String, walk: Walk,
 
     val list = innerKind(kind, "list")
 
-    if (list != null) {
-        if (value !is JsonArray) return bad(walk, path, "is not a list", value)
-
-        val parts = value.mapIndexed { index, item -> readKind(item, list, "$path[$index]", walk, accepts) }
-
-        // A newer server may send a list entry this client cannot read: drop it, keep the rest.
-        val entry = walk.contract.shapes[list]
-
-        if (entry != null && entry.values == null) return Part(JsonArray(parts.filter { it.ok }.map { it.value }), true)
-
-        return Part(JsonArray(parts.map { it.value }), parts.all { it.ok })
-    }
+    if (list != null) return readList(value, list, path, walk, accepts, drop)
 
     val map = innerKind(kind, "map")
 
-    if (map != null) {
-        if (value !is JsonObject) return bad(walk, path, "is not a map", value)
+    if (map != null) return readMap(value, map, path, walk, accepts, drop)
 
-        val parts = value.entries.map { (name, item) -> name to readKind(item, map, "$path.$name", walk, accepts) }
+    return readShape(value, kind, path, walk, drop)
+}
 
-        return Part(JsonObject(parts.associate { (name, part) -> name to part.value }), parts.all { it.second.ok })
-    }
+private fun readList(value: JsonElement, item: String, path: String, walk: Walk, accepts: List<String>?, drop: Boolean): Part {
+    if (value !is JsonArray) return bad(walk, path, "is not a list", value)
 
+    val parts = value.mapIndexed { index, entry -> readKind(entry, item, "$path[$index]", walk, accepts, drop) }
+    val shape = walk.contract.shapes[item]
+
+    // A newer server may send a list entry this client cannot read: drop it, keep the rest.
+    if (drop && shape != null && shape.values == null) return Part(JsonArray(parts.filter { it.ok }.map { it.value }), true)
+
+    return Part(JsonArray(parts.map { it.value }), parts.all { it.ok })
+}
+
+private fun readMap(value: JsonElement, item: String, path: String, walk: Walk, accepts: List<String>?, drop: Boolean): Part {
+    if (value !is JsonObject) return bad(walk, path, "is not a map", value)
+
+    val parts = value.entries.map { (name, entry) -> name to readKind(entry, item, "$path.$name", walk, accepts, drop) }
+
+    return Part(JsonObject(parts.associate { (name, part) -> name to part.value }), parts.all { it.second.ok })
+}
+
+private fun readShape(value: JsonElement, kind: String, path: String, walk: Walk, drop: Boolean): Part {
     val shape = walk.contract.shapes[kind]
         ?: return bad(walk, path, "the contract names a type '$kind' it does not describe", value)
 
@@ -243,7 +251,7 @@ private fun readKind(value: JsonElement, kind: String, path: String, walk: Walk,
         return Part(value, true)
     }
 
-    return readFields(value, shape, path, walk)
+    return readFields(value, shape, path, walk, drop)
 }
 
 // The items that convert. Items that fail already have a problem in the list.

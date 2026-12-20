@@ -107,7 +107,8 @@ function bad(walk: Walk, path: string, message: string, value: RuneJson): Part {
   return { value: plain(value), ok: false };
 }
 
-function readFields(value: RuneJson, spec: ShapeSpec, path: string, walk: Walk) {
+// drop: inside component props a list entry that does not fit is left out. The answer's own lists keep every entry.
+function readFields(value: RuneJson, spec: ShapeSpec, path: string, walk: Walk, drop = false) {
   if (!isRecord(value))
     return bad(walk, path, `is ${typeName(value)}, not an object`, value);
 
@@ -126,7 +127,7 @@ function readFields(value: RuneJson, spec: ShapeSpec, path: string, walk: Walk) 
     // A null on an optional field is the same as no field.
     if (item === null && field.required !== true) continue;
 
-    const part = readKind(item, field.type, `${path}.${name}`, walk, field.accepts);
+    const part = readKind(item, field.type, `${path}.${name}`, walk, field.accepts, drop);
 
     ok &&= part.ok;
     entries.push([name, part.value]);
@@ -191,7 +192,7 @@ function readComponent(
     }, ok: true };
   }
 
-  const read = readFields(props, spec, `${path}.props`, walk);
+  const read = readFields(props, spec, `${path}.props`, walk, true);
 
   return { value: {
     component,
@@ -220,6 +221,7 @@ function readKind(
   path: string,
   walk: Walk,
   accepts?: readonly string[],
+  drop = false,
 ): Part {
   if (kind === 'any')
     return { value: plain(value), ok: true };
@@ -237,37 +239,59 @@ function readKind(
 
   const list = /^list<(.+)>$/.exec(kind)?.[1];
 
-  if (list !== undefined) {
-    if (!isList(value))
-      return bad(walk, path, 'is not a list', value);
-
-    const parts = value.map((item, index) => readKind(item, list, `${path}[${index}]`, walk, accepts));
-
-    // A newer server may send a list entry this client cannot read: drop it, keep the rest.
-    const entry = walk.contract.shapes[list];
-
-    if (entry !== undefined && entry.values === undefined) {
-      return { value: parts.filter((part) => part.ok).map((part) => part.value), ok: true };
-    }
-
-    return { value: parts.map((part) => part.value), ok: parts.every((part) => part.ok) };
-  }
+  if (list !== undefined)
+    return readList(value, list, path, walk, accepts, drop);
 
   const map = /^map<(.+)>$/.exec(kind)?.[1];
 
-  if (map !== undefined) {
-    if (!isRecord(value))
-      return bad(walk, path, 'is not a map', value);
+  if (map !== undefined)
+    return readMap(value, map, path, walk, accepts, drop);
 
-    const parts = Object.entries(value).map(([name, item]) =>
-      [name, readKind(item, map, `${path}.${name}`, walk, accepts)] as const);
+  return readShape(value, kind, path, walk, drop);
+}
 
-    return {
-      value: Object.fromEntries(parts.map(([name, part]) => [name, part.value])),
-      ok: parts.every(([, part]) => part.ok),
-    };
-  }
+function readList(
+  value: RuneJson,
+  item: string,
+  path: string,
+  walk: Walk,
+  accepts: readonly string[] | undefined,
+  drop: boolean,
+): Part {
+  if (!isList(value))
+    return bad(walk, path, 'is not a list', value);
 
+  const parts = value.map((entry, index) => readKind(entry, item, `${path}[${index}]`, walk, accepts, drop));
+  const shape = walk.contract.shapes[item];
+
+  // A newer server may send a list entry this client cannot read: drop it, keep the rest.
+  if (drop && shape !== undefined && shape.values === undefined)
+    return { value: parts.filter((part) => part.ok).map((part) => part.value), ok: true };
+
+  return { value: parts.map((part) => part.value), ok: parts.every((part) => part.ok) };
+}
+
+function readMap(
+  value: RuneJson,
+  item: string,
+  path: string,
+  walk: Walk,
+  accepts: readonly string[] | undefined,
+  drop: boolean,
+) {
+  if (!isRecord(value))
+    return bad(walk, path, 'is not a map', value);
+
+  const parts = Object.entries(value).map(([name, entry]) =>
+    [name, readKind(entry, item, `${path}.${name}`, walk, accepts, drop)] as const);
+
+  return {
+    value: Object.fromEntries(parts.map(([name, part]) => [name, part.value])),
+    ok: parts.every(([, part]) => part.ok),
+  } as const satisfies Part;
+}
+
+function readShape(value: RuneJson, kind: string, path: string, walk: Walk, drop: boolean): Part {
   const shape = walk.contract.shapes[kind];
 
   if (shape === undefined)
@@ -279,7 +303,7 @@ function readKind(
       : { ...bad(walk, path, `is not one of ${shape.values.join(', ')}`, value), ok: true };
   }
 
-  return readFields(value, shape, path, walk);
+  return readFields(value, shape, path, walk, drop);
 }
 
 const isStringList = (value: unknown): value is readonly string[] =>

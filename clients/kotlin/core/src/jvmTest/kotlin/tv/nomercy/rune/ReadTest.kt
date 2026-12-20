@@ -250,7 +250,7 @@ class ReadTest {
     fun `readContract reads an enum shape of values and checks a field against it`() {
         val raw = readAnswerFile("rune-contract.json") as JsonObject
         val box = parseRune("""{"fields":{"kind":{"type":"Kind"}}}""")
-        val kind = parseRune("""{"values":["movie","tv"]}""")
+        val kind = parseRune("""{"values":["small","large"]}""")
         val withKind = readContract(
             JsonObject(
                 raw + mapOf(
@@ -261,10 +261,10 @@ class ReadTest {
         )
         fun slotWith(value: String) = slotOf(parseRune("""{"component":"Box","props":{"kind":"$value"}}"""))
 
-        assertEquals(emptyList(), readSlot(slotWith("movie"), withKind).problems)
+        assertEquals(emptyList(), readSlot(slotWith("small"), withKind).problems)
         assertEquals(
             listOf("$.components[0].props.kind"),
-            readSlot(slotWith("radio"), withKind).problems.map { it.path },
+            readSlot(slotWith("huge"), withKind).problems.map { it.path },
         )
     }
 
@@ -274,7 +274,7 @@ class ReadTest {
             """{"fields":{"kind":{"type":"Kind"},"kinds":{"type":"list<Kind>"},"options":{"type":"list<FieldOption>"},""" +
                 """"note":{"type":"string"},"need":{"type":"string","required":true}}}""",
         )
-        val kind = parseRune("""{"values":["movie","tv"]}""")
+        val kind = parseRune("""{"values":["small","large"]}""")
 
         return readContract(
             JsonObject(
@@ -296,11 +296,11 @@ class ReadTest {
 
     @Test
     fun `a newer server keeps an unknown enum word, reports it and stays usable`() {
-        val (paths, box) = readBox(""""kind":"radio","kinds":["tv","radio"]""")
+        val (paths, box) = readBox(""""kind":"huge","kinds":["large","huge"]""")
 
         assertEquals(listOf("$.components[0].props.kind", "$.components[0].props.kinds[1]"), paths)
         assertTrue(box.usable)
-        assertEquals(parseRune("""["tv","radio"]"""), box.props["kinds"])
+        assertEquals(parseRune("""["large","huge"]"""), box.props["kinds"])
     }
 
     @Test
@@ -319,6 +319,22 @@ class ReadTest {
         assertEquals(emptyList(), paths)
         assertTrue(box.usable)
         assertFalse(box.props.containsKey("note"))
+    }
+
+    @Test
+    fun `a page never loses a slot, whatever is wrong inside it`() {
+        val divider = """{"component":"ShopInput","props":{"title":"ok"}}"""
+        val second = """{"key":["b"],"link":"/b","components":[$divider]}"""
+
+        fun slots(first: String): List<String> {
+            val page = parseRune("""{"key":["p"],"slots":[{"key":["a"],"link":"/a",$first},$second]}""")
+
+            return readPage(page, contract).value.slots.map { "${it.link}(${it.components.size})" }
+        }
+
+        assertEquals(listOf("/a(2)", "/b(1)"), slots(""""components":[$divider,7]"""))
+        assertEquals(listOf("/a(1)", "/b(1)"), slots(""""plugin":5,"components":[$divider]"""))
+        assertEquals(listOf("/a(1)", "/b(1)"), slots(""""update":[{"when":"x"},{"when":5}],"components":[$divider]"""))
     }
 
     @Test

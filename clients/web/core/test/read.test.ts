@@ -250,14 +250,14 @@ describe('readContract', () => {
     const withKind = readContract({
       ...raw,
       components: { ...raw.components, Box: { fields: { kind: { type: 'Kind' } } } },
-      shapes: { ...raw.shapes, Kind: { values: ['movie', 'tv'] } },
+      shapes: { ...raw.shapes, Kind: { values: ['small', 'large'] } },
     });
     const slotWith = (kind: string): RuneJson => slotOf({ component: 'Box', props: { kind } });
     const problems = (kind: string): string[] =>
       readSlot(slotWith(kind), withKind).problems.map((problem) => problem.path);
 
-    expect(problems('movie')).toEqual([]);
-    expect(problems('radio')).toEqual(['$.components[0].props.kind']);
+    expect(problems('small')).toEqual([]);
+    expect(problems('huge')).toEqual(['$.components[0].props.kind']);
   });
 
   describe('a newer server', () => {
@@ -279,10 +279,11 @@ describe('readContract', () => {
           },
         },
       },
-      shapes: { ...raw.shapes, Kind: { values: ['movie', 'tv'] } },
+      shapes: { ...raw.shapes, Kind: { values: ['small', 'large'] } },
     });
     const boxOf = (props: Record<string, RuneJson>): RuneJson =>
       slotOf({ component: 'Box', props: { need: 'x', ...props } });
+
     const read = (props: Record<string, RuneJson>) => {
       const result = readSlot(boxOf(props), newer);
       const [component] = result.value.components;
@@ -295,11 +296,11 @@ describe('readContract', () => {
     };
 
     it('keeps an unknown enum word, reports it and stays usable', () => {
-      const result = read({ kind: 'radio', kinds: ['tv', 'radio'] });
+      const result = read({ kind: 'huge', kinds: ['large', 'huge'] });
 
       expect(result.paths).toEqual(['$.components[0].props.kind', '$.components[0].props.kinds[1]']);
       expect(result.usable).toBe(true);
-      expect(result.props).toMatchObject({ kind: 'radio', kinds: ['tv', 'radio'] });
+      expect(result.props).toMatchObject({ kind: 'huge', kinds: ['large', 'huge'] });
     });
 
     it('leaves a list entry that does not fit out and keeps the rest', () => {
@@ -311,11 +312,37 @@ describe('readContract', () => {
     });
 
     it('counts a null on a field that is not required as absent', () => {
-      const result = read({ note: null, options: [{ label: 'A', value: 'a', disabled: null }] });
+      const option = {
+        label: 'A',
+        value: 'a',
+        disabled: null,
+      };
+      const result = read({ note: null, options: [option] });
 
       expect(result.paths).toEqual([]);
       expect(result.usable).toBe(true);
       expect(result.props).not.toHaveProperty('note');
+    });
+
+    it('never drops a slot of a page, whatever is wrong inside it', () => {
+      const divider = { component: 'ShopInput', props: { title: 'ok' } };
+      const second = {
+        key: ['b'],
+        link: '/b',
+        components: [divider],
+      };
+      const firstOf = (extra: Record<string, RuneJson>): RuneJson => ({
+        key: ['a'],
+        link: '/a',
+        ...extra,
+      });
+      const linksAndCounts = (first: Record<string, RuneJson>): string[] =>
+        (readPage({ key: ['p'], slots: [firstOf(first), second] }, contract).value.slots)
+          .map((slot) => `${slot.link}(${slot.components.length})`);
+
+      expect(linksAndCounts({ components: [divider, 7] })).toEqual(['/a(2)', '/b(1)']);
+      expect(linksAndCounts({ plugin: 5, components: [divider] })).toEqual(['/a(1)', '/b(1)']);
+      expect(linksAndCounts({ update: [{ when: 'x' }, { when: 5 }], components: [divider] })).toEqual(['/a(1)', '/b(1)']);
     });
 
     it('stays strict on the component itself: a missing or null required prop is unusable', () => {
