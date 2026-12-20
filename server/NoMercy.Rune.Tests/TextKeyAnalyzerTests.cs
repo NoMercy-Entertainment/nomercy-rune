@@ -67,6 +67,37 @@ public sealed class TextKeyAnalyzerTests
         Assert.Empty(await ReportsOf(expression));
 
     [Fact]
+    public async Task Key_ForwardedFromAConstantExpectedParameter_IsNotReported() =>
+        Assert.Empty(
+            await RuneCompilation.AnalyzerReports(
+                """
+                public static class Shelf
+                {
+                    public static Text Make([System.Diagnostics.CodeAnalysis.ConstantExpected] string key) => new Text(key);
+                    public static Text Convert([System.Diagnostics.CodeAnalysis.ConstantExpected] string key) => key;
+                    public static Text Pick([System.Diagnostics.CodeAnalysis.ConstantExpected] string key, bool on) => on ? key : "Other";
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public async Task Key_FromAParameterWithoutConstantExpected_IsStillReported()
+    {
+        System.Collections.Immutable.ImmutableArray<Diagnostic> reports =
+            await RuneCompilation.AnalyzerReports(
+                """
+                public static class Shelf
+                {
+                    public static Text Make(string key) => new Text(key);
+                }
+                """
+            );
+
+        Assert.Equal("RUNE0010", Assert.Single(reports).Id);
+    }
+
+    [Fact]
     public async Task Key_PassedToAParameterOfTypeText_IsReportedAtTheCall()
     {
         System.Collections.Immutable.ImmutableArray<Diagnostic> reports =

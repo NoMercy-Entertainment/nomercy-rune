@@ -60,7 +60,21 @@ internal static class TextKeys
     }
 
     internal static bool IsConstantKey(IOperation part) =>
-        part.ConstantValue is { HasValue: true, Value: string };
+        part.ConstantValue is { HasValue: true, Value: string } || IsConstantExpected(part);
+
+    // A [ConstantExpected] parameter makes every caller pass a constant, so forwarding it is safe.
+    private static bool IsConstantExpected(IOperation part) =>
+        part is IParameterReferenceOperation reference
+        && reference
+            .Parameter.GetAttributes()
+            .Any(attribute =>
+                attribute.AttributeClass
+                    is {
+                        Name: "ConstantExpectedAttribute",
+                        ContainingNamespace:
+                        { Name: "CodeAnalysis", ContainingNamespace: { Name: "Diagnostics" } }
+                    }
+            );
 
     private static bool IsUntranslated(IObjectCreationOperation creation) =>
         ArgumentOf(creation, "Translate")?.Value.ConstantValue is { HasValue: true, Value: false };
