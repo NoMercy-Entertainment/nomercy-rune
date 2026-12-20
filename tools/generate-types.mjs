@@ -74,7 +74,12 @@ export function generateTypes(contract, contractName) {
 
     const body = [];
     for (const name of setShapes) {
-        body.push(`export interface ${name} {`, ...fieldsOf(contract.shapes[name], []), '}', '');
+        const shape = contract.shapes[name];
+        if (shape.values) {
+            body.push(`export type ${name} = ${shape.values.map(value => JSON.stringify(value)).join(' | ')};`, '');
+        } else {
+            body.push(`export interface ${name} {`, ...fieldsOf(shape, []), '}', '');
+        }
     }
     for (const name of components) {
         body.push(`export interface ${name}Props extends BaseProps {`, ...fieldsOf(contract.components[name], base), '}', '');

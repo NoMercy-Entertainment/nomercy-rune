@@ -93,6 +93,25 @@ function dataClass(name, spec, extend = '') {
     return lines;
 }
 
+// The Kotlin name of one enum value: "tv" -> Tv, "picture_in_picture" -> PictureInPicture.
+const entryName = value => value.split(/[^A-Za-z0-9]+/).filter(Boolean).map(word => word[0].toUpperCase() + word.slice(1)).join('');
+
+// A shape of { values } is an enum on the wire: one string, one entry each.
+function enumClass(name, spec) {
+    if (!spec.values.every(value => typeof value === 'string' && /^[A-Za-z]/.test(entryName(value)))) {
+        throw new Error(`${name} has values that are not words: give the enum a string converter`);
+    }
+    const lines = [`public enum class ${name}(public val wire: String) {`];
+    for (const value of spec.values) lines.push(`    ${entryName(value)}(${literal(value)}),`);
+    lines.push('    ;', '', '    public companion object {',
+        `        public fun fromJson(json: JsonElement?): ${name}? =`,
+        '            json.asString()?.let { text -> entries.firstOrNull { it.wire == text } }',
+        '    }', '}', '');
+    return lines;
+}
+
+const shapeClass = (name, spec) => (spec.values ? enumClass(name, spec) : dataClass(name, spec));
+
 function fieldSpecOf(field) {
     const parts = [literal(field.type)];
     if (field.required !== undefined) parts.push(`required = ${field.required}`);
@@ -166,7 +185,7 @@ export function generateSet(contract, contractName) {
     const setShapes = sorted(Object.keys(contract.shapes).filter(name => !engineShapes.includes(name)));
     const components = sorted(Object.keys(contract.components));
     const body = [];
-    for (const name of setShapes) body.push(...dataClass(name, contract.shapes[name]));
+    for (const name of setShapes) body.push(...shapeClass(name, contract.shapes[name]));
     for (const name of components) body.push(...dataClass(`${name}Props`, contract.components[name]));
     body.push('public sealed interface SetComponent {', '    public val component: String', '}', '');
     for (const name of components) {
