@@ -125,6 +125,8 @@ function check(value, kind, where, accepts) {
     } else if (kind.startsWith('map<')) {
         if (!isObject(value)) fail(where, 'is not a map');
         else for (const [name, item] of Object.entries(value)) check(item, kind.slice(4, -1), `${where}.${name}`, accepts);
+    } else if (kind in shapes && shapes[kind].values) {
+        if (!shapes[kind].values.includes(value)) fail(where, `is not one of ${shapes[kind].values.join(', ')}`);
     } else if (kind in shapes) {
         checkFields(value, shapes[kind].fields, where);
     } else {

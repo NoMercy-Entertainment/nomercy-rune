@@ -15,7 +15,8 @@ namespace NoMercy.Rune;
 
 /// <summary>The controller is a page. The route is also the key of the page.</summary>
 [AttributeUsage(AttributeTargets.Class)]
-public sealed class PageAttribute(string route) : RouteAttribute("api/v{version:apiVersion}/" + route)
+public sealed class PageAttribute(string route)
+    : RouteAttribute("api/v{version:apiVersion}/" + route)
 {
     /// <summary>The route as you wrote it: "home".</summary>
     public string Route => route;
@@ -28,6 +29,7 @@ public sealed class PageAttribute(string route) : RouteAttribute("api/v{version:
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = true)]
 public sealed class WordsAttribute(params string[] keys) : Attribute
 {
+    /// <summary>The translation keys this slot or component can send.</summary>
     public IReadOnlyList<string> Keys => keys;
 }
 
@@ -42,6 +44,7 @@ public sealed class InNavigationAttribute(string group, string icon) : Attribute
     /// <summary>The part of the navigation: the app names its groups in one list.</summary>
     public string Group => group;
 
+    /// <summary>The name of the icon of the entry.</summary>
     public string Icon => icon;
 
     /// <summary>The place inside the group. Low numbers first.</summary>
@@ -57,16 +60,21 @@ public sealed class InNavigationAttribute(string group, string icon) : Attribute
 public sealed class ShowWhenAttribute<TCondition> : Attribute, IShowWhen
     where TCondition : IPageCondition
 {
+    /// <summary>The class that decides whether the page is offered.</summary>
     public Type Condition => typeof(TCondition);
 }
 
+/// <summary>A label that names the condition class of a page.</summary>
 public interface IShowWhen
 {
+    /// <summary>The class that decides whether the page is offered.</summary>
     Type Condition { get; }
 }
 
+/// <summary>A condition that decides whether a page has something to show for this user.</summary>
 public interface IPageCondition
 {
+    /// <summary>True when the page has something to show.</summary>
     Task<bool> Holds();
 }
 
@@ -83,6 +91,7 @@ public interface IPageCondition
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class SlotAttribute(string? address = null) : Attribute
 {
+    /// <summary>The own part or the own full address of the slot, or null for the method name.</summary>
     public string? Address => address;
 }
 
@@ -103,13 +112,21 @@ public sealed class NotFoundWhenEmptyAttribute : Attribute;
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = true)]
 public sealed class ShowForAttribute : Attribute
 {
+    /// <summary>Only these screens get the slot.</summary>
+    /// <param name="screens">The screens that get the slot.</param>
     public ShowForAttribute(params Screen[] screens) => Screens = screens;
 
+    /// <summary>Only accounts with one of these permissions get the slot.</summary>
+    /// <param name="permissions">The permission names of the app.</param>
     public ShowForAttribute(params string[] permissions) => Permissions = permissions;
 
+    /// <summary>The screens that get the slot. Empty means every screen.</summary>
     public IReadOnlyList<Screen> Screens { get; } = [];
+
+    /// <summary>The permissions that get the slot. Empty means every account.</summary>
     public IReadOnlyList<string> Permissions { get; } = [];
 
+    /// <summary>True when this client may get the slot.</summary>
     public bool Fits(ClientInfo client) =>
         (Screens.Count == 0 || Screens.Contains(client.Device.Screen))
         && (Permissions.Count == 0 || Permissions.Any(client.Account.Can));
@@ -119,12 +136,15 @@ public sealed class ShowForAttribute : Attribute
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class WhenAttribute(params string[] values) : Attribute
 {
+    /// <summary>The route values the slot runs for.</summary>
     public IReadOnlyList<string> Values => values;
 
+    /// <summary>True when one value of the route is one of these.</summary>
     public bool Fits(IDictionary<string, object?> route) =>
         route.Values.OfType<string>().Any(value => values.Contains(value, StringComparer.Ordinal));
 }
 
+/// <summary>When a slot is replaced with a fresh one on its own.</summary>
 public enum When
 {
     /// <summary>Each time the user comes to the page, also when coming back to it.</summary>
@@ -143,28 +163,32 @@ public enum When
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public sealed class UpdateOnAttribute(When when, int intervalMs = 0) : Attribute, IUpdateRule
 {
+    /// <summary>The update rule the client reads.</summary>
     public UpdateRule Rule =>
         when switch
         {
             When.Interval => new() { When = "interval", IntervalMs = intervalMs },
-            _ => new() { When = "pageLoad" }
+            _ => new() { When = "pageLoad" },
         };
 }
 
 /// <summary>
 /// When this data changes, the slot is replaced with a fresh one.
 ///   [UpdateOn&lt;UserData&gt;]
-/// A write says which data it changed: return await Done&lt;UserData&gt;("Item removed");
+/// A write says which data it changed: return await Changed&lt;UserData&gt;("Item removed");
 /// The data class is the name. Nothing is typed twice.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public sealed class UpdateOnAttribute<TData> : Attribute, IUpdateRule
 {
+    /// <summary>The update rule the client reads.</summary>
     public UpdateRule Rule => new() { When = "changed", Data = typeof(TData).Name };
 }
 
+/// <summary>An attribute that gives a slot one update rule.</summary>
 public interface IUpdateRule
 {
+    /// <summary>The update rule the client reads.</summary>
     UpdateRule Rule { get; }
 }
 
@@ -172,4 +196,5 @@ public interface IUpdateRule
 /// The QUERY verb (RFC 10008): a read that carries a body. For search and filters.
 /// ASP.NET has no attribute for it yet. This one stands on the framework's own base class.
 /// </summary>
-public sealed class HttpQueryAttribute(string template = "") : HttpMethodAttribute([Microsoft.AspNetCore.Http.HttpMethods.Query], template);
+public sealed class HttpQueryAttribute(string template = "")
+    : HttpMethodAttribute([Microsoft.AspNetCore.Http.HttpMethods.Query], template);

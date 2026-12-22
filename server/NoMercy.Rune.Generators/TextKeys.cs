@@ -56,8 +56,61 @@ internal static class TextKeys
         };
     }
 
+    /// <summary>The part is a constant string here: its value is known, so the word table can hold it.</summary>
     internal static bool IsConstantKey(IOperation part) =>
         part.ConstantValue is { HasValue: true, Value: string };
+
+    /// <summary>The analyzer lets the part through: a constant, or an unchanged [ConstantExpected] parameter.</summary>
+    internal static bool IsAllowedKey(IOperation part) =>
+        IsConstantKey(part) || IsForwardedParameter(part);
+
+    // Every caller passes a constant (CA1857), so forwarding the parameter is safe while nothing changed it.
+    internal static bool IsForwardedParameter(IOperation part) =>
+        part is IParameterReferenceOperation reference
+        && IsConstantExpected(reference.Parameter)
+        && !IsChanged(reference);
+
+    internal static bool IsConstantExpected(IParameterSymbol parameter) =>
+        parameter
+            .GetAttributes()
+            .Any(attribute =>
+                attribute.AttributeClass
+                    is {
+                        Name: "ConstantExpectedAttribute",
+                        ContainingNamespace:
+                        { Name: "CodeAnalysis", ContainingNamespace: { Name: "Diagnostics" } }
+                    }
+            );
+
+    // Is the parameter assigned, passed by ref or out, or deconstructed into anywhere in its method?
+    private static bool IsChanged(IParameterReferenceOperation reference)
+    {
+        IOperation root = reference;
+        while (root.Parent is { } parent)
+            root = parent;
+
+        return root.DescendantsAndSelf()
+            .OfType<IParameterReferenceOperation>()
+            .Where(each =>
+                SymbolEqualityComparer.Default.Equals(each.Parameter, reference.Parameter)
+            )
+            .Any(IsTarget);
+    }
+
+    private static bool IsTarget(IParameterReferenceOperation use)
+    {
+        IOperation current = use;
+        while (current.Parent is ITupleOperation tuple)
+            current = tuple;
+
+        return current.Parent switch
+        {
+            IAssignmentOperation assignment => assignment.Target == current,
+            IIncrementOrDecrementOperation => true,
+            IArgumentOperation { Parameter.RefKind: RefKind.Ref or RefKind.Out } => true,
+            _ => false,
+        };
+    }
 
     private static bool IsUntranslated(IObjectCreationOperation creation) =>
         ArgumentOf(creation, "Translate")?.Value.ConstantValue is { HasValue: true, Value: false };

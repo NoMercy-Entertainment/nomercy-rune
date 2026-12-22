@@ -17,6 +17,8 @@ export interface FieldSpec {
 
 export interface ShapeSpec {
   readonly fields: Readonly<Record<string, FieldSpec>>;
+  // An enum: the words the wire holds. It has no fields.
+  readonly values?: readonly string[];
 }
 
 export interface Contract {
@@ -78,7 +80,12 @@ function readField(value: RuneJson | undefined, path: string) {
 }
 
 function readShape(shape: RuneJson | undefined, path: string) {
-  const fields = readRecord(readRecord(shape, path).fields, `${path}.fields`);
+  const record = readRecord(shape, path);
+
+  if (record.values !== undefined)
+    return { fields: {}, values: readNames(record.values, `${path}.values`) } as const satisfies ShapeSpec;
+
+  const fields = readRecord(record.fields, `${path}.fields`);
   const specs = Object.entries(fields).map(([field, spec]) =>
     [field, readField(spec, `${path}.fields.${field}`)]);
 

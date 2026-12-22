@@ -99,9 +99,17 @@ describe('an event of a component with a key in its on map', () => {
   it('an event with no key in the on map does nothing', async () => {
     const page = await mountTable();
 
+    // Events run in order: when the later press has sent its request, the earlier one has sent all it will send.
     await userEvent.click(document.getElementById('sort')!);
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await userEvent.click(document.getElementById('move')!);
+    await vi.waitFor(() => expect(page.bodies).toHaveLength(1));
 
-    expect(page.requests).toEqual([]);
+    expect(page.requests).toHaveLength(1);
+
+    expect(page.bodies).toEqual([{
+      rowId: ROW,
+      action: 'move',
+      value: '2',
+    }]);
   });
 });

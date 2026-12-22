@@ -22,7 +22,9 @@ public interface IPageWords
 [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]
 public sealed class PageWordTableAttribute(string page, Type table) : Attribute
 {
+    /// <summary>The full name of the page class.</summary>
     public string Page => page;
 
+    /// <summary>The generated class that holds the words of the page.</summary>
     public Type Table => table;
 }

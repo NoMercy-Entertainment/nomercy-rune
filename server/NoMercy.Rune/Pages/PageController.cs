@@ -124,8 +124,8 @@ public abstract class ComponentPage
 }
 
 /// <summary>
-/// Tells the other devices what happened to the data.
-/// The app plugs its event bus and its socket in here.
+/// Tells other devices what happened to the data. The app plugs its event bus and its socket in here.
+/// Rune calls ToUser after a write, for the user who made it. ToEveryone is for the app to call.
 /// </summary>
 public interface IChangePublisher
 {

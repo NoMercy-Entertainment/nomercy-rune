@@ -7,7 +7,7 @@ Every client reads that list and draws it.
 A page is one C# file. You write which parts the page has and where the data comes from.
 Rune does the rest: the addresses, the ids, the updates, and the contract with the clients.
 
-Status: in development. Nothing is published yet.
+Status: 0.x, published on nuget.org as [NoMercy.Rune](https://www.nuget.org/packages/NoMercy.Rune).
 
 ## Install
 

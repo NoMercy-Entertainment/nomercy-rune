@@ -21,8 +21,10 @@ public sealed record PageAnswer
     /// <summary>The key of the page: ["home"].</summary>
     public required string[] Key { get; init; }
 
+    /// <summary>The title of the page.</summary>
     public Text? Title { get; init; }
 
+    /// <summary>The slots of the page, top to bottom.</summary>
     public required IReadOnlyList<PageSlot> Slots { get; init; }
 }
 
@@ -118,6 +120,7 @@ public sealed record MediaSource(string Provider, string Key);
 /// <summary>The answer of a write that worked (POST, PUT, PATCH, DELETE). A write that failed answers with a Problem.</summary>
 public sealed record WriteAnswer
 {
+    /// <summary>The result of the write. It is "ok" when the write worked.</summary>
     public string Status { get; init; } = "ok";
 
     /// <summary>What the client shows the user.</summary>
@@ -141,6 +144,7 @@ public sealed record WriteAnswer
 /// </summary>
 public sealed record Change
 {
+    /// <summary>The things that are gone, each with the data it was part of.</summary>
     public IReadOnlyList<Removed>? Removed { get; init; }
 
     /// <summary>The things that changed: ["book/42"]. The same value a component has in "shows".</summary>

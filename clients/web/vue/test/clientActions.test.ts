@@ -68,8 +68,7 @@ describe('the browser share', () => {
 
       expect(host.share).toBeUndefined();
       expect(host.copy).toBeUndefined();
-    }
-    finally {
+    } finally {
       vi.unstubAllGlobals();
     }
   });

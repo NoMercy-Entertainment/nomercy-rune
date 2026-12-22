@@ -11,6 +11,7 @@ package tv.nomercy.rune
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonArray
@@ -244,6 +245,104 @@ class ReadTest {
     private fun contractWith(type: String) = parseRune(
         minimalContract.replace("%COMPONENTS%", """{"Box":{"fields":{"title":{"type":"$type"}}}}"""),
     )
+
+    @Test
+    fun `readContract reads an enum shape of values and checks a field against it`() {
+        val raw = readAnswerFile("rune-contract.json") as JsonObject
+        val box = parseRune("""{"fields":{"kind":{"type":"Kind"}}}""")
+        val kind = parseRune("""{"values":["small","large"]}""")
+        val withKind = readContract(
+            JsonObject(
+                raw + mapOf(
+                    "components" to JsonObject(raw["components"] as JsonObject + ("Box" to box)),
+                    "shapes" to JsonObject(raw["shapes"] as JsonObject + ("Kind" to kind)),
+                ),
+            ),
+        )
+        fun slotWith(value: String) = slotOf(parseRune("""{"component":"Box","props":{"kind":"$value"}}"""))
+
+        assertEquals(emptyList(), readSlot(slotWith("small"), withKind).problems)
+        assertEquals(
+            listOf("$.components[0].props.kind"),
+            readSlot(slotWith("huge"), withKind).problems.map { it.path },
+        )
+    }
+
+    private fun newerContract(): Contract {
+        val raw = readAnswerFile("rune-contract.json") as JsonObject
+        val box = parseRune(
+            """{"fields":{"kind":{"type":"Kind"},"kinds":{"type":"list<Kind>"},"options":{"type":"list<FieldOption>"},""" +
+                """"note":{"type":"string"},"need":{"type":"string","required":true}}}""",
+        )
+        val kind = parseRune("""{"values":["small","large"]}""")
+
+        return readContract(
+            JsonObject(
+                raw + mapOf(
+                    "components" to JsonObject(raw["components"] as JsonObject + ("Box" to box)),
+                    "shapes" to JsonObject(raw["shapes"] as JsonObject + ("Kind" to kind)),
+                ),
+            ),
+        )
+    }
+
+    private fun readBox(propsJson: String, withNeed: Boolean = true): Pair<List<String>, ReadComponent.Known> {
+        val need = if (withNeed) """"need":"x",""" else ""
+        val component = parseRune("""{"component":"Box","props":{$need$propsJson}}""")
+        val result = readSlot(slotOf(component), newerContract())
+
+        return result.problems.map { it.path } to (result.value.components.single() as ReadComponent.Known)
+    }
+
+    @Test
+    fun `a newer server keeps an unknown enum word, reports it and stays usable`() {
+        val (paths, box) = readBox(""""kind":"huge","kinds":["large","huge"]""")
+
+        assertEquals(listOf("$.components[0].props.kind", "$.components[0].props.kinds[1]"), paths)
+        assertTrue(box.usable)
+        assertEquals(parseRune("""["large","huge"]"""), box.props["kinds"])
+    }
+
+    @Test
+    fun `a newer server leaves a list entry that does not fit out and keeps the rest`() {
+        val (paths, box) = readBox(""""options":[{"label":"A","value":"a"},{"label":"B"},7,{"label":"C","value":"c"}]""")
+
+        assertEquals(listOf("$.components[0].props.options[1].value", "$.components[0].props.options[2]"), paths)
+        assertTrue(box.usable)
+        assertEquals(parseRune("""[{"label":"A","value":"a"},{"label":"C","value":"c"}]"""), box.props["options"])
+    }
+
+    @Test
+    fun `a null on a field that is not required counts as absent`() {
+        val (paths, box) = readBox(""""note":null,"options":[{"label":"A","value":"a","disabled":null}]""")
+
+        assertEquals(emptyList(), paths)
+        assertTrue(box.usable)
+        assertFalse(box.props.containsKey("note"))
+    }
+
+    @Test
+    fun `a page never loses a slot, whatever is wrong inside it`() {
+        val divider = """{"component":"ShopInput","props":{"title":"ok"}}"""
+        val second = """{"key":["b"],"link":"/b","components":[$divider]}"""
+
+        fun slots(first: String): List<String> {
+            val page = parseRune("""{"key":["p"],"slots":[{"key":["a"],"link":"/a",$first},$second]}""")
+
+            return readPage(page, contract).value.slots.map { "${it.link}(${it.components.size})" }
+        }
+
+        assertEquals(listOf("/a(2)", "/b(1)"), slots(""""components":[$divider,7]"""))
+        assertEquals(listOf("/a(1)", "/b(1)"), slots(""""plugin":5,"components":[$divider]"""))
+        assertEquals(listOf("/a(1)", "/b(1)"), slots(""""update":[{"when":"x"},{"when":5}],"components":[$divider]"""))
+    }
+
+    @Test
+    fun `a missing or null required prop still makes the component unusable`() {
+        assertFalse(readBox("", withNeed = false).second.usable)
+        assertFalse(readBox(""""need":null""", withNeed = false).second.usable)
+        assertFalse(readBox(""""note":5""").second.usable)
+    }
 
     @Test
     fun `readContract reads the reference contract file`() {

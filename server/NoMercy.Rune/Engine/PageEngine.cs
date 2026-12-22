@@ -30,6 +30,9 @@ namespace NoMercy.Rune.Engine;
 /// <summary>One line in the server startup turns the system on.</summary>
 public static class ComponentsSetup
 {
+    /// <summary>Adds Rune to the app: the client info, the page renderer and the page conventions.</summary>
+    /// <param name="mvc">The MVC builder of the app.</param>
+    /// <param name="configure">Changes the options of Rune.</param>
     public static IMvcBuilder AddRune(this IMvcBuilder mvc, Action<RuneOptions>? configure = null)
     {
         RuneOptions rune = new();
@@ -71,8 +74,18 @@ internal sealed class PageConvention(RuneOptions options) : IControllerModelConv
         bool isPage = controller.Attributes.OfType<PageAttribute>().Any();
 
         // The page of all slots and its words are only for a [Page] that does not write that action itself.
-        ActionModel? whole = Given(controller: controller, name: nameof(PageController.WholePage), isPage: isPage, sameKind: PageRenderer.ReturnsPage);
-        ActionModel? words = Given(controller: controller, name: nameof(PageController.Translations), isPage: isPage, sameKind: method => method.Name == nameof(PageController.Translations));
+        ActionModel? whole = Given(
+            controller: controller,
+            name: nameof(PageController.WholePage),
+            isPage: isPage,
+            sameKind: PageRenderer.ReturnsPage
+        );
+        ActionModel? words = Given(
+            controller: controller,
+            name: nameof(PageController.Translations),
+            isPage: isPage,
+            sameKind: method => method.Name == nameof(PageController.Translations)
+        );
 
         if (!isPage)
             return;
@@ -89,13 +102,23 @@ internal sealed class PageConvention(RuneOptions options) : IControllerModelConv
 
     // The action the library gives every page under this name. Gone (null) when the class is no page,
     // or when it writes an action of that kind itself.
-    private static ActionModel? Given(ControllerModel controller, string name, bool isPage, Func<MethodInfo, bool> sameKind)
+    private static ActionModel? Given(
+        ControllerModel controller,
+        string name,
+        bool isPage,
+        Func<MethodInfo, bool> sameKind
+    )
     {
-        ActionModel? given = controller.Actions.FirstOrDefault(action => action.ActionMethod.DeclaringType == typeof(PageController) && action.ActionMethod.Name == name);
+        ActionModel? given = controller.Actions.FirstOrDefault(action =>
+            action.ActionMethod.DeclaringType == typeof(PageController)
+            && action.ActionMethod.Name == name
+        );
         if (given is null)
             return null;
 
-        bool written = controller.Actions.Any(action => action != given && sameKind(action.ActionMethod));
+        bool written = controller.Actions.Any(action =>
+            action != given && sameKind(action.ActionMethod)
+        );
         if (isPage && !written)
             return given;
 
@@ -106,7 +129,11 @@ internal sealed class PageConvention(RuneOptions options) : IControllerModelConv
     // An action the library gives takes what the slots take (an id, "after"): MVC binds each by name, and describes it.
     private static void TakeSlotParameters(ControllerModel controller, ActionModel given)
     {
-        foreach (ParameterModel wanted in controller.Actions.Where(action => PageRenderer.IsSlot(action.ActionMethod)).SelectMany(action => action.Parameters))
+        foreach (
+            ParameterModel wanted in controller
+                .Actions.Where(action => PageRenderer.IsSlot(action.ActionMethod))
+                .SelectMany(action => action.Parameters)
+        )
         {
             if (given.Parameters.All(parameter => parameter.ParameterName != wanted.ParameterName))
                 given.Parameters.Add(new(wanted) { Action = given });
@@ -126,20 +153,30 @@ internal sealed class PageConvention(RuneOptions options) : IControllerModelConv
             string route = own switch
             {
                 not null when own.StartsWith('/') => "/api/v{version:apiVersion}" + own,
-                _ => own ?? action.ActionName
+                _ => own ?? action.ActionName,
             };
 
             if (!options.DescribeSlots)
                 action.ApiExplorer.IsVisible = false;
 
             // For the API description (Swagger): a slot method returns a component, the answer is a slot.
-            action.Filters.Add(new ProducesResponseTypeAttribute(typeof(PageSlot), StatusCodes.Status200OK));
+            action.Filters.Add(
+                new ProducesResponseTypeAttribute(typeof(PageSlot), StatusCodes.Status200OK)
+            );
             action.Filters.Add(new ProducesResponseTypeAttribute(StatusCodes.Status204NoContent));
-            action.Filters.Add(new ProducesResponseTypeAttribute(typeof(Problem), StatusCodes.Status404NotFound));
+            action.Filters.Add(
+                new ProducesResponseTypeAttribute(typeof(Problem), StatusCodes.Status404NotFound)
+            );
 
             // A slot is asked with GET. A slot that takes a body (a search, a filter) is also asked with QUERY.
-            bool takesBody = action.Parameters.Any(parameter => parameter.Attributes.OfType<FromBodyAttribute>().Any());
-            string[] verbs = takesBody switch { true => [HttpMethods.Get, HttpMethods.Query], false => [HttpMethods.Get] };
+            bool takesBody = action.Parameters.Any(parameter =>
+                parameter.Attributes.OfType<FromBodyAttribute>().Any()
+            );
+            string[] verbs = takesBody switch
+            {
+                true => [HttpMethods.Get, HttpMethods.Query],
+                false => [HttpMethods.Get],
+            };
 
             action.Selectors.Clear();
             action.Selectors.Add(
@@ -156,7 +193,10 @@ internal sealed class PageConvention(RuneOptions options) : IControllerModelConv
 /// <summary>Runs around every action of a page controller.</summary>
 internal sealed class PageFilter : IAsyncActionFilter
 {
-    public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+    public async Task OnActionExecutionAsync(
+        ActionExecutingContext context,
+        ActionExecutionDelegate next
+    )
     {
         // Keep the arguments of the action, so Page(...) can hand them to the slots.
         if (context.Controller is PageController page)
@@ -196,7 +236,11 @@ internal sealed class PageFilter : IAsyncActionFilter
 
     // By a screen or a route it is not for, the method is not processed: 204.
     // On a page about a thing that does not exist: 404, the same as the page itself.
-    private static async Task<IActionResult?> RefusalOf(ActionExecutingContext context, MethodInfo method, ClientInfo client)
+    private static async Task<IActionResult?> RefusalOf(
+        ActionExecutingContext context,
+        MethodInfo method,
+        ClientInfo client
+    )
     {
         if (!PageRenderer.Runs(method, client, context.RouteData.Values))
             return new NoContentResult();
@@ -207,12 +251,24 @@ internal sealed class PageFilter : IAsyncActionFilter
         return null;
     }
 
-    private static void AnswerAsSlot(ActionExecutedContext done, IDictionary<string, object?> arguments, MethodInfo method, string link, ClientInfo? client)
+    private static void AnswerAsSlot(
+        ActionExecutedContext done,
+        IDictionary<string, object?> arguments,
+        MethodInfo method,
+        string link,
+        ClientInfo? client
+    )
     {
         if (done.Result is not ObjectResult answer || answer.Value is PageSlot)
             return;
 
-        PageSlot slot = PageRenderer.ToSlot(result: answer.Value, link: link, method: method, body: PageRenderer.BodyOf(method, arguments), client: client);
+        PageSlot slot = PageRenderer.ToSlot(
+            result: answer.Value,
+            link: link,
+            method: method,
+            body: PageRenderer.BodyOf(method, arguments),
+            client: client
+        );
 
         // Nothing to show now: 204. The page that holds the slot keeps it, empty, for its next update.
         if (slot.Components.Count == 0)
@@ -224,17 +280,28 @@ internal sealed class PageFilter : IAsyncActionFilter
 
 internal sealed class PageNotFound : Exception;
 
+/// <summary>Builds the answer of a page or of one slot for the client that asks.</summary>
+/// <param name="client">The client that asks.</param>
 public sealed class PageRenderer(ClientInfo client)
 {
     /// <summary>The whole page: every slot, in the order given.</summary>
-    public Task<PageAnswer> Page(PageController page, Delegate[] slots, IDictionary<string, object?> arguments) =>
-        Page(page, [.. slots.Select(slot => (slot.Method, slot.Target))], arguments);
+    public Task<PageAnswer> Page(
+        PageController page,
+        Delegate[] slots,
+        IDictionary<string, object?> arguments
+    ) => Page(page, [.. slots.Select(slot => (slot.Method, slot.Target))], arguments);
 
     /// <summary>The whole page of a class without a page action: every slot, in file order.</summary>
-    public Task<PageAnswer> WholePage(PageController page, IDictionary<string, object?> arguments) =>
-        Page(page, [.. SlotsOf(page).Select(slot => (slot, (object?)page))], arguments);
+    public Task<PageAnswer> WholePage(
+        PageController page,
+        IDictionary<string, object?> arguments
+    ) => Page(page, [.. SlotsOf(page).Select(slot => (slot, (object?)page))], arguments);
 
-    private async Task<PageAnswer> Page(PageController page, (MethodInfo Method, object? Target)[] slots, IDictionary<string, object?> arguments)
+    private async Task<PageAnswer> Page(
+        PageController page,
+        (MethodInfo Method, object? Target)[] slots,
+        IDictionary<string, object?> arguments
+    )
     {
         // A slot address comes after the route of the controller: [Page("setup")] + [Slot("navigation/main")].
         string pageLink = LinkOf(page.HttpContext);
@@ -250,7 +317,13 @@ public sealed class PageRenderer(ClientInfo client)
                 continue;
 
             object? result = await Call(slot.Method, slot.Target, arguments);
-            PageSlot filled = ToSlot(result: result, link: LinkOf(controllerLink, slot.Method) + QueryOf(page.HttpContext), method: slot.Method, body: BodyOf(slot.Method, arguments), client: client);
+            PageSlot filled = ToSlot(
+                result: result,
+                link: LinkOf(controllerLink, slot.Method) + QueryOf(page.HttpContext),
+                method: slot.Method,
+                body: BodyOf(slot.Method, arguments),
+                client: client
+            );
 
             // The slot the page is about has nothing: the page does not exist. Stop here.
             if (IsMissing(filled, slot.Method))
@@ -260,17 +333,30 @@ public sealed class PageRenderer(ClientInfo client)
         }
 
         // A page about one thing (a route with an id) where no slot found anything: that thing does not exist.
-        if (IsAboutOneThing(page) && answer.Count > 0 && answer.All(slot => slot.Components.Count == 0))
+        if (
+            IsAboutOneThing(page)
+            && answer.Count > 0
+            && answer.All(slot => slot.Components.Count == 0)
+        )
             throw new PageNotFound();
 
-        return new() { Key = KeyOf(pageLink), Title = TitleOf(page), Slots = answer };
+        return new()
+        {
+            Key = KeyOf(pageLink),
+            Title = TitleOf(page),
+            Slots = answer,
+        };
     }
 
     /// <summary>The words of a page: every [Words] mark, and every text of the slots as built for this request.</summary>
-    public async Task<Translations> Translations(PageController page, IDictionary<string, object?> arguments)
+    public async Task<Translations> Translations(
+        PageController page,
+        IDictionary<string, object?> arguments
+    )
     {
         // A page built with the generator has its words in a table: no slot is built.
-        IReadOnlyList<string> keys = PageWords.Declared(page.GetType()) ?? await WordsOfBuiltSlots(page, arguments);
+        IReadOnlyList<string> keys = PageWords.Declared(page.GetType())
+            ?? await WordsOfBuiltSlots(page, arguments);
 
         IPageTexts? texts = page.HttpContext.RequestServices.GetService<IPageTexts>();
         Dictionary<string, string> found = [];
@@ -285,14 +371,19 @@ public sealed class PageRenderer(ClientInfo client)
     }
 
     // The way for a page without a table (built against an older Rune): build each slot and read its words.
-    private async Task<IReadOnlyList<string>> WordsOfBuiltSlots(PageController page, IDictionary<string, object?> arguments)
+    private async Task<IReadOnlyList<string>> WordsOfBuiltSlots(
+        PageController page,
+        IDictionary<string, object?> arguments
+    )
     {
         List<string> keys = [];
 
         foreach (MethodInfo slot in SlotsOf(page))
         {
             // The marks count for every screen: the app asks once, and a slot can load again later.
-            keys.AddRange(slot.GetCustomAttributes<WordsAttribute>().SelectMany(words => words.Keys));
+            keys.AddRange(
+                slot.GetCustomAttributes<WordsAttribute>().SelectMany(words => words.Keys)
+            );
             keys.AddRange(PageWords.OfType(PageWords.ComponentOf(slot.ReturnType)));
 
             if (!Runs(slot, client, page.RouteData.Values))
@@ -301,7 +392,12 @@ public sealed class PageRenderer(ClientInfo client)
             try
             {
                 object? result = await Call(slot, page, arguments);
-                PageSlot built = ToSlot(result: result, link: string.Empty, method: slot, client: client);
+                PageSlot built = ToSlot(
+                    result: result,
+                    link: string.Empty,
+                    method: slot,
+                    client: client
+                );
                 keys.AddRange(built.Components.SelectMany(PageWords.In));
             }
             catch (Exception)
@@ -318,60 +414,126 @@ public sealed class PageRenderer(ClientInfo client)
     // /api/v1/search/Results?query=game -> /search/Results?query=game
     // What the user asked for is part of the address. "after" is not: it only names a part of the same list.
     internal static string LinkOf(HttpContext http) =>
-        "/" + string.Join('/', http.Request.Path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries).Skip(2)) + QueryOf(http);
+        "/"
+        + string.Join(
+            '/',
+            http.Request.Path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries).Skip(2)
+        )
+        + QueryOf(http);
 
     internal static string QueryOf(HttpContext http)
     {
-        HashSet<string> notAddress = ["after", .. http.RequestServices.GetServices<IOldClientDevice>().SelectMany(reader => reader.QueryKeys)];
+        HashSet<string> notAddress =
+        [
+            "after",
+            .. http
+                .RequestServices.GetServices<IOldClientDevice>()
+                .SelectMany(reader => reader.QueryKeys),
+        ];
         IEnumerable<string> asked = http
             .Request.Query.Where(pair => !notAddress.Contains(pair.Key))
             .OrderBy(pair => pair.Key, StringComparer.Ordinal)
-            .Select(pair => $"{Uri.EscapeDataString(pair.Key)}={Uri.EscapeDataString(pair.Value.ToString())}");
+            .Select(pair =>
+                $"{Uri.EscapeDataString(pair.Key)}={Uri.EscapeDataString(pair.Value.ToString())}"
+            );
 
-        return string.Join('&', asked) switch { { Length: > 0 } query => "?" + query, _ => string.Empty };
+        return string.Join('&', asked) switch
+        {
+            { Length: > 0 } query => "?" + query,
+            _ => string.Empty,
+        };
     }
 
     /// <summary>
     /// A page that a plugin gives: a ComponentPage with [Slot] methods, built with the same Component builders.
     /// Every slot is marked with the plugin. One slot name: only that slot, as when it is asked alone.
     /// </summary>
-    public async Task<PageAnswer> PluginPage(ComponentPage page, string plugin, Uri mount, HttpContext http)
+    public async Task<PageAnswer> PluginPage(
+        ComponentPage page,
+        string plugin,
+        Uri mount,
+        HttpContext http
+    )
     {
         page.AskedBy(client, mount);
-        string link = "/" + string.Join('/', http.Request.Path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries).Skip(2));
+        string link =
+            "/"
+            + string.Join(
+                '/',
+                http.Request.Path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries).Skip(2)
+            );
         List<PageSlot> slots = [];
 
         foreach (MethodInfo slot in SlotsOf(page))
         {
             if (IsForThisScreen(slot, client))
-                slots.Add(ToSlot(result: await Call(slot, page, NoArguments), link: LinkOf(link, slot), method: slot, client: client) with { Plugin = plugin });
+                slots.Add(
+                    ToSlot(
+                        result: await Call(slot, page, NoArguments),
+                        link: LinkOf(link, slot),
+                        method: slot,
+                        client: client
+                    ) with
+                    {
+                        Plugin = plugin,
+                    }
+                );
         }
 
-        return new() { Key = KeyOf(link), Title = page.GetType().GetCustomAttribute<PageAttribute>()?.Title switch { { } title => new Text(title), _ => null }, Slots = slots };
+        return new()
+        {
+            Key = KeyOf(link),
+            Title = page.GetType().GetCustomAttribute<PageAttribute>()?.Title switch
+            {
+                { } title => new Text(title),
+                _ => null,
+            },
+            Slots = slots,
+        };
     }
 
     /// <summary>One slot of a plugin page, asked alone. Null: the page has no slot with that name.</summary>
-    public async Task<PageSlot?> PluginSlot(ComponentPage page, string plugin, Uri mount, string name, HttpContext http)
+    public async Task<PageSlot?> PluginSlot(
+        ComponentPage page,
+        string plugin,
+        Uri mount,
+        string name,
+        HttpContext http
+    )
     {
         page.AskedBy(client, mount);
-        MethodInfo? slot = SlotsOf(page).FirstOrDefault(method => (method.GetCustomAttribute<SlotAttribute>()?.Address ?? method.Name) == name);
+        MethodInfo? slot = SlotsOf(page)
+            .FirstOrDefault(method =>
+                (method.GetCustomAttribute<SlotAttribute>()?.Address ?? method.Name) == name
+            );
         if (slot is null)
             return null;
 
-        string link = "/" + string.Join('/', http.Request.Path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries).Skip(2));
+        string link =
+            "/"
+            + string.Join(
+                '/',
+                http.Request.Path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries).Skip(2)
+            );
         object? result = null;
 
         if (IsForThisScreen(slot, client))
             result = await Call(slot, page, NoArguments);
 
-        return ToSlot(result: result, link: link, method: slot, client: client) with { Plugin = plugin };
+        return ToSlot(result: result, link: link, method: slot, client: client) with
+        {
+            Plugin = plugin,
+        };
     }
 
     private static readonly Dictionary<string, object?> NoArguments = [];
 
     // The slots of a plugin page, in the order they are written in the file.
     private static IEnumerable<MethodInfo> SlotsOf(object page) =>
-        page.GetType().GetMethods().Where(method => method.GetCustomAttribute<SlotAttribute>() is not null).OrderBy(method => method.MetadataToken);
+        page.GetType()
+            .GetMethods()
+            .Where(method => method.GetCustomAttribute<SlotAttribute>() is not null)
+            .OrderBy(method => method.MetadataToken);
 
     // The address of a slot: its own full address, or the page address plus its part.
     internal static string LinkOf(string pageLink, MethodInfo method)
@@ -381,27 +543,36 @@ public sealed class PageRenderer(ClientInfo client)
         return address switch
         {
             not null when address.StartsWith('/') => address,
-            _ => $"{pageLink}/{address ?? method.Name}"
+            _ => $"{pageLink}/{address ?? method.Name}",
         };
     }
 
     // /home/continue -> ["home", "continue"]
     // /search/Results?query=game -> ["search", "Results", "query=game"]
-    private static string[] KeyOf(string link) => link.Split(['/', '?', '&'], StringSplitOptions.RemoveEmptyEntries);
+    private static string[] KeyOf(string link) =>
+        link.Split(['/', '?', '&'], StringSplitOptions.RemoveEmptyEntries);
 
     internal static bool IsMissing(PageSlot slot, MethodInfo method) =>
-        slot.Components.Count == 0 && method.GetCustomAttribute<NotFoundWhenEmptyAttribute>() is not null;
+        slot.Components.Count == 0
+        && method.GetCustomAttribute<NotFoundWhenEmptyAttribute>() is not null;
 
     /// <summary>
     /// For a slot asked alone: does the thing the page is about exist?
     /// The library runs the page's [NotFoundWhenEmpty] slot first. Nothing in it: the whole page is 404.
     /// </summary>
-    internal static async Task<bool> PageIsMissing(object controller, MethodInfo asked, IDictionary<string, object?> arguments)
+    internal static async Task<bool> PageIsMissing(
+        object controller,
+        MethodInfo asked,
+        IDictionary<string, object?> arguments
+    )
     {
         IEnumerable<MethodInfo> subjects = controller
             .GetType()
             .GetMethods()
-            .Where(method => method != asked && method.GetCustomAttribute<NotFoundWhenEmptyAttribute>() is not null);
+            .Where(method =>
+                method != asked
+                && method.GetCustomAttribute<NotFoundWhenEmptyAttribute>() is not null
+            );
 
         foreach (MethodInfo subject in subjects)
         {
@@ -414,9 +585,11 @@ public sealed class PageRenderer(ClientInfo client)
     }
 
     /// <summary>The one answer for a thing that does not exist: 404.</summary>
-    internal static NotFoundObjectResult NotFound() => new(Problem.Plain(StatusCodes.Status404NotFound, "Not found"));
+    internal static NotFoundObjectResult NotFound() =>
+        new(Problem.Plain(StatusCodes.Status404NotFound, "Not found"));
 
-    internal static bool IsSlot(MethodInfo method) => method.GetCustomAttribute<SlotAttribute>() is not null;
+    internal static bool IsSlot(MethodInfo method) =>
+        method.GetCustomAttribute<SlotAttribute>() is not null;
 
     internal static bool ReturnsPage(MethodInfo method) =>
         method.ReturnType == typeof(PageAnswer) || method.ReturnType == typeof(Task<PageAnswer>);
@@ -425,14 +598,23 @@ public sealed class PageRenderer(ClientInfo client)
         method.GetCustomAttributes<ShowForAttribute>().All(showFor => showFor.Fits(client));
 
     // A slot runs for the screens of its [ShowFor] and the route values of its [When].
-    internal static bool Runs(MethodInfo method, ClientInfo client, IDictionary<string, object?> route) =>
-        IsForThisScreen(method, client) && method.GetCustomAttributes<WhenAttribute>().All(when => when.Fits(route));
+    internal static bool Runs(
+        MethodInfo method,
+        ClientInfo client,
+        IDictionary<string, object?> route
+    ) =>
+        IsForThisScreen(method, client)
+        && method.GetCustomAttributes<WhenAttribute>().All(when => when.Fits(route));
 
     private static bool IsAboutOneThing(PageController page) =>
         page.GetType().GetCustomAttribute<PageAttribute>()?.Route.Contains('{') ?? false;
 
     // Calls a slot method. A parameter gets the page action's argument of the same name (an id, a body).
-    private static async Task<object?> Call(MethodInfo slot, object? controller, IDictionary<string, object?> arguments)
+    private static async Task<object?> Call(
+        MethodInfo slot,
+        object? controller,
+        IDictionary<string, object?> arguments
+    )
     {
         object?[] values =
         [
@@ -453,7 +635,10 @@ public sealed class PageRenderer(ClientInfo client)
     // The body a slot was asked with: the value of its [FromBody] parameter. Null: it takes none, or got none.
     internal static object? BodyOf(MethodInfo slot, IDictionary<string, object?> arguments)
     {
-        ParameterInfo? fromBody = slot.GetParameters().FirstOrDefault(parameter => parameter.GetCustomAttribute<FromBodyAttribute>() is not null);
+        ParameterInfo? fromBody = slot.GetParameters()
+            .FirstOrDefault(parameter =>
+                parameter.GetCustomAttribute<FromBodyAttribute>() is not null
+            );
 
         if (fromBody is null)
             return null;
@@ -468,9 +653,18 @@ public sealed class PageRenderer(ClientInfo client)
         return value;
     }
 
-    internal static PageSlot ToSlot(object? result, string link, MethodInfo method, object? body = null, ClientInfo? client = null)
+    internal static PageSlot ToSlot(
+        object? result,
+        string link,
+        MethodInfo method,
+        object? body = null,
+        ClientInfo? client = null
+    )
     {
-        List<UpdateRule> rules = [.. method.GetCustomAttributes().OfType<IUpdateRule>().Select(rule => rule.Rule)];
+        List<UpdateRule> rules =
+        [
+            .. method.GetCustomAttributes().OfType<IUpdateRule>().Select(rule => rule.Rule),
+        ];
 
         // Read the list once: a lazy list makes new components each time it is read.
         List<IComponent> made = result switch
@@ -486,20 +680,31 @@ public sealed class PageRenderer(ClientInfo client)
                 fits.For(client);
         }
 
-        List<ComponentData> components = [.. made.Select(component => component.Build()).OfType<ComponentData>()];
+        List<ComponentData> components =
+        [
+            .. made.Select(component => component.Build()).OfType<ComponentData>(),
+        ];
 
         // Every component gets its id: the slot address, then its place in the slot.
         ComponentIds.Assign(link, components);
 
         // A list with more to come gets the address of its next part: this slot, after its last item.
-        foreach (IHasNext list in components.Select(component => component.Props).OfType<IHasNext>())
+        foreach (
+            IHasNext list in components.Select(component => component.Props).OfType<IHasNext>()
+        )
         {
             if (list.After is not { } after)
                 continue;
 
-            char joiner = link.Contains('?') switch { true => '&', false => '?' };
+            char joiner = link.Contains('?') switch
+            {
+                true => '&',
+                false => '?',
+            };
 
-            list.SetNext(new($"{link}{joiner}after={Uri.EscapeDataString(after)}", UriKind.Relative));
+            list.SetNext(
+                new($"{link}{joiner}after={Uri.EscapeDataString(after)}", UriKind.Relative)
+            );
         }
 
         return new()
@@ -508,14 +713,14 @@ public sealed class PageRenderer(ClientInfo client)
             Key = body switch
             {
                 null => KeyOf(link),
-                _ => [.. KeyOf(link), RuneJson.Write(body)]
+                _ => [.. KeyOf(link), RuneJson.Write(body)],
             },
             Link = link,
             Body = body,
             Update = (rules.Count > 0) switch
             {
                 true => rules,
-                false => null
+                false => null,
             },
             Components = components,
         };
@@ -525,6 +730,6 @@ public sealed class PageRenderer(ClientInfo client)
         page.GetType().GetCustomAttribute<PageAttribute>()?.Title switch
         {
             { } title => new Text(title),
-            _ => null
+            _ => null,
         };
 }

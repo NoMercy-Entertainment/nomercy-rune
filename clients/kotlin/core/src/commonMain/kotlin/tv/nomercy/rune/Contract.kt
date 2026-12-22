@@ -19,7 +19,8 @@ public data class FieldSpec(
     val accepts: List<String>? = null,
 )
 
-public data class ShapeSpec(val fields: Map<String, FieldSpec>)
+// An enum shape has values (the wire strings) and no fields.
+public data class ShapeSpec(val fields: Map<String, FieldSpec>, val values: List<String>? = null)
 
 public data class BaseSpec(
     val props: Map<String, String>,
@@ -70,7 +71,11 @@ private fun readField(value: JsonElement?, path: String): FieldSpec {
 }
 
 private fun readShape(shape: JsonElement?, path: String): ShapeSpec {
-    val fields = readRecord(readRecord(shape, path)["fields"], "$path.fields")
+    val record = readRecord(shape, path)
+
+    if (record["values"] != null) return ShapeSpec(emptyMap(), readNames(record["values"], "$path.values"))
+
+    val fields = readRecord(record["fields"], "$path.fields")
 
     return ShapeSpec(fields.mapValues { (field, spec) -> readField(spec, "$path.fields.$field") })
 }

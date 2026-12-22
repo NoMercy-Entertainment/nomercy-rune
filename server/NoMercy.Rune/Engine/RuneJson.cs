@@ -19,8 +19,10 @@ namespace NoMercy.Rune.Engine;
 // The library does it itself, so every server and every plugin gets the same JSON,
 // whatever its own JSON settings are. Old endpoints are not touched: they keep their own names.
 
+/// <summary>The JSON settings of every answer: camelCase names, no null fields.</summary>
 public static class RuneJson
 {
+    /// <summary>The serializer settings that give every server and plugin the same JSON.</summary>
     public static readonly JsonSerializerSettings Settings = new()
     {
         ContractResolver = new DefaultContractResolver
@@ -33,6 +35,7 @@ public static class RuneJson
         NullValueHandling = NullValueHandling.Ignore,
     };
 
+    /// <summary>Writes an answer as JSON with the settings above.</summary>
     public static string Write(object answer) => JsonConvert.SerializeObject(answer, Settings);
 }
 
@@ -45,15 +48,22 @@ internal sealed class RuneJsonFilter : IResultFilter
         if (context.Result is ObjectResult { Value: Problem problem } failed)
             context.Result = new ContentResult
             {
-                Content = RuneJson.Write(problem with
-                {
-                    Instance = problem.Instance ?? context.HttpContext.Request.Path.Value,
-                    TraceId = problem.TraceId ?? context.HttpContext.TraceIdentifier,
-                }),
+                Content = RuneJson.Write(
+                    problem with
+                    {
+                        Instance = problem.Instance ?? context.HttpContext.Request.Path.Value,
+                        TraceId = problem.TraceId ?? context.HttpContext.TraceIdentifier,
+                    }
+                ),
                 ContentType = "application/problem+json",
                 StatusCode = failed.StatusCode ?? problem.Status,
             };
-        else if (context.Result is ObjectResult { Value: PageAnswer or PageSlot or WriteAnswer or Translations } answer)
+        else if (
+            context.Result is ObjectResult
+            {
+                Value: PageAnswer or PageSlot or WriteAnswer or Translations
+            } answer
+        )
             context.Result = new ContentResult
             {
                 Content = RuneJson.Write(answer.Value),
