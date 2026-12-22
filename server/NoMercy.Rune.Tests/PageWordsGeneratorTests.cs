@@ -43,10 +43,10 @@ public sealed class PageWordsGeneratorTests
     [Fact]
     public void Table_NewTextWithValues_HoldsTheKeyOnly() =>
         Assert.Equal(
-            ["{count} seasons"],
+            ["{count} items"],
             WordsOf(
                 """
-                [Slot] public Chip Seasons(int count) => new(new Text("{count} seasons", new { count }));
+                [Slot] public Chip Items(int count) => new(new Text("{count} items", new { count }));
                 """
             )
         );

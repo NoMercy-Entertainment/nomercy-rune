@@ -15,18 +15,18 @@ public sealed class PageLinkTests
     [Fact]
     public void Of_RouteValueWithARegexConstraint_ReadsTheValueByItsName()
     {
-        Dictionary<string, object?> requested = new() { ["kind"] = "tv", ["id"] = 42 };
+        Dictionary<string, object?> requested = new() { ["kind"] = "beta", ["id"] = 42 };
 
         Uri link = PageLink.Of(typeof(KindPage), requested);
 
-        Assert.Equal("/tv/42", link.OriginalString);
+        Assert.Equal("/beta/42", link.OriginalString);
     }
 
     [Fact]
     public void Of_IdsGivenInOrder_FillsTheConstrainedPart()
     {
-        Uri link = PageLink.Of<KindPage>("movie", 7);
+        Uri link = PageLink.Of<KindPage>("alpha", 7);
 
-        Assert.Equal("/movie/7", link.OriginalString);
+        Assert.Equal("/alpha/7", link.OriginalString);
     }
 }

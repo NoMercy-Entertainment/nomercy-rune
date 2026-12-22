@@ -22,9 +22,9 @@ import kotlinx.serialization.json.JsonElement
 
 private const val TILE = "/abilities/actions#TestTile:item/1"
 private val OPEN = """{"id":"open","title":"More info","action":{"kind":"navigate","target":"/abilities"}}"""
-private val COPY = """{"id":"copy","title":"Share","action":{"kind":"share","target":"https://example.com/movie/1"}}"""
+private val COPY = """{"id":"copy","title":"Share","action":{"kind":"share","target":"https://example.com/item/1"}}"""
 private val MORE = """{"id":"more","title":"More","action":{"kind":"menu","target":"","items":[$OPEN,$COPY]}}"""
-private val SHARE = """{"id":"share","title":"Share","action":{"kind":"share","target":"https://example.com/movie/1"}}"""
+private val SHARE = """{"id":"share","title":"Share","action":{"kind":"share","target":"https://example.com/item/1"}}"""
 
 private fun answerWith(vararg actions: String): JsonElement =
     pageOf(withProps(Slots.actions, TILE, mapOf("actions" to JsonArray(actions.map { jsonObject(it) }))))
@@ -81,7 +81,7 @@ class ClientActionsTest {
             waitUntil(5_000) { shared.isNotEmpty() }
         }
 
-        assertEquals(listOf("https://example.com/movie/1"), shared)
+        assertEquals(listOf("https://example.com/item/1"), shared)
     }
 
     @Test
@@ -98,7 +98,7 @@ class ClientActionsTest {
             waitUntil(5_000) { seen.isNotEmpty() }
         }
 
-        assertEquals(listOf("https://example.com/movie/1"), seen)
+        assertEquals(listOf("https://example.com/item/1"), seen)
         assertTrue(shared.isEmpty())
     }
 }

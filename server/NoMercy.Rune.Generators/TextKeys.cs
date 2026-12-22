@@ -15,11 +15,8 @@ namespace NoMercy.Rune.Generators;
 internal static class TextKeys
 {
     internal static bool IsText(ITypeSymbol? type) =>
-        type
-            is {
-                Name: "Text",
-                ContainingNamespace: { Name: "Rune", ContainingNamespace.Name: "NoMercy" }
-            };
+        type is { Name: "Text", ContainingNamespace: { } containing }
+        && containing.ToDisplayString() == "NoMercy.Rune";
 
     /// <summary>The expression a Text takes its key from: "Home" converted to Text, or the first argument of new Text(...).</summary>
     internal static IOperation? KeyOf(IOperation operation)

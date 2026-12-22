@@ -17,7 +17,7 @@ namespace NoMercy.Rune.Generators;
 public sealed class TextKeyAnalyzer : DiagnosticAnalyzer
 {
     private const string Help =
-        "A Text key must be a constant string. Put changing parts in the values: new Text(\"Season {n}\", new { n }).";
+        "A Text key must be a constant string. Put changing parts in the values: new Text(\"Step {n}\", new { n }).";
 
     private static readonly DiagnosticDescriptor KeyNotConstant = new(
         id: "RUNE0010",

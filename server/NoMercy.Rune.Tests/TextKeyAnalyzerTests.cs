@@ -14,7 +14,7 @@ namespace NoMercy.Rune.Tests;
 public sealed class TextKeyAnalyzerTests
 {
     private const string Message =
-        "A Text key must be a constant string. Put changing parts in the values: new Text(\"Season {n}\", new { n }).";
+        "A Text key must be a constant string. Put changing parts in the values: new Text(\"Step {n}\", new { n }).";
 
     private static Task<System.Collections.Immutable.ImmutableArray<Diagnostic>> ReportsOf(
         string expression
@@ -34,11 +34,11 @@ public sealed class TextKeyAnalyzerTests
         );
 
     [Theory]
-    [InlineData("$\"Season {n}\"")]
+    [InlineData("$\"Step {n}\"")]
     [InlineData("name")]
-    [InlineData("\"Season \" + n")]
+    [InlineData("\"Step \" + n")]
     [InlineData("on ? name : \"Other\"")]
-    [InlineData("new Text($\"Season {n}\")")]
+    [InlineData("new Text($\"Step {n}\")")]
     [InlineData("new Text(name)")]
     [InlineData("new Text(name, new { n })")]
     public async Task Key_NotAConstant_IsReportedAsRune0010(string expression)
@@ -56,12 +56,12 @@ public sealed class TextKeyAnalyzerTests
     [Theory]
     [InlineData("\"Plain key\"")]
     [InlineData("Fixed")]
-    [InlineData("\"Season \" + \"one\"")]
+    [InlineData("\"Step \" + \"one\"")]
     [InlineData("on ? \"Yes\" : \"No\"")]
-    [InlineData("new Text(\"Season {n}\", new { n })")]
+    [InlineData("new Text(\"Step {n}\", new { n })")]
     [InlineData("new Text(Fixed)")]
     [InlineData("Words.Verbatim(name)")]
-    [InlineData("Words.Verbatim($\"Season {n}\")")]
+    [InlineData("Words.Verbatim($\"Step {n}\")")]
     [InlineData("new Text(name, Translate: false)")]
     public async Task Key_ConstantOrVerbatim_IsNotReported(string expression) =>
         Assert.Empty(await ReportsOf(expression));
