@@ -128,6 +128,23 @@ class RealtimeTest {
     }
 
     @Test
+    fun `asks what it missed in a room the server put it in, without joining that room`() = runTest {
+        val realtime = Realtime(link, backgroundScope)
+        val seen = mutableListOf<Long?>()
+        realtime.on("room-a") { seen += it.version }
+        with(link) { goes(RealtimeState.Online) }
+        link.push(like(4))
+
+        with(link) { goes(RealtimeState.Reconnecting) }
+        link.answers[RealtimeMethod.Resync] = """[{"room":"room-a","reload":true}]"""
+        with(link) { goes(RealtimeState.Online) }
+        link.push(like(1))
+
+        assertEquals(listOf(RealtimeMethod.Resync to """{"room-a":4}"""), link.calls)
+        assertEquals(listOf<Long?>(4, 1), seen)
+    }
+
+    @Test
     fun `tells a room to load again when the server no longer has what it missed`() = runTest {
         val realtime = Realtime(link, backgroundScope)
         val reloaded = mutableListOf<String>()

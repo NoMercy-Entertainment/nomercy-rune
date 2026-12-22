@@ -148,6 +148,26 @@ describe('one realtime connection', () => {
     expect(seen.map((envelope) => envelope.version)).toEqual([4, 5, 6]);
   });
 
+  it('asks what it missed in a room the server put it in, without joining that room', async () => {
+    const fake = createFakeLink();
+    const realtime = createRealtime(fake.link);
+    const seen: Envelope[] = [];
+
+    realtime.on('room-a', (envelope) =>
+      seen.push(envelope));
+
+    await fake.goes('online');
+    fake.push(like(4));
+
+    await fake.goes('reconnecting');
+    fake.answer('Resync', JSON.stringify([{ room: 'room-a', reload: true }]));
+    await fake.goes('online');
+    fake.push(like(1));
+
+    expect(fake.calls).toEqual([{ method: 'Resync', argument: { 'room-a': 4 } }]);
+    expect(seen.map((envelope) => envelope.version)).toEqual([4, 1]);
+  });
+
   it('tells a room to load again when the server no longer has what it missed', async () => {
     const fake = createFakeLink();
     const realtime = createRealtime(fake.link);

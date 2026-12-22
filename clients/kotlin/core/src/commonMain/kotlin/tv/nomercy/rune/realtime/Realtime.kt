@@ -87,15 +87,13 @@ public class Realtime(private val link: RealtimeLink, private val scope: Corouti
     }
 
     // A reconnect gives a new connection without its rooms: join them all, then fetch what was missed.
+    // The server puts an app in some rooms itself, so what was missed goes by the rooms heard, not by the rooms joined.
     private suspend fun rejoin() {
-        if (rooms.isEmpty()) return
+        if (rooms.isNotEmpty()) link.invoke(RealtimeMethod.Join, roomsText(rooms))
+        if (versions.isEmpty()) return
 
-        link.invoke(RealtimeMethod.Join, roomsText(rooms))
-
-        val seen = rooms.mapNotNull { room -> versions[room]?.let { room to JsonPrimitive(it) } }.toMap()
-        if (seen.isEmpty()) return
-
-        val missed = link.invoke(RealtimeMethod.Resync, JsonObject(seen).toString())
+        val seen = JsonObject(versions.mapValues { (_, version) -> JsonPrimitive(version) })
+        val missed = link.invoke(RealtimeMethod.Resync, seen.toString())
 
         for (resync in readResync(missed)) {
             if (resync.reload) {

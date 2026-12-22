@@ -68,21 +68,15 @@ export function createRealtime(link: RealtimeLink) {
   }
 
   // SignalR gives a new connection on a reconnect and its rooms are gone: join them all, then fetch what was missed.
+  // The server puts an app in some rooms itself, so what was missed goes by the rooms heard, not by the rooms joined.
   async function rejoin(): Promise<void> {
-    if (rooms.size === 0) return;
+    if (rooms.size > 0) {
+      await link.invoke('Join', JSON.stringify([...rooms]));
+    }
 
-    await link.invoke('Join', JSON.stringify([...rooms]));
+    if (versions.size === 0) return;
 
-    const seen = Object.fromEntries([...rooms].flatMap((room) => {
-      const version = versions.get(room);
-
-      return version === undefined
-        ? []
-        : [[room, version]];
-    }));
-
-    if (Object.keys(seen).length === 0) return;
-
+    const seen = Object.fromEntries(versions);
     const missed = await link.invoke('Resync', JSON.stringify(seen));
 
     for (const resync of readResync(missed)) {
