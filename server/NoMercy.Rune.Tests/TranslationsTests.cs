@@ -123,7 +123,7 @@ public sealed class TranslationsTests
                 "From a helper",
                 "From a literal",
                 "Own title",
-                "{count} seasons",
+                "{count} items",
             ],
             PageWords.Declared(typeof(ShelfPage))
         );

@@ -24,9 +24,9 @@ import kotlinx.serialization.json.put
 
 private val contract = referenceContract()
 
-private val share = ActionData(kind = "share", target = "https://example.com/movie/1")
+private val share = ActionData(kind = "share", target = "https://example.com/item/1")
 private val play = ActionData(kind = "play", target = "", sources = listOf(MediaSource(provider = "youtube", key = "abc123")))
-private val navigate = ActionData(kind = "navigate", target = "/movie/1")
+private val navigate = ActionData(kind = "navigate", target = "/item/1")
 private val menu = ActionData(
     kind = "menu",
     target = "",
@@ -66,7 +66,7 @@ class ClientActionsTest {
         val tile = (readAnswerFile("shop.featured.json") as JsonObject)
         val text = tile.toString().replace(
             "\"actions\":[",
-            """"actions":[{"id":"share","action":{"kind":"share","target":"https://example.com/movie/1"}},""" +
+            """"actions":[{"id":"share","action":{"kind":"share","target":"https://example.com/item/1"}},""" +
                 """{"id":"more","action":{"kind":"menu","target":"","items":[{"id":"t","action":{"kind":"play","target":"","sources":[{"provider":"youtube","key":"abc123"}]}}]}},""",
         )
         val client = setup(

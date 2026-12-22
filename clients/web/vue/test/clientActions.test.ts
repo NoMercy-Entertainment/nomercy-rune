@@ -4,7 +4,7 @@ import { browserShareHost } from '../src/index.ts';
 import { mountPage, pageOf, settle, slots, unmountAll, withProps, type Json } from './support.ts';
 
 const TILE = '/abilities/actions#TestTile:item/1';
-const SHARE = { kind: 'share', target: 'https://example.com/movie/1' } as const satisfies Json;
+const SHARE = { kind: 'share', target: 'https://example.com/item/1' } as const satisfies Json;
 const OPEN = {
   id: 'open',
   title: 'More info',
@@ -44,9 +44,9 @@ describe('the browser share', () => {
     const share = vi.fn(async (_data: { url: string }) => undefined);
     const host = browserShareHost({ share });
 
-    await host.share?.('https://example.com/movie/1');
+    await host.share?.('https://example.com/item/1');
 
-    expect(share).toHaveBeenCalledWith({ url: 'https://example.com/movie/1' });
+    expect(share).toHaveBeenCalledWith({ url: 'https://example.com/item/1' });
   });
 
   it('copies to the clipboard when the browser has no native share', async () => {
@@ -55,9 +55,9 @@ describe('the browser share', () => {
 
     expect(host.share).toBeUndefined();
 
-    await host.copy?.('https://example.com/movie/1');
+    await host.copy?.('https://example.com/item/1');
 
-    expect(writeText).toHaveBeenCalledWith('https://example.com/movie/1');
+    expect(writeText).toHaveBeenCalledWith('https://example.com/item/1');
   });
 
   it('shares nothing and does not throw where there is no navigator, as in node or SSR', () => {

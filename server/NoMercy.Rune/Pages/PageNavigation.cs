@@ -64,7 +64,7 @@ public static class PageLink
         return new("/" + string.Join('/', parts), UriKind.Relative);
     }
 
-    // "{kind:regex(^(movie|tv)$)}" -> "kind": the route value has the name without its constraint.
+    // "{kind:regex(^(alpha|beta)$)}" -> "kind": the route value has the name without its constraint.
     private static string NameOf(string part) => part.Trim('{', '}').Split(':')[0];
 }
 
@@ -111,17 +111,24 @@ public sealed class PageNavigation(
 
         foreach (IShowWhen showWhen in page.GetCustomAttributes().OfType<IShowWhen>())
         {
-            IPageCondition condition = (IPageCondition)ActivatorUtilities.CreateInstance(services, showWhen.Condition);
+            IPageCondition condition = (IPageCondition)
+                ActivatorUtilities.CreateInstance(services, showWhen.Condition);
             if (!await condition.Holds())
                 return false;
         }
 
         // The same check ASP.NET does when the user opens the page.
-        AuthorizationPolicy? policy = await AuthorizationPolicy.CombineAsync(policies, page.GetCustomAttributes<AuthorizeAttribute>());
+        AuthorizationPolicy? policy = await AuthorizationPolicy.CombineAsync(
+            policies,
+            page.GetCustomAttributes<AuthorizeAttribute>()
+        );
         if (policy is null)
             return true;
 
-        AuthorizationResult allowed = await authorization.AuthorizeAsync(http.HttpContext!.User, policy);
+        AuthorizationResult allowed = await authorization.AuthorizeAsync(
+            http.HttpContext!.User,
+            policy
+        );
         return allowed.Succeeded;
     }
 

@@ -45,7 +45,7 @@ public sealed class ShelfPage : PageController
     public Badge Constant() => new(Shown);
 
     [Slot]
-    public Badge WithValues(int count) => new(new Text("{count} seasons", new { count }));
+    public Badge WithValues(int count) => new(new Text("{count} items", new { count }));
 
     [Slot]
     public Badge Helper() => BadgeTexts.Helped();
@@ -75,5 +75,5 @@ public sealed class BoomPage : PageController
 }
 
 /// <summary>A route value with a constraint: the link reads it by its name.</summary>
-[Page("{kind:regex(^(movie|tv)$)}/{id}")]
+[Page("{kind:regex(^(alpha|beta)$)}/{id}")]
 public sealed class KindPage : PageController;

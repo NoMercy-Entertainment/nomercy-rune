@@ -12,13 +12,13 @@ import { createFakeClock, createFakeServer } from './fake.ts';
 import { readAnswerFile, referenceContract } from './support.ts';
 
 // The three actions a client runs by itself: share, menu and play.
-const SHARE = { kind: 'share', target: 'https://example.com/movie/1' } as const satisfies ActionData;
+const SHARE = { kind: 'share', target: 'https://example.com/item/1' } as const satisfies ActionData;
 const PLAY = {
   kind: 'play',
   target: '',
   sources: [{ provider: 'youtube', key: 'abc123' }],
 } as const satisfies ActionData;
-const NAVIGATE = { kind: 'navigate', target: '/movie/1' } as const satisfies ActionData;
+const NAVIGATE = { kind: 'navigate', target: '/item/1' } as const satisfies ActionData;
 const MENU = {
   kind: 'menu',
   target: '',
@@ -121,7 +121,7 @@ describe('the share a client runs by default', () => {
 
     expect(client.canRun(SHARE)).toBe(true);
     expect((await client.run(SHARE)).status).toBe('ok');
-    expect(shared).toEqual(['https://example.com/movie/1']);
+    expect(shared).toEqual(['https://example.com/item/1']);
   });
 
   it('copies the url and tells the host when there is no native share', async () => {
@@ -139,7 +139,7 @@ describe('the share a client runs by default', () => {
     });
 
     expect((await client.run(SHARE)).status).toBe('ok');
-    expect(copied).toEqual(['https://example.com/movie/1']);
+    expect(copied).toEqual(['https://example.com/item/1']);
     expect(told).toEqual(['copied']);
   });
 
@@ -170,7 +170,7 @@ describe('the share a client runs by default', () => {
     });
 
     expect((await client.run(SHARE)).status).toBe('ok');
-    expect(copied).toEqual(['https://example.com/movie/1']);
+    expect(copied).toEqual(['https://example.com/item/1']);
   });
 
   it('hasAction tells a registered handler from none', () => {
@@ -193,6 +193,6 @@ describe('the share a client runs by default', () => {
 
     await client.run(SHARE);
 
-    expect(seen).toEqual(['https://example.com/movie/1']);
+    expect(seen).toEqual(['https://example.com/item/1']);
   });
 });

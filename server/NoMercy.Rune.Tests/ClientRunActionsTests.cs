@@ -19,10 +19,10 @@ public sealed class ClientRunActionsTests
     [Fact]
     public void Share_GivenAUrl_WritesKindShareWithTheUrlAsTarget()
     {
-        JObject wire = Wire(UiActions.Share("share", new Uri("https://example.com/movie/1")));
+        JObject wire = Wire(UiActions.Share("share", new Uri("https://example.com/item/1")));
 
         Assert.Equal("share", (string?)wire["action"]!["kind"]);
-        Assert.Equal("https://example.com/movie/1", (string?)wire["action"]!["target"]);
+        Assert.Equal("https://example.com/item/1", (string?)wire["action"]!["target"]);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class ClientRunActionsTests
     [Fact]
     public void Navigate_AfterTheNewKinds_KeepsItsShapeWithoutTheNewFields()
     {
-        JObject wire = Wire(UiActions.Navigate("go", new Uri("/movie/1", UriKind.Relative)));
+        JObject wire = Wire(UiActions.Navigate("go", new Uri("/item/1", UriKind.Relative)));
 
         Assert.Null(wire["action"]!["items"]);
         Assert.Null(wire["action"]!["sources"]);
