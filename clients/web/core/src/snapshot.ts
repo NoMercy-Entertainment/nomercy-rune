@@ -26,6 +26,8 @@ export type LoadState =
     readonly status: 'failed';
     // The title of the problem, or what the transport said.
     readonly message: string;
+    // What the server answered, as 404; left out when it gave no answer.
+    readonly httpStatus?: number;
     // The detail and the trace id of the problem: a view can show them to the user and to support.
     readonly detail?: string;
     readonly traceId?: string;
@@ -58,6 +60,9 @@ export const failedState = (
   status: 'failed',
   message,
   retry,
+  ...(problem === undefined
+    ? {}
+    : { httpStatus: problem.status }),
   ...(problem?.detail === undefined
     ? {}
     : { detail: problem.detail }),

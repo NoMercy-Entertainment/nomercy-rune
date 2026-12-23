@@ -154,6 +154,7 @@ class ProblemClientTest {
         assertEquals(saved(CONFLICT)["title"].asString(), state.message)
         assertEquals(saved(CONFLICT)["detail"].asString(), state.detail)
         assertEquals(saved(CONFLICT)["traceId"].asString(), state.traceId)
+        assertEquals(409, state.httpStatus)
     }
 
     @Test
@@ -172,6 +173,7 @@ class ProblemClientTest {
         assertEquals("Down for a moment", state.message)
         assertEquals("Try again soon", state.detail)
         assertEquals("trace-1", state.traceId)
+        assertEquals(503, state.httpStatus)
     }
 
     @Test

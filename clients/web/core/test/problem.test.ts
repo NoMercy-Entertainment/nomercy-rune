@@ -163,6 +163,7 @@ describe('the client reads the problem on every failed request', () => {
     expect(state).toMatchObject({
       status: 'failed',
       message: saved(CONFLICT).title,
+      httpStatus: 409,
       detail: saved(CONFLICT).detail,
       traceId: saved(CONFLICT).traceId,
     });
@@ -204,7 +205,11 @@ describe('the client reads the problem on every failed request', () => {
     server.serveJson('GET', '/a', 404, { title: 'Not Found' });
     await client.shown();
 
-    expect(client.store.getSnapshot().slots['/a']).toMatchObject({ status: 'failed', message: 'Not Found' });
+    expect(client.store.getSnapshot().slots['/a']).toMatchObject({
+      status: 'failed',
+      message: 'Not Found',
+      httpStatus: 404,
+    });
   });
 
   it('a failed write gives status failed and the problem, with the errors of the fields', async () => {

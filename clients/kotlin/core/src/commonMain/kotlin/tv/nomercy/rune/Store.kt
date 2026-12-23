@@ -17,14 +17,18 @@ public sealed interface LoadState {
     public data object Ready : LoadState
 
     // `message` is the title of the problem, or what the transport said. `detail` and `traceId` are the problem's:
-    // a view can show them to the user and to support.
+    // a view can show them to the user and to support. `httpStatus` is null when the server gave no answer.
     public data class Failed(
         val message: String,
         val retry: () -> Unit,
         val detail: String? = null,
         val traceId: String? = null,
+        val httpStatus: Int? = null,
     ) : LoadState
 }
+
+private fun failedState(message: String, retry: () -> Unit, problem: ProblemDetails?) =
+    LoadState.Failed(message, retry, problem?.detail, problem?.traceId, problem?.status)
 
 public data class PageSnapshot(
     // Of the page itself: a failed page keeps the old content in `page`.
@@ -196,15 +200,13 @@ public class PageStore internal constructor(private val contract: Contract) {
     }
 
     public fun markPageFailed(message: String, retry: () -> Unit, problem: ProblemDetails? = null) {
-        publish(state.value.copy(state = LoadState.Failed(message, retry, problem?.detail, problem?.traceId)))
+        publish(state.value.copy(state = failedState(message, retry, problem)))
     }
 
     public fun markSlotFailed(link: String, message: String, retry: () -> Unit, problem: ProblemDetails? = null) {
         val current = state.value
 
-        publish(
-            current.copy(slots = current.slots + (link to LoadState.Failed(message, retry, problem?.detail, problem?.traceId))),
-        )
+        publish(current.copy(slots = current.slots + (link to failedState(message, retry, problem))))
     }
 
     public fun addProblem(problem: ReadProblem) {

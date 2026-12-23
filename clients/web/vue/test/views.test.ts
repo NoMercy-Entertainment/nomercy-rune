@@ -141,8 +141,12 @@ describe('the page view', () => {
     const wrapper = mount(RunePage, {
       props: { link: '/abilities' },
       slots: {
-        failed: ({ message, retry }: { message: string; retry: () => void }) =>
-          h('button', { id: 'retry', onClick: retry }, message),
+        failed: ({ message, httpStatus, retry }: {
+          message: string;
+          httpStatus: number | undefined;
+          retry: () => void;
+        }) =>
+          h('button', { id: 'retry', onClick: retry }, `${message} (${httpStatus})`),
       },
       global: { plugins: [plugin] },
       attachTo: document.body,
@@ -150,7 +154,7 @@ describe('the page view', () => {
 
     await flushPromises();
 
-    expect(document.getElementById('retry')?.textContent).toBe('the server answered 503');
+    expect(document.getElementById('retry')?.textContent).toBe('the server answered 503 (503)');
 
     document.getElementById('retry')?.click();
     await flushPromises();

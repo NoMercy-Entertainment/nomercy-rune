@@ -90,7 +90,7 @@ A failed request (400 or more) has this body. A write that worked is `{ "status"
 - The server: `Problem.Plain(status, detail)` and `Problem.Invalid(detail, ProblemError.On(field, text))`. The library fills in `instance` and `traceId`.
 - `title` and `detail` are plain text in the language of the user. `errors` is the list of the spec, with a JSON Pointer into the body.
 - A client reads it with `readProblem` on every failed request, also a 5xx; the object form of `errors` (`{ "name": ["text"] }`) and an unknown extension are read too.
-- A body that is no problem details gives the problem `the server answered <status>`. A view of a failed page shows `message`, `detail` and `traceId`.
+- A body that is no problem details gives the problem `the server answered <status>`. A view of a failed page shows `message`, `detail` and `traceId`; `httpStatus` tells a missing page (404) from a broken one.
 
 ## The web client
 
