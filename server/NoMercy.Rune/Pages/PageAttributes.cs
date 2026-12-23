@@ -81,7 +81,8 @@ public interface IPageCondition
 /// <summary>
 /// The method fills one slot of the page: a place with its own address.
 /// The slot is always in the page, also when it has nothing to show. Then the client draws nothing for it.
-/// The order on the screen is the order in Page(...), in the Index method.
+/// The order on the screen is the order in Page(...), in the Index method. Without an Index method it is
+/// the order of the slots in the file, a base class before its page; Order moves a slot from there.
 ///
 /// The address, three ways:
 ///   [Slot]                       the page route plus the method name:  /home/ContinueWatching
@@ -93,6 +94,9 @@ public sealed class SlotAttribute(string? address = null) : Attribute
 {
     /// <summary>The own part or the own full address of the slot, or null for the method name.</summary>
     public string? Address => address;
+
+    /// <summary>The place on the page. Low numbers first; slots with the same number keep the file's order.</summary>
+    public int Order { get; init; }
 }
 
 /// <summary>

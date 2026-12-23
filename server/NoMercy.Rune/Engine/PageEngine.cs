@@ -528,12 +528,13 @@ public sealed class PageRenderer(ClientInfo client)
 
     private static readonly Dictionary<string, object?> NoArguments = [];
 
-    // The slots of a plugin page, in the order they are written in the file.
+    // The slots of a page by their Order, then as they are written in the file.
     private static IEnumerable<MethodInfo> SlotsOf(object page) =>
         page.GetType()
             .GetMethods()
-            .Where(method => method.GetCustomAttribute<SlotAttribute>() is not null)
-            .OrderBy(method => method.MetadataToken);
+            .Where(IsSlot)
+            .OrderBy(method => method.GetCustomAttribute<SlotAttribute>()?.Order ?? 0)
+            .ThenBy(method => method.MetadataToken);
 
     // The address of a slot: its own full address, or the page address plus its part.
     internal static string LinkOf(string pageLink, MethodInfo method)
