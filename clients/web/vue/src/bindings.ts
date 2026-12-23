@@ -1237,11 +1237,12 @@ export function useActionMenu() {
     menu.focusFirst();
   });
 
+  // At once: an item that is a menu closes this list before its own list is asked for.
   watch(menu.open, (isOpen) => {
     if (!isOpen) {
       request.value = undefined;
     }
-  });
+  }, { flush: 'sync' });
 
   return menu;
 }

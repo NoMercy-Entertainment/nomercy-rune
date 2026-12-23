@@ -141,6 +141,25 @@ describe('the menu action', () => {
     expect(document.activeElement).toBe(button('other'));
   });
 
+  it('an item that is a menu shows its own list in place of the first one', async () => {
+    const lists = { ...MORE, id: 'lists' } as const satisfies Json;
+    const outer = {
+      ...MORE,
+      action: { ...MORE.action, items: [lists] },
+    } as const satisfies Json;
+    const withLists = withProps(slots.actions, TILE, { actions: [outer] });
+
+    await mountPage(pageOf(withLists));
+
+    document.querySelector<HTMLElement>('[data-id="more"]')?.click();
+    await settle();
+    choose('lists').click();
+    await settle();
+
+    expect(document.querySelectorAll('[role="menuitem"]')).toHaveLength(2);
+    expect(document.activeElement).toBe(choose('open'));
+  });
+
   it('an item runs its own action and closes the menu', async () => {
     const page = await mountMenu();
 
