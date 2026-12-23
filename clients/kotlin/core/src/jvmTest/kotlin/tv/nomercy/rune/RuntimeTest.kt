@@ -291,6 +291,38 @@ class RuntimeTest {
         assertEquals(itemCount(list), itemCount(world.slots()[0].components[0]))
     }
 
+    private suspend fun TestScope.openWithNextPart(): World {
+        val world = openSaved("shop.department.json")
+
+        world.server.serve("shop.department.Products.next.json")
+        world.client.loadNext(world.slots()[0].components[0])
+
+        return world
+    }
+
+    @Test
+    fun `next a live update of the list keeps the parts that were loaded`() = runTest {
+        val world = openWithNextPart()
+        val joined = world.slots()[0].components[0]
+
+        world.server.serveJson("GET", "/departments/garden/Products", 200, findSlot("shop.department.json"))
+        world.client.applyChange(changeOf(changed = listOf("Catalog")))
+
+        assertEquals(joined, world.slots()[0].components[0])
+    }
+
+    @Test
+    fun `next an answer to another question starts the list again`() = runTest {
+        val world = openWithNextPart()
+        val slot = findSlot("shop.department.json") as JsonObject
+        val otherKey = JsonArray((slot["key"] as JsonArray) + JsonPrimitive("red"))
+
+        world.server.serveJson("GET", "/departments/garden/Products", 200, JsonObject(slot + ("key" to otherKey)))
+        world.client.applyChange(changeOf(changed = listOf("Catalog")))
+
+        assertEquals(readSlot(slot, contract).value.components[0], world.slots()[0].components[0])
+    }
+
     @Test
     fun `confirm the action runs only when the confirm handler says yes`() = runTest {
         val world = openPage(CONTINUE)

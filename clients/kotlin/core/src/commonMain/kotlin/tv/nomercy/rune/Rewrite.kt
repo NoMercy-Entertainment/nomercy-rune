@@ -92,7 +92,7 @@ internal fun rewriteProps(props: JsonObject, visit: Visit): JsonObject? {
     return present(entries)
 }
 
-private fun ReadComponent.withProps(props: JsonObject): ReadComponent = when (this) {
+internal fun ReadComponent.withProps(props: JsonObject): ReadComponent = when (this) {
     is ReadComponent.Unknown -> copy(props = props)
     is ReadComponent.Known -> copy(props = props)
 }

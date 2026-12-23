@@ -305,6 +305,42 @@ describe('the abilities the runtime proves', () => {
     expect(itemCount(slotsOf(client)[0]?.components[0])).toBe(itemCount(list));
   });
 
+  const openWithNextPart = async () => {
+    const opened = await openSaved('shop.department.json');
+    const list = slotsOf(opened.client)[0]?.components[0];
+
+    if (list === undefined)
+      throw new Error('no list');
+
+    opened.server.serve('shop.department.Products.next.json');
+    await opened.client.loadNext(list);
+
+    return { ...opened, list };
+  };
+
+  it('next: a live update of the list keeps the parts that were loaded', async () => {
+    const { server, client } = await openWithNextPart();
+    const joined = slotsOf(client)[0]?.components[0];
+
+    server.serveJson('GET', '/departments/garden/Products', 200, findSlot('shop.department.json'));
+    await client.applyChange({ changed: ['Catalog'] });
+
+    expect(slotsOf(client)[0]?.components[0]).toEqual(joined);
+  });
+
+  it('next: an answer to another question starts the list again', async () => {
+    const { server, client, list } = await openWithNextPart();
+    const slot = findSlot('shop.department.json');
+
+    if (!isRecord(slot) || !isList(slot.key))
+      throw new Error('no slot');
+
+    server.serveJson('GET', '/departments/garden/Products', 200, { ...slot, key: [...slot.key, 'red'] });
+    await client.applyChange({ changed: ['Catalog'] });
+
+    expect(slotsOf(client)[0]?.components[0]).toEqual(list);
+  });
+
   it('confirm: the action runs only when the confirm handler says yes', async () => {
     const { server, client } = await openPage(CONTINUE);
     const remove = actionIn(CONTINUE, '/shop/viewed', '1');

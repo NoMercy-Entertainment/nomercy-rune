@@ -10,10 +10,8 @@ package tv.nomercy.rune
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 
 public sealed interface LoadState {
     public data object Ready : LoadState
@@ -48,31 +46,7 @@ private fun hasChangedRule(slot: ReadSlot, data: String): Boolean =
 private fun slotProblems(link: String, problems: List<ReadProblem>): List<ReadProblem> =
     problems.map { it.copy(path = "$link:${it.path}") }
 
-private fun isComponentList(value: JsonElement?): Boolean =
-    value is JsonArray && value.isNotEmpty() && value.all { it is JsonObject && it["component"].asString() != null }
-
 private fun JsonObject.hasId(componentId: String): Boolean = this["id"].asString() == componentId
-
-// The target's props with the next part added to each list of components. `next` is the new part's own.
-private fun appendProps(target: JsonObject, incoming: JsonObject): JsonObject {
-    val entries = LinkedHashMap<String, JsonElement>()
-
-    for ((name, value) in target) {
-        if (name == "next") continue
-
-        val more = incoming[name]
-
-        entries[name] = if (isComponentList(value) && isComponentList(more)) {
-            JsonArray((value as JsonArray) + (more as JsonArray))
-        } else {
-            value
-        }
-    }
-
-    incoming["next"].asString()?.let { entries["next"] = JsonPrimitive(it) }
-
-    return JsonObject(entries)
-}
 
 // The page a client shows. One thread or one dispatcher owns it: it holds no lock.
 public class PageStore internal constructor(private val contract: Contract) {
@@ -102,7 +76,7 @@ public class PageStore internal constructor(private val contract: Contract) {
         )
     }
 
-    // False when the page has no slot with this link.
+    // False when the page has no slot with this link. A list keeps the next parts it had loaded.
     public fun replaceSlot(json: JsonElement): Boolean {
         val current = state.value
         val page = current.page
@@ -115,7 +89,7 @@ public class PageStore internal constructor(private val contract: Contract) {
 
         publish(
             current.copy(
-                page = page.copy(slots = page.slots.map { if (it.link == link) read.value else it }),
+                page = page.copy(slots = page.slots.map { if (it.link == link) withLoadedParts(it, read.value) else it }),
                 slots = current.slots + (link to LoadState.Ready),
                 problems = kept + slotProblems(link, read.problems),
             ),
