@@ -540,6 +540,19 @@ class FailureModelTest {
     }
 
     @Test
+    fun `failure (a) another page that fails does not show the content of the page before`() = runTest {
+        val world = openPage(CONTINUE)
+
+        world.server.serveJson("GET", "/gone", 404, parseRune("""{"status":"error"}"""))
+        world.client.open("/gone")
+
+        val snapshot = world.client.store.snapshot.value
+
+        assertIs<LoadState.Failed>(snapshot.state)
+        assertEquals(null, snapshot.page)
+    }
+
+    @Test
     fun `failure (a) nothing throws out of an interval when the transport rejects`() = runTest {
         val world = openPage("abilities.actions.json")
 

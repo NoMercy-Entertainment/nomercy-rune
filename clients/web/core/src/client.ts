@@ -207,6 +207,8 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
   let epoch = 0;
   const sequence = new Map<string, number>();
   const pendingNext = new Set<string>();
+  // The link of the page the store holds.
+  let opened: string | undefined;
   let intervals: Handle[] = [];
   let navigate: NavigateHandler | undefined;
   let confirm: ConfirmHandler | undefined;
@@ -333,16 +335,20 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     }
   }
 
+  // A page that does not load again keeps its content; another page never shows the one before.
+  function failPage(link: string, message: string, problem?: ProblemDetails): void {
+    if (opened !== undefined && opened !== link) {
+      store.dropPage();
+    }
+
+    store.markPageFailed(message, () => void open(link), problem);
+  }
+
   async function open(link: string): Promise<void> {
     epoch += 1;
     stopIntervals();
 
     const ticket = begin(link);
-
-    const retry = (): void => {
-      void open(link);
-    };
-
     const outcome = await send('GET', link);
 
     if (!isCurrent(ticket)) return;
@@ -350,7 +356,7 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     const failed = failure(outcome);
 
     if (failed !== undefined || !outcome.ok) {
-      store.markPageFailed(failed?.message ?? 'the request failed', retry, failed?.problem);
+      failPage(link, failed?.message ?? 'the request failed', failed?.problem);
 
       return;
     }
@@ -361,11 +367,12 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
       if (!(error instanceof RuneReadError))
         throw error;
 
-      store.markPageFailed(error.message, retry);
+      failPage(link, error.message);
 
       return;
     }
 
+    opened = link;
     startIntervals();
   }
 

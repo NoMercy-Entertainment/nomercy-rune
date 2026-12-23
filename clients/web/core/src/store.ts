@@ -43,6 +43,8 @@ export interface PageStore {
   // Adds the items of the next part of a list. False when nothing was there to add to.
   appendNext: (componentId: string, json: RuneJson) => boolean;
   applyChange: (change: Change) => ChangeResult;
+  // Another page is asked for and there is no answer to show: the page before goes.
+  dropPage: () => void;
   markPageFailed: (message: string, retry: () => void, problem?: ProblemDetails) => void;
   markSlotFailed: (
     link: string,
@@ -116,6 +118,8 @@ function createAnswerSteps(contract: Contract, { get, publish }: SnapshotHolder)
 // What went wrong: the page, a slot, or something a view cannot show.
 function createProblemSteps({ get, publish }: SnapshotHolder) {
   return {
+    dropPage: () => void publish(NO_PAGE),
+
     markPageFailed: (message: string, retry: () => void, problem?: ProblemDetails) =>
       void publish({ ...get(), state: failedState(message, retry, problem) }),
 
@@ -127,7 +131,10 @@ function createProblemSteps({ get, publish }: SnapshotHolder) {
     },
 
     addProblem: (problem) => void publish({ ...get(), problems: [...get().problems, problem] }),
-  } as const satisfies Pick<PageStore, 'markPageFailed' | 'markSlotFailed' | 'addProblem'>;
+  } as const satisfies Pick<
+    PageStore,
+    'dropPage' | 'markPageFailed' | 'markSlotFailed' | 'addProblem'
+  >;
 }
 
 export function createPageStore(contract: Contract) {

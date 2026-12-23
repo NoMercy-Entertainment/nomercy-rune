@@ -549,6 +549,18 @@ describe('the failure model', () => {
     expect(snapshot.page?.slots).toHaveLength(1);
   });
 
+  it('failure (a): another page that fails does not show the content of the page before', async () => {
+    const { server, client } = await openPage(CONTINUE);
+
+    server.serveJson('GET', '/gone', 404, { status: 'error' });
+    await client.open('/gone');
+
+    const snapshot = client.store.getSnapshot();
+
+    expect(snapshot.state.status).toBe('failed');
+    expect(snapshot.page).toBeUndefined();
+  });
+
   it('failure (a): nothing throws out of an interval when the transport rejects', async () => {
     const { server, clock, client } = await openPage('abilities.actions.json');
 

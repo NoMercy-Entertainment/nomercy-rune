@@ -166,6 +166,9 @@ public class RuneClient internal constructor(
     private var epoch = 0
     private val sequence = mutableMapOf<String, Int>()
     private val pendingNext = mutableSetOf<String>()
+
+    // The link of the page the store holds.
+    private var opened: String? = null
     private var navigate: NavigateHandler? = null
     private var confirm: ConfirmHandler? = null
     private val handlers = mutableMapOf<String, ActionHandler>()
@@ -259,7 +262,6 @@ public class RuneClient internal constructor(
         timers.stop()
 
         val ticket = begin(link)
-        val retry = { scope.launch { open(link) }; Unit }
         val outcome = send("GET", link)
 
         if (!isCurrent(ticket)) return
@@ -267,7 +269,7 @@ public class RuneClient internal constructor(
         val failed = failure(outcome)
 
         if (failed != null || outcome !is Reply.Answer) {
-            store.markPageFailed(failed?.message ?: "the request failed", retry, failed?.problem)
+            failPage(link, failed?.message ?: "the request failed", failed?.problem)
 
             return
         }
@@ -275,12 +277,20 @@ public class RuneClient internal constructor(
         try {
             store.setPage(outcome.json)
         } catch (error: RuneReadError) {
-            store.markPageFailed(error.message.orEmpty(), retry)
+            failPage(link, error.message.orEmpty())
 
             return
         }
 
+        opened = link
         startIntervals()
+    }
+
+    // A page that does not load again keeps its content; another page never shows the one before.
+    private fun failPage(link: String, message: String, problem: ProblemDetails? = null) {
+        if (opened != null && opened != link) store.dropPage()
+
+        store.markPageFailed(message, { scope.launch { open(link) } }, problem)
     }
 
     public suspend fun shown() {

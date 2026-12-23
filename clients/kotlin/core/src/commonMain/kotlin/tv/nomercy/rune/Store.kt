@@ -35,6 +35,8 @@ public data class PageSnapshot(
     val problems: List<ReadProblem>,
 )
 
+private val NO_PAGE = PageSnapshot(page = null, state = LoadState.Ready, slots = emptyMap(), problems = emptyList())
+
 public data class ChangeResult(
     // The links of the slots the caller has to load again, in page order.
     val slotsToReload: List<String>,
@@ -50,9 +52,7 @@ private fun JsonObject.hasId(componentId: String): Boolean = this["id"].asString
 
 // The page a client shows. One thread or one dispatcher owns it: it holds no lock.
 public class PageStore internal constructor(private val contract: Contract) {
-    private val state = MutableStateFlow(
-        PageSnapshot(page = null, state = LoadState.Ready, slots = emptyMap(), problems = emptyList()),
-    )
+    private val state = MutableStateFlow(NO_PAGE)
 
     public val snapshot: StateFlow<PageSnapshot> = state
 
@@ -188,6 +188,11 @@ public class PageStore internal constructor(private val contract: Contract) {
         }
 
         return ChangeResult(slots.map { it.link }.filter { it in reload })
+    }
+
+    // Another page is asked for and there is no answer to show: the page before goes.
+    internal fun dropPage() {
+        publish(NO_PAGE)
     }
 
     public fun markPageFailed(message: String, retry: () -> Unit, problem: ProblemDetails? = null) {
