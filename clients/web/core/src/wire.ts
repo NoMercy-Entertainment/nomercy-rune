@@ -143,6 +143,7 @@ export const wireShapes = {
       action: { type: 'ActionData', required: true },
       icon: { type: 'string' },
       id: { type: 'string', required: true },
+      image: { type: 'string' },
       isDestructive: { type: 'boolean' },
       isDisabled: { type: 'boolean' },
       isOn: { type: 'boolean' },

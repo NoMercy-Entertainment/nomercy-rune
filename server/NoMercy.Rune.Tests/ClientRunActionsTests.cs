@@ -42,6 +42,16 @@ public sealed class ClientRunActionsTests
     }
 
     [Fact]
+    public void WithImage_GivenAnAddress_WritesItBesideTheTitle()
+    {
+        MediaSource source = new("youtube", "abc123");
+
+        JObject wire = Wire(UiActions.Play("trailer", source).WithImage("/logo.png"));
+
+        Assert.Equal("/logo.png", (string?)wire["image"]);
+    }
+
+    [Fact]
     public void Play_GivenSources_WritesProviderAndKeyForEach()
     {
         JObject wire = Wire(UiActions.Play("trailer", new MediaSource("youtube", "abc123")));

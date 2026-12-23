@@ -50,6 +50,10 @@ public class RuneActionBinding internal constructor(
     public val id: String,
     public val title: String?,
     public val icon: String?,
+    // The address of a picture to draw in place of the icon.
+    public val image: String?,
+    // What a press runs: a view reads its kind (a menu opens), an app its sources.
+    public val action: ActionData,
     public val isPrimary: Boolean,
     public val isDestructive: Boolean,
     public val isDisabled: Boolean,
@@ -125,6 +129,8 @@ private fun binding(rune: RuneContext, item: UiAction, flips: Flips, ran: () -> 
         id = item.id,
         title = item.title?.let(rune.translate),
         icon = item.icon,
+        image = item.image,
+        action = item.action,
         isPrimary = item.isPrimary == true,
         isDestructive = item.isDestructive == true,
         isDisabled = disabled,

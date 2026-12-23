@@ -981,18 +981,26 @@ export interface ActionBinding {
   readonly id: string;
   readonly title: string | undefined;
   readonly icon: string | undefined;
+  // The address of a picture to draw in place of the icon.
+  readonly image: string | undefined;
+  // What a press runs: a view reads its kind (a menu opens), an app its sources.
+  readonly action: ActionData;
   readonly isPrimary: boolean;
   readonly isDestructive: boolean;
   readonly isDisabled: boolean;
   // A toggle: whether it is on now. A plain button has `undefined`.
   readonly isOn: boolean | undefined;
-  // `disabled`, `aria-disabled`, `aria-pressed` and `aria-keyshortcuts`: v-bind it on the button.
+  // `disabled` and the aria attributes (disabled, pressed, haspopup, keyshortcuts): v-bind it on
+  // the button.
   readonly attrs: Attrs;
   // Runs the action on press: v-bind it on the button.
   readonly listeners: Listeners;
   // A disabled action does not run: this gives `undefined`.
   readonly run: () => Promise<RunResult | undefined>;
 }
+
+// The kind of an action that opens a list of other actions.
+const MENU = 'menu';
 
 type UiActionList = MaybeRefOrGetter<readonly UiAction[] | undefined>;
 
@@ -1045,6 +1053,8 @@ function useActionList(source: UiActionList, ran?: () => void) {
         ? undefined
         : translate(item.title),
       icon: item.icon,
+      image: item.image,
+      action: item.action,
       isPrimary: item.isPrimary === true,
       isDestructive: item.isDestructive === true,
       isDisabled,
@@ -1059,6 +1069,9 @@ function useActionList(source: UiActionList, ran?: () => void) {
         'aria-pressed': isOn === undefined
           ? undefined
           : String(isOn),
+        'aria-haspopup': item.action.kind === MENU
+          ? 'menu'
+          : undefined,
         'aria-keyshortcuts': item.key,
       },
       listeners: {

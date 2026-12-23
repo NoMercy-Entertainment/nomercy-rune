@@ -144,7 +144,7 @@ no color, no size, no component of its own. A kit (buttons, inputs) is built on 
   laid over the `body` of a `request` action by name, or alone when it has no body. A `navigate` action ignores them.
   A disabled field or one with no name is left out; `multiple` gives a list, `toggle` a boolean, `number` and `range` a number.
   Enter in a single-line field sends the form; Enter in a `longText` field does not. A second submit is ignored while one runs (`state.busy`).
-- `useActions(actions)` and `useMenu(menu)` give, for each `UiAction`, `{ id, title, icon, isPrimary, isDestructive, isDisabled, attrs, listeners, run }`
+- `useActions(actions)` and `useMenu(menu)` give, for each `UiAction`, `{ id, title, icon, image, action, isPrimary, isDestructive, isDisabled, isOn, attrs, listeners, run }`
   and `shortcuts`, one keydown listener for the root: it runs the action whose `key` matches (not from a text field, not when disabled).
   `useMenu` adds `open`, `trigger` (aria-haspopup, aria-expanded) and `list` (Escape closes and gives focus back, arrow keys move).
   `useAbilities` returns both as `actions` and `menu`.

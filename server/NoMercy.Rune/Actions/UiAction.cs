@@ -23,6 +23,9 @@ public sealed record UiAction
     /// <summary>The name of the icon the client draws.</summary>
     public string? Icon { get; init; }
 
+    /// <summary>The address of a picture the client draws in place of the icon: the logo of a service.</summary>
+    public string? Image { get; init; }
+
     /// <summary>The main button of its group.</summary>
     public bool? IsPrimary { get; init; }
 
@@ -61,6 +64,9 @@ public sealed record UiAction
 
     /// <summary>An icon by its name: WithIcon("trash")</summary>
     public UiAction WithIcon([ConstantExpected] string icon) => this with { Icon = icon };
+
+    /// <summary>A picture by its address; null leaves the action without one.</summary>
+    public UiAction WithImage(string? image) => this with { Image = image };
 
     /// <summary>Marks this as the main button of its group.</summary>
     public UiAction Primary() => this with { IsPrimary = true };

@@ -103,6 +103,23 @@ describe('the buttons of a component', () => {
     expect(deletes(page)).toBe(0);
   });
 
+  it('actions: a button that opens a menu says so, and a plain button does not', async () => {
+    const more = {
+      ...OPEN,
+      id: 'more',
+      action: {
+        kind: 'menu',
+        target: '',
+        items: [OPEN],
+      },
+    } as const satisfies Json;
+
+    await mountActions({ actions: [more, DELETE] });
+
+    expect(button('more').getAttribute('aria-haspopup')).toBe('menu');
+    expect(button('delete').hasAttribute('aria-haspopup')).toBe(false);
+  });
+
   it('actions: a click runs the button once', async () => {
     const page = await mountPage(pageOf(slots.actions), WRITE);
 
