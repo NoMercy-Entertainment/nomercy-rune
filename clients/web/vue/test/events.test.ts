@@ -1,4 +1,5 @@
 import { parseRune, readContract, type RuneJson } from '@nomercy-entertainment/rune';
+import { flushPromises } from '@vue/test-utils';
 import { userEvent } from 'vitest/browser';
 import { vi, afterEach, describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
@@ -100,7 +101,7 @@ describe('an event of a component with a key in its on map', () => {
     const page = await mountTable();
 
     await userEvent.click(document.getElementById('sort')!);
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await flushPromises();
 
     expect(page.requests).toEqual([]);
   });
