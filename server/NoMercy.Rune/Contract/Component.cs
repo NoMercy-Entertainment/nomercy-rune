@@ -51,12 +51,14 @@ public interface IForClient
     void For(ClientInfo client);
 }
 
-/// <summary>Behind the scenes: what the library needs to give a component its id.</summary>
+/// <summary>Behind the scenes: what the library needs to give a component its id and its own address.</summary>
 internal interface IHasId
 {
     string IdPart { get; }
+    string? Shows { get; }
     IEnumerable<ComponentData> Children { get; }
     void SetId(string id);
+    void SetTarget(Uri target);
 }
 
 /// <summary>The base of every component. Each With... method returns the same component, so calls chain.</summary>
@@ -89,8 +91,12 @@ public abstract class Component<TSelf> : IComponent, IHasId
     /// <summary>
     /// The thing this component shows: "book/42". A component that shows no single thing has none.
     /// When the server says that thing is gone, the client takes this component out.
+    /// When it says the thing changed, the client asks this one component again.
     /// </summary>
-    public virtual string? Shows => null;
+    public virtual string? Shows => _shows;
+
+    /// <summary>The address of this one component, when it shows a thing: /home/continue?only=book%2F42</summary>
+    public Uri? Target { get; private set; }
 
     // No neighbour ids for the D-pad. Every client finds the next card from the order of the list
     // (no client reads a neighbour id for arrow keys today). The stable Id is the key of its focus memory.
@@ -120,6 +126,9 @@ public abstract class Component<TSelf> : IComponent, IHasId
     ///   builder.WithId("trending")  ->  /home/Departments#trending
     /// </summary>
     public TSelf WithId(string name) => With(() => _name = name);
+
+    /// <summary>The one thing this component shows: builder.WithShows("book/42"). A change names it the same way.</summary>
+    public TSelf WithShows(string? thing) => With(() => _shows = thing ?? _shows);
 
     /// <summary>Replace the buttons. A button that is null is skipped: nothing in, nothing out.</summary>
     public TSelf WithActions(params UiAction?[] actions) =>
@@ -225,6 +234,7 @@ public abstract class Component<TSelf> : IComponent, IHasId
     private IComponent? _whenEmpty;
     private bool _leftOut;
     private string? _name;
+    private string? _shows;
 
     string IHasId.IdPart =>
         _name
@@ -239,6 +249,8 @@ public abstract class Component<TSelf> : IComponent, IHasId
     IEnumerable<ComponentData> IHasId.Children => Children;
 
     void IHasId.SetId(string id) => Id = id;
+
+    void IHasId.SetTarget(Uri target) => Target = target;
 
     /// <summary>Runs a change on this component and returns it, so a With... method can chain.</summary>
     protected TSelf With(Action change)

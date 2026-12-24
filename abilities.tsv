@@ -1,6 +1,7 @@
 id	ability	wire	answer	client-test	kotlin-test
 id	a stable id for every component	id	shop.json	web-vue:views.test.ts#id	kotlin-compose:ViewsTest.kt#id
 shows	the thing a component shows	shows	shop.json	web-core:runtime.test.ts#shows	kotlin-core:RuntimeTest.kt#shows
+target	the address of one component, to ask it alone	target	shop.recent.only.json	web-core:runtime.test.ts#target	kotlin-core:RuntimeTest.kt#target
 actions	buttons on a component	actions	shop.json	web-core:runtime.test.ts#actions	kotlin-core:RuntimeTest.kt#actions
 menu	the menu of a component	menu	shop.recent.before.json	web-vue:actions.test.ts#menu	kotlin-compose:ActionsTest.kt#menu
 next	the address of the next part of a list	next	shop.department.json	web-core:runtime.test.ts#next	kotlin-core:RuntimeTest.kt#next

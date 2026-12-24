@@ -78,6 +78,28 @@ public sealed class PageWordsGeneratorTests
         );
 
     [Fact]
+    public void Table_PageThatHandsItsServicesToItsBase_HoldsTheWordsOfItsOwnMethods() =>
+        Assert.Equal(
+            ["From the override"],
+            RuneCompilation.WordsOf(
+                """
+                public abstract class BasePage(string name) : PageController
+                {
+                    public string Name => name;
+                    protected abstract Chip Make();
+                    [Slot] public Chip Button() => Make();
+                }
+                [Page("shelf")]
+                public sealed class ShelfPage(string name) : BasePage(name)
+                {
+                    protected override Chip Make() => new("From the override");
+                }
+                """,
+                "ShelfPage"
+            )
+        );
+
+    [Fact]
     public void Table_HelperCallingAHelper_HoldsEveryKeyDownTheChain()
     {
         IReadOnlyList<string>? words = RuneCompilation.WordsOf(

@@ -114,6 +114,8 @@ private fun isSuccess(status: Int): Boolean = status in 200..299
 
 private const val NO_CONTENT = 204
 
+private fun hasNoContent(outcome: Reply): Boolean = outcome is Reply.Answer && outcome.status == NO_CONTENT
+
 // The body a request sends: the body of the action, with the values of a form laid over it by name.
 private fun bodyOf(action: ActionData, values: JsonElement?): JsonElement? {
     val own = action.body
@@ -166,6 +168,7 @@ public class RuneClient internal constructor(
     private var epoch = 0
     private val sequence = mutableMapOf<String, Int>()
     private val pendingNext = mutableSetOf<String>()
+    private val loadingSlots = mutableSetOf<String>()
 
     // The link of the page the store holds.
     private var opened: String? = null
@@ -207,36 +210,66 @@ public class RuneClient internal constructor(
 
     private fun slotOf(link: String): ReadSlot? = store.snapshot.value.page?.slots?.firstOrNull { it.link == link }
 
-    private suspend fun loadSlot(link: String, asked: JsonElement? = null) {
-        val body = asked ?: slotOf(link)?.body
-        val ticket = begin(link)
-        val retry = { scope.launch { loadSlot(link, asked) }; Unit }
+    // A slot that was asked with a body is asked again with the QUERY verb.
+    private suspend fun ask(address: String, body: JsonElement?): Reply =
+        send(if (body == null) "GET" else "QUERY", address, body)
 
-        // A slot that was asked with a body is asked again with the QUERY verb.
-        val outcome = send(if (body == null) "GET" else "QUERY", link, body)
-
-        if (!isCurrent(ticket)) return
-
-        // 204: the slot has nothing to show now. The page keeps it, empty, for its next update.
-        if (outcome is Reply.Answer && outcome.status == NO_CONTENT) {
-            store.emptySlot(link)
-
-            return
-        }
-
+    // Hands an answer to the store. One that failed or cannot be read marks its slot, and the content stays.
+    private fun land(link: String, outcome: Reply, retry: suspend () -> Unit, use: (JsonElement) -> Unit) {
         val failed = failure(outcome)
+        val again = { scope.launch { retry() }; Unit }
 
         if (failed != null || outcome !is Reply.Answer) {
-            store.markSlotFailed(link, failed?.message ?: "the request failed", retry, failed?.problem)
+            store.markSlotFailed(link, failed?.message ?: "the request failed", again, failed?.problem)
 
             return
         }
 
         try {
-            store.replaceSlot(outcome.json)
+            use(outcome.json)
         } catch (error: RuneReadError) {
-            store.markSlotFailed(link, error.message.orEmpty(), retry)
+            store.markSlotFailed(link, error.message.orEmpty(), again)
         }
+    }
+
+    private suspend fun loadSlot(link: String, asked: JsonElement? = null) {
+        val ticket = begin(link)
+
+        loadingSlots.add(link)
+
+        val outcome = ask(link, asked ?: slotOf(link)?.body)
+
+        if (!isCurrent(ticket)) return
+
+        loadingSlots.remove(link)
+
+        // 204: the slot has nothing to show now. The page keeps it, empty, for its next update.
+        if (hasNoContent(outcome)) {
+            store.emptySlot(link)
+
+            return
+        }
+
+        land(link, outcome, { loadSlot(link, asked) }) { store.replaceSlot(it) }
+    }
+
+    // Asks one component alone: the rest of its slot stays as it is.
+    private suspend fun loadComponent(address: ComponentAddress) {
+        val link = address.link
+        val slotSeq = sequence[link]
+        val ticket = begin(address.target)
+        val outcome = ask(address.target, slotOf(link)?.body)
+
+        // The slot was loaded again while this ran: that answer is the newer one.
+        if (!isCurrent(ticket) || sequence[link] != slotSeq) return
+
+        if (hasNoContent(outcome)) {
+            store.replaceComponents(address)
+        } else {
+            land(link, outcome, { loadComponent(address) }) { store.replaceComponents(address, it) }
+        }
+
+        if (slotOf(link)?.components?.isEmpty() == true) loadSlot(link)
     }
 
     private suspend fun reloadAll(links: List<String>) {
@@ -258,8 +291,7 @@ public class RuneClient internal constructor(
     }
 
     public suspend fun open(link: String) {
-        epoch += 1
-        timers.stop()
+        close()
 
         val ticket = begin(link)
         val outcome = send("GET", link)
@@ -301,12 +333,21 @@ public class RuneClient internal constructor(
 
     public fun close() {
         epoch += 1
+        loadingSlots.clear()
         timers.stop()
     }
 
     // A change that did not come from run: from a socket, for example.
     public suspend fun applyChange(change: Change) {
-        reloadAll(store.applyChange(change).slotsToReload)
+        val toReload = store.applyChange(change)
+        // The answer on its way to a loading slot can be from before the change: that slot is asked again whole.
+        val (late, alone) = toReload.componentsToReload.partition { it.link in loadingSlots }
+        val slots = toReload.slotsToReload + late.map { it.link }.distinct()
+
+        coroutineScope {
+            launch { reloadAll(slots) }
+            alone.forEach { address -> launch { loadComponent(address) } }
+        }
     }
 
     private suspend fun sendRequest(action: ActionData, values: JsonElement?): RunResult {
@@ -411,7 +452,6 @@ public class RuneClient internal constructor(
         // A slot that is loaded again while this runs makes this answer old: it would add the first part twice.
         val slotSeq = sequence[link]
         val ticket = begin(next)
-        val retry = { scope.launch { loadNext(component) }; Unit }
 
         pendingNext.add(id)
 
@@ -421,19 +461,7 @@ public class RuneClient internal constructor(
 
         if (!isCurrent(ticket) || sequence[link] != slotSeq) return
 
-        val failed = failure(outcome)
-
-        if (failed != null || outcome !is Reply.Answer) {
-            store.markSlotFailed(link, failed?.message ?: "the request failed", retry, failed?.problem)
-
-            return
-        }
-
-        try {
-            store.appendNext(id, outcome.json)
-        } catch (error: RuneReadError) {
-            store.markSlotFailed(link, error.message.orEmpty(), retry)
-        }
+        land(link, outcome, { loadNext(component) }) { store.appendNext(id, it) }
     }
 
     public fun onNavigate(handler: NavigateHandler) {

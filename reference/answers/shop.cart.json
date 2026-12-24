@@ -33,6 +33,7 @@
                   "price": "6.50",
                   "shows": "product/4",
                   "id": "/cart/Items#ShopRow/ProductTile:product/4",
+                  "target": "/cart/Items?only=product%2F4",
                   "menu": [
                     {
                       "id": "remove_from_cart",
@@ -56,6 +57,7 @@
                   "price": "7.50",
                   "shows": "product/5",
                   "id": "/cart/Items#ShopRow/ProductTile:product/5",
+                  "target": "/cart/Items?only=product%2F5",
                   "menu": [
                     {
                       "id": "remove_from_cart",

@@ -22,6 +22,7 @@
             "title": "First tile",
             "shows": "item/1",
             "id": "/abilities/interactions#TestTile:item/1",
+            "target": "/abilities/interactions?only=item%2F1",
             "on": {
               "press": {
                 "kind": "navigate",
@@ -85,7 +86,8 @@
                 "props": {
                   "title": "Second tile",
                   "shows": "item/2",
-                  "id": "/abilities/interactions#TestGroup/TestTile:item/2"
+                  "id": "/abilities/interactions#TestGroup/TestTile:item/2",
+                  "target": "/abilities/interactions?only=item%2F2"
                 }
               },
               {
@@ -93,7 +95,8 @@
                 "props": {
                   "title": "Third tile",
                   "shows": "item/3",
-                  "id": "/abilities/interactions#TestGroup/TestTile:item/3"
+                  "id": "/abilities/interactions#TestGroup/TestTile:item/3",
+                  "target": "/abilities/interactions?only=item%2F3"
                 }
               }
             ],
@@ -130,6 +133,7 @@
             "title": "First tile",
             "shows": "item/1",
             "id": "/abilities/accessibility#TestTile:item/1",
+            "target": "/abilities/accessibility?only=item%2F1",
             "on": {
               "press": {
                 "kind": "navigate",
@@ -154,6 +158,7 @@
             "title": "Second tile",
             "shows": "item/2",
             "id": "/abilities/accessibility#heading",
+            "target": "/abilities/accessibility?only=item%2F2",
             "a11y": {
               "role": "heading",
               "level": 2
@@ -166,6 +171,7 @@
             "title": "Third tile",
             "shows": "item/3",
             "id": "/abilities/accessibility#TestTile:item/3",
+            "target": "/abilities/accessibility?only=item%2F3",
             "a11y": {
               "role": "status",
               "live": "polite"
@@ -178,6 +184,7 @@
             "title": "Fourth tile",
             "shows": "item/4",
             "id": "/abilities/accessibility#TestTile:item/4",
+            "target": "/abilities/accessibility?only=item%2F4",
             "a11y": {
               "role": "link",
               "labelledBy": "heading"
@@ -190,6 +197,7 @@
             "title": "Fifth tile",
             "shows": "item/5",
             "id": "/abilities/accessibility#TestTile:item/5",
+            "target": "/abilities/accessibility?only=item%2F5",
             "a11y": {
               "checked": true,
               "expanded": false,
@@ -226,6 +234,7 @@
                   "title": "First tile",
                   "shows": "item/1",
                   "id": "/abilities/focus#TestGroup/TestTile:item/1",
+                  "target": "/abilities/focus?only=item%2F1",
                   "a11y": {
                     "label": "First tile"
                   },
@@ -241,6 +250,7 @@
                   "title": "Second tile",
                   "shows": "item/2",
                   "id": "/abilities/focus#TestGroup/TestTile:item/2",
+                  "target": "/abilities/focus?only=item%2F2",
                   "a11y": {
                     "label": "Second tile"
                   },
@@ -256,6 +266,7 @@
                   "title": "Third tile",
                   "shows": "item/3",
                   "id": "/abilities/focus#TestGroup/TestTile:item/3",
+                  "target": "/abilities/focus?only=item%2F3",
                   "a11y": {
                     "label": "Third tile"
                   },
@@ -282,6 +293,7 @@
                   "title": "Fourth tile",
                   "shows": "item/4",
                   "id": "/abilities/focus#TestGroup~2/TestTile:item/4",
+                  "target": "/abilities/focus?only=item%2F4",
                   "a11y": {
                     "label": "Fourth tile"
                   },
@@ -599,6 +611,7 @@
             "title": "First tile",
             "shows": "item/1",
             "id": "/abilities/actions#TestTile:item/1",
+            "target": "/abilities/actions?only=item%2F1",
             "actions": [
               {
                 "id": "open",

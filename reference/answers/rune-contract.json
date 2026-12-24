@@ -251,6 +251,9 @@
         "shows": {
           "type": "string"
         },
+        "target": {
+          "type": "string"
+        },
         "title": {
           "type": "text",
           "required": true
@@ -290,6 +293,9 @@
         "shows": {
           "type": "string"
         },
+        "target": {
+          "type": "string"
+        },
         "title": {
           "type": "text"
         }
@@ -319,6 +325,9 @@
           "type": "map<ActionData>"
         },
         "shows": {
+          "type": "string"
+        },
+        "target": {
           "type": "string"
         },
         "title": {
@@ -363,6 +372,9 @@
         "shows": {
           "type": "string"
         },
+        "target": {
+          "type": "string"
+        },
         "title": {
           "type": "text"
         }
@@ -402,6 +414,9 @@
         "shows": {
           "type": "string"
         },
+        "target": {
+          "type": "string"
+        },
         "title": {
           "type": "text"
         }
@@ -431,6 +446,9 @@
           "type": "map<ActionData>"
         },
         "shows": {
+          "type": "string"
+        },
+        "target": {
           "type": "string"
         },
         "title": {
@@ -463,6 +481,9 @@
           "type": "map<ActionData>"
         },
         "shows": {
+          "type": "string"
+        },
+        "target": {
           "type": "string"
         },
         "title": {

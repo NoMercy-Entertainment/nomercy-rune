@@ -16,6 +16,7 @@ import {
   slotLinkIn,
   withChange,
   withEmptySlot,
+  withFreshComponents,
   withFreshSlot,
   withNextPart,
   withPage,
@@ -27,9 +28,16 @@ import type { Change } from './wire.ts';
 
 export type { LoadState, PageSnapshot, RuneProblem, RuntimeProblemKind } from './snapshot.ts';
 
+// One component that is asked alone: the slot it is in, and its own address.
+export interface ComponentAddress {
+  readonly link: string;
+  readonly target: string;
+}
+
+// What the caller has to load again, in page order. A slot in the first list has nothing in the second.
 export interface ChangeResult {
-  // The links of the slots the caller has to load again, in page order.
   readonly slotsToReload: readonly string[];
+  readonly componentsToReload: readonly ComponentAddress[];
 }
 
 export interface PageStore {
@@ -40,6 +48,8 @@ export interface PageStore {
   replaceSlot: (json: RuneJson) => boolean;
   // The slot has nothing to show: it stays on the page, empty, for its next update. False when the page has no slot with this link.
   emptySlot: (link: string) => boolean;
+  // The components of one address, as the answer has them. Without an answer they go. False when the page has no such slot.
+  replaceComponents: (address: ComponentAddress, json?: RuneJson) => boolean;
   // Adds the items of the next part of a list. False when nothing was there to add to.
   appendNext: (componentId: string, json: RuneJson) => boolean;
   applyChange: (change: Change) => ChangeResult;
@@ -90,7 +100,9 @@ function createSnapshotHolder() {
 
 type SnapshotHolder = ReturnType<typeof createSnapshotHolder>;
 
-// What the server sends: a page, a slot, the next part of a list.
+const NOTHING_SENT = { value: { components: [] }, problems: [] };
+
+// What the server sends: a page, a slot, some components of it, the next part of a list.
 function createAnswerSteps(contract: Contract, { get, publish }: SnapshotHolder) {
   return {
     setPage(json) {
@@ -106,13 +118,25 @@ function createAnswerSteps(contract: Contract, { get, publish }: SnapshotHolder)
       return publish(next);
     },
 
+    replaceComponents({ link, target }: ComponentAddress, json?: RuneJson) {
+      const read = json === undefined
+        ? NOTHING_SENT
+        : readSlot(json, contract);
+      const next = withFreshComponents(get(), link, target, read);
+
+      return publish(next);
+    },
+
     appendNext(componentId, json) {
       const read = readSlot(json, contract);
       const next = withNextPart(get(), componentId, read);
 
       return publish(next);
     },
-  } as const satisfies Pick<PageStore, 'setPage' | 'replaceSlot' | 'appendNext'>;
+  } as const satisfies Pick<
+    PageStore,
+    'setPage' | 'replaceSlot' | 'replaceComponents' | 'appendNext'
+  >;
 }
 
 // What went wrong: the page, a slot, or something a view cannot show.
@@ -157,15 +181,15 @@ export function createPageStore(contract: Contract) {
       const before = get().page;
 
       if (before === undefined)
-        return { slotsToReload: [] };
+        return { slotsToReload: [], componentsToReload: [] };
 
-      const { page, slotsToReload } = withChange(before, change);
+      const { page, ...toReload } = withChange(before, change);
 
       if (page !== before) {
         publish({ ...get(), page });
       }
 
-      return { slotsToReload };
+      return toReload;
     },
 
     slotLinkOf: (componentId) => slotLinkIn(get(), componentId),

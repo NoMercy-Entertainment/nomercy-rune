@@ -52,7 +52,7 @@ function loadedTail(loaded: JsonValue | undefined, fresh: JsonValue | undefined)
     : loaded.slice(place + 1);
 }
 
-function keepLoadedParts(loaded: Props, fresh: Props): Props {
+export function keepLoadedParts(loaded: Props, fresh: Props): Props {
   if (typeof fresh.next !== 'string')
     return fresh;
 

@@ -12,6 +12,7 @@ import {
   createPageStore,
   deviceHeader,
   fetchTransport,
+  parseRune,
   readSlot,
   type ActionData,
   type FetchFunction,
@@ -31,6 +32,8 @@ const CONTINUE = 'shop.recent.before.json';
 const DEPARTMENTS = 'shop.departments.json';
 const HERO = 'shop.featured.json';
 const LINK_CONTINUE = '/shop/recent';
+const ONE_PRODUCT = 'shop.recent.only.json';
+const ONE_PRODUCT_TARGET = '/shop/recent?only=product%2F2';
 
 // Lets every promise that is waiting on the fake server finish: the chain is promises only, so it drains in microtasks.
 const settle = async (): Promise<void> => {
@@ -230,19 +233,147 @@ describe('the abilities the runtime proves', () => {
     expect(store.getSnapshot().page).toBe(before);
   });
 
-  it('change.updated: the slots that show the thing load again, the others do not', async () => {
+  it('change.updated: the component that shows the thing loads again, and nothing else', async () => {
     const { server, client } = await openPage(CONTINUE, DEPARTMENTS);
+    const others = slotAt(client, '/shop/departments');
 
-    server.serve('shop.like.answer.json', 'shop.recent.after-like.json');
+    server.serve('shop.like.answer.json', ONE_PRODUCT);
 
     const like = actionIn(CONTINUE, '/products/2/like');
     const result = await client.run(like);
 
     expect(result.status).toBe('ok');
-    expect(server.urls()).toEqual(['/test', '/products/2/like', LINK_CONTINUE]);
+    expect(server.urls()).toEqual(['/test', '/products/2/like', ONE_PRODUCT_TARGET]);
 
     expect(slotAt(client, LINK_CONTINUE).components)
       .toEqual(savedSlot('shop.recent.after-like.json').components);
+
+    expect(slotAt(client, '/shop/departments')).toBe(others);
+  });
+
+  it('change.updated: a component without an address of its own loads its whole slot', () => {
+    const store = createPageStore(contract);
+    const page = JSON.stringify(pageOf(CONTINUE)).replaceAll('"target":"/shop/recent?', '"was":"');
+
+    store.setPage(parseRune(page));
+
+    expect(store.applyChange({ updated: ['product/2'] }))
+      .toEqual({ slotsToReload: [LINK_CONTINUE], componentsToReload: [] });
+  });
+
+  it('change.updated: a change of many things in one slot asks that slot one time', () => {
+    const store = createPageStore(contract);
+    const few = ['product/1', 'product/2', 'product/3', 'product/4'];
+
+    store.setPage(readAnswerFile('shop.department.json'));
+
+    expect(store.applyChange({ updated: few }).componentsToReload).toHaveLength(few.length);
+
+    expect(store.applyChange({ updated: [...few, 'product/5'] }))
+      .toEqual({ slotsToReload: ['/departments/garden/Products'], componentsToReload: [] });
+  });
+
+  it('target: a component the server no longer sends goes, and the rest of its slot stays', async () => {
+    const { server, client } = await openPage(CONTINUE);
+
+    server.serveJson('GET', ONE_PRODUCT_TARGET, 204, null);
+    await client.applyChange({ updated: ['product/2'] });
+
+    const left = JSON.stringify(slotAt(client, LINK_CONTINUE).components);
+
+    expect(server.urls()).toEqual(['/test', ONE_PRODUCT_TARGET]);
+    expect(left).not.toContain('product/2');
+    expect(left).toContain('product/1');
+  });
+
+  it('target: a slot that loses its last component this way loads again', async () => {
+    const { server, client } = await openPage(CONTINUE);
+
+    server.serveJson('GET', ONE_PRODUCT_TARGET, 204, null);
+    server.serve('shop.recent.empty.json');
+    client.store.applyChange({ removed: [{ shows: 'product/1' }] });
+    await client.applyChange({ updated: ['product/2'] });
+
+    expect(server.urls()).toEqual(['/test', ONE_PRODUCT_TARGET, LINK_CONTINUE]);
+    expect(slotAt(client, LINK_CONTINUE).components).toEqual([]);
+  });
+
+  it('target: a failed load keeps the component, and retry() asks only that component', async () => {
+    const { server, client } = await openPage(CONTINUE);
+    const kept = slotAt(client, LINK_CONTINUE);
+
+    server.rejectAll('GET', ONE_PRODUCT_TARGET, 'offline');
+    server.serve(ONE_PRODUCT);
+    await client.applyChange({ updated: ['product/2'] });
+
+    const state = client.store.getSnapshot().slots[LINK_CONTINUE];
+
+    expect(slotAt(client, LINK_CONTINUE)).toBe(kept);
+    expect(state?.status).toBe('failed');
+
+    if (state?.status !== 'failed')
+      throw new Error('not failed');
+
+    state.retry();
+    await settle();
+
+    expect(server.urls()).toEqual(['/test', ONE_PRODUCT_TARGET, ONE_PRODUCT_TARGET]);
+    expect(client.store.getSnapshot().slots[LINK_CONTINUE]?.status).toBe('ready');
+  });
+
+  it('target: an answer that comes after the slot was loaded again is dropped', async () => {
+    const { server, client } = await openPage(CONTINUE);
+    const release = server.hold(ONE_PRODUCT);
+
+    server.serve('shop.recent.after.json');
+
+    const pending = client.applyChange({ updated: ['product/2'] });
+
+    await client.shown();
+    release();
+    await pending;
+
+    expect(slotAt(client, LINK_CONTINUE).components)
+      .toEqual(savedSlot('shop.recent.after.json').components);
+  });
+
+  it('target: a slot that is still loading is asked again whole, so no old answer lands last', async () => {
+    const { server, client } = await openPage(CONTINUE);
+    const release = server.hold(CONTINUE);
+
+    server.serve('shop.recent.after-like.json');
+
+    const slow = client.shown();
+
+    await client.applyChange({ updated: ['product/2'] });
+    release();
+    await slow;
+
+    expect(server.urls()).toEqual(['/test', LINK_CONTINUE, LINK_CONTINUE]);
+
+    expect(slotAt(client, LINK_CONTINUE).components)
+      .toEqual(savedSlot('shop.recent.after-like.json').components);
+  });
+
+  it('target: a slot that was asked with a body asks its component with the same body', async () => {
+    const { server, client } = await openPage(CONTINUE);
+    const filtered = { ...readAnswerFile(CONTINUE) as Record<string, RuneJson>, body: { kind: 'film' } };
+
+    server.serveJson('QUERY', LINK_CONTINUE, 200, filtered);
+    server.serveJson('QUERY', ONE_PRODUCT_TARGET, 200, readAnswerFile(ONE_PRODUCT));
+
+    await client.run({
+      kind: 'request',
+      method: 'QUERY',
+      target: LINK_CONTINUE,
+      body: { kind: 'film' },
+    });
+
+    await client.applyChange({ updated: ['product/2'] });
+
+    expect(server.requests.at(2)?.method).toBe('QUERY');
+    expect(server.requests.at(2)?.url).toBe(ONE_PRODUCT_TARGET);
+    expect(server.requests.at(2)?.body).toEqual({ kind: 'film' });
   });
 
   it('change.changed: a write that changed a kind of data loads again the slots that listen to it', async () => {
@@ -434,8 +565,13 @@ describe('the abilities the runtime proves', () => {
 
     store.setPage(pageOf(CONTINUE, DEPARTMENTS));
 
-    expect(store.applyChange({ updated: ['product/2'] }).slotsToReload).toEqual([LINK_CONTINUE]);
-    expect(store.applyChange({ updated: ['product/0'] }).slotsToReload).toEqual([]);
+    expect(store.applyChange({ updated: ['product/2'] })).toEqual({
+      slotsToReload: [],
+      componentsToReload: [{ link: LINK_CONTINUE, target: ONE_PRODUCT_TARGET }],
+    });
+
+    expect(store.applyChange({ updated: ['product/0'] }))
+      .toEqual({ slotsToReload: [], componentsToReload: [] });
 
     store.applyChange({ removed: [{ shows: 'product/1', data: 'Catalog' }] });
     expect(JSON.stringify(slotOfStore(store, LINK_CONTINUE))).toContain('product/1');

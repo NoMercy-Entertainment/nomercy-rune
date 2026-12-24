@@ -17,6 +17,7 @@
         "title": "First tile",
         "shows": "item/1",
         "id": "/abilities/interactions#TestTile:item/1",
+        "target": "/abilities/interactions?only=item%2F1",
         "on": {
           "press": {
             "kind": "navigate",
@@ -80,7 +81,8 @@
             "props": {
               "title": "Second tile",
               "shows": "item/2",
-              "id": "/abilities/interactions#TestGroup/TestTile:item/2"
+              "id": "/abilities/interactions#TestGroup/TestTile:item/2",
+              "target": "/abilities/interactions?only=item%2F2"
             }
           },
           {
@@ -88,7 +90,8 @@
             "props": {
               "title": "Third tile",
               "shows": "item/3",
-              "id": "/abilities/interactions#TestGroup/TestTile:item/3"
+              "id": "/abilities/interactions#TestGroup/TestTile:item/3",
+              "target": "/abilities/interactions?only=item%2F3"
             }
           }
         ],

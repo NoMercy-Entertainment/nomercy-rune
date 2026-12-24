@@ -36,6 +36,7 @@
             "price": "4.50",
             "shows": "product/2",
             "id": "/products/2/Details#ProductTile:product/2",
+            "target": "/products/2/Details?only=product%2F2",
             "actions": [
               {
                 "id": "add_to_cart",

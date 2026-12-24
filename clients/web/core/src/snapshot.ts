@@ -6,11 +6,14 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
-import { appendProps, withLoadedParts } from './listParts.ts';
+import { appendProps, keepLoadedParts, withLoadedParts } from './listParts.ts';
 import type { ProblemDetails } from './problem.ts';
 import type { ProblemKind, ReadPage, ReadProblem, ReadResult, ReadSlot } from './read.ts';
-import { rewriteSlot, slotHolds } from './rewrite.ts';
+import { propsIn, rewriteSlot } from './rewrite.ts';
 import type { Change } from './wire.ts';
+
+// A change of more things than this in one slot asks the slot one time, and not every component.
+const COMPONENT_LOADS_PER_SLOT = 4;
 
 export type RuntimeProblemKind = 'unknownAction' | 'noConfirmHandler';
 
@@ -79,8 +82,8 @@ export const withPage = ({ value, problems }: ReadResult<ReadPage>) => ({
 }) as const satisfies PageSnapshot;
 
 export const slotLinkIn = ({ page }: PageSnapshot, componentId: string): string | undefined =>
-  page?.slots.find((slot) => slotHolds(slot, (props) =>
-    props.id === componentId))?.link;
+  page?.slots.find((slot) => propsIn(slot, (props) =>
+    props.id === componentId).length > 0)?.link;
 
 const slotProblems = (link: string, problems: readonly ReadProblem[]): RuneProblem[] =>
   problems.map((problem) => ({ ...problem, path: `${link}:${problem.path}` }));
@@ -127,6 +130,28 @@ export function withEmptySlot(snapshot: PageSnapshot, link: string) {
   return next && { ...next, problems: problemsOutside(link, next.problems) };
 }
 
+/** The page with the components of this address as the server sends them now. Those it no longer sends go. */
+export function withFreshComponents(
+  snapshot: PageSnapshot,
+  link: string,
+  target: string,
+  { value, problems }: ReadResult<Pick<ReadSlot, 'components'>>,
+) {
+  const fresh = new Map(value.components.map(({ props }) => [props.id, props] as const));
+
+  const next = withSlot(snapshot, link, (slot) =>
+    rewriteSlot(slot, (props) => {
+      if (props.target !== target)
+        return null;
+
+      const incoming = fresh.get(props.id);
+
+      return incoming && keepLoadedParts(props, incoming);
+    }));
+
+  return next && { ...next, problems: next.problems.concat(slotProblems(link, problems)) };
+}
+
 export function withNextPart(
   snapshot: PageSnapshot,
   componentId: string,
@@ -165,27 +190,46 @@ const withoutRemoved = (slot: ReadSlot, removals: Change['removed'] = []): ReadS
             ? undefined
             : null), slot);
 
-// A slot loads again when it lost its last component, shows an updated thing, or listens to changed data.
-function mustReload(before: ReadSlot, after: ReadSlot, { updated = [], changed = [] }: Change) {
-  if (after !== before && after.components.length === 0)
-    return true;
+// The addresses of the components that show an updated thing. Undefined stands for one without an address.
+function targetsOf(slot: ReadSlot, updated: Change['updated'] = []) {
+  const holders = propsIn(slot, ({ shows }) =>
+    updated.some((thing) => thing === shows));
 
-  return updated.some((shows) => slotHolds(after, (props) =>
-    props.shows === shows)) ||
-    changed.some((data) => hasChangedRule(after, data));
+  return [...new Set(holders.map(({ target }) =>
+    typeof target === 'string'
+      ? target
+      : undefined))];
 }
 
-/** The page after a change, and the links of the slots the caller has to load again, in page order. */
+// What to load again of one slot: all of it, or only the components that show an updated thing.
+function loadsOf(before: ReadSlot, after: ReadSlot, { updated, changed = [] }: Change) {
+  const { link } = after;
+  const targets = targetsOf(after, updated);
+  const lostItsLast = after !== before && after.components.length === 0;
+  const cannotAskEach = targets.includes(undefined) || targets.length > COMPONENT_LOADS_PER_SLOT;
+
+  if (lostItsLast || cannotAskEach || changed.some((data) => hasChangedRule(after, data)))
+    return { slots: [link], components: [] };
+
+  return {
+    slots: [],
+    components: targets.flatMap((target) =>
+      target === undefined
+        ? []
+        : [{ link, target }]),
+  };
+}
+
+/** The page after a change, and what the caller has to load again, in page order. */
 export function withChange(page: ReadPage, change: Change) {
   const slots = page.slots.map((slot) => withoutRemoved(slot, change.removed));
-  const slotsToReload = slots
-    .filter((slot, index) => mustReload(page.slots[index] ?? slot, slot, change))
-    .map((slot) => slot.link);
+  const loads = slots.map((slot, index) => loadsOf(page.slots[index] ?? slot, slot, change));
 
   return {
     page: slots.some((slot, index) => slot !== page.slots[index])
       ? { ...page, slots }
       : page,
-    slotsToReload,
+    slotsToReload: loads.flatMap((load) => load.slots),
+    componentsToReload: loads.flatMap((load) => load.components),
   };
 }

@@ -28,6 +28,7 @@
               "price": "4.50",
               "shows": "product/2",
               "id": "/shop/recent#ShopRow/ProductTile:product/2",
+              "target": "/shop/recent?only=product%2F2",
               "actions": [
                 {
                   "id": "share",
@@ -92,6 +93,7 @@
               "price": "3.50",
               "shows": "product/1",
               "id": "/shop/recent#ShopRow/ProductTile:product/1",
+              "target": "/shop/recent?only=product%2F1",
               "actions": [
                 {
                   "id": "share",

@@ -43,7 +43,7 @@ private fun loadedTail(loaded: JsonElement, fresh: JsonElement?): JsonArray? {
     return if (place == -1) null else componentListOf(JsonArray(loadedList.drop(place + 1)))
 }
 
-private fun keepLoadedParts(loaded: JsonObject, fresh: JsonObject): JsonObject {
+internal fun keepLoadedParts(loaded: JsonObject, fresh: JsonObject): JsonObject {
     if (fresh[NEXT].asString() == null) return fresh
 
     val tails = loaded.mapNotNull { (name, value) -> loadedTail(value, fresh[name])?.let { name to it } }

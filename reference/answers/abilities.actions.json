@@ -21,6 +21,7 @@
         "title": "First tile",
         "shows": "item/1",
         "id": "/abilities/actions#TestTile:item/1",
+        "target": "/abilities/actions?only=item%2F1",
         "actions": [
           {
             "id": "open",

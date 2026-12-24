@@ -74,7 +74,14 @@ internal sealed class WordCollector(Compilation compilation, CancellationToken c
             SyntaxNode node = reference.GetSyntax(cancel);
             SemanticModel model = compilation.GetSemanticModel(node.SyntaxTree);
 
-            foreach (IOperation root in RootsOf(model, node))
+            // The operation of a class with a primary constructor is only its call to the base: read its members.
+            IEnumerable<IOperation> roots = symbol switch
+            {
+                ITypeSymbol => RootsInside(model, node),
+                _ => RootsOf(model, node),
+            };
+
+            foreach (IOperation root in roots)
             foreach (IOperation operation in root.DescendantsAndSelf())
                 yield return operation;
         }
@@ -141,15 +148,18 @@ internal sealed class WordCollector(Compilation compilation, CancellationToken c
             _keys.Add((string)argument.Value.ConstantValue.Value!);
     }
 
-    // A method or a class has an operation or not; where it has none, its parts may.
+    // Where a part of the code has no operation of its own, its parts may.
     private IEnumerable<IOperation> RootsOf(SemanticModel model, SyntaxNode node)
     {
         cancel.ThrowIfCancellationRequested();
         if (model.GetOperation(node, cancel) is { } operation)
             return [operation];
 
-        return node.ChildNodes().SelectMany(child => RootsOf(model, child));
+        return RootsInside(model, node);
     }
+
+    private IEnumerable<IOperation> RootsInside(SemanticModel model, SyntaxNode node) =>
+        node.ChildNodes().SelectMany(child => RootsOf(model, child));
 
     private void ReadOperation(IOperation operation)
     {

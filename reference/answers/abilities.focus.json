@@ -22,6 +22,7 @@
               "title": "First tile",
               "shows": "item/1",
               "id": "/abilities/focus#TestGroup/TestTile:item/1",
+              "target": "/abilities/focus?only=item%2F1",
               "a11y": {
                 "label": "First tile"
               },
@@ -37,6 +38,7 @@
               "title": "Second tile",
               "shows": "item/2",
               "id": "/abilities/focus#TestGroup/TestTile:item/2",
+              "target": "/abilities/focus?only=item%2F2",
               "a11y": {
                 "label": "Second tile"
               },
@@ -52,6 +54,7 @@
               "title": "Third tile",
               "shows": "item/3",
               "id": "/abilities/focus#TestGroup/TestTile:item/3",
+              "target": "/abilities/focus?only=item%2F3",
               "a11y": {
                 "label": "Third tile"
               },
@@ -78,6 +81,7 @@
               "title": "Fourth tile",
               "shows": "item/4",
               "id": "/abilities/focus#TestGroup~2/TestTile:item/4",
+              "target": "/abilities/focus?only=item%2F4",
               "a11y": {
                 "label": "Fourth tile"
               },

@@ -33,6 +33,7 @@
             "price": "5.50",
             "shows": "product/3",
             "id": "/shop/featured#ProductTile:product/3",
+            "target": "/shop/featured?only=product%2F3",
             "actions": [
               {
                 "id": "open",
@@ -91,6 +92,7 @@
                   "price": "4.50",
                   "shows": "product/2",
                   "id": "/shop/recent#ShopRow/ProductTile:product/2",
+                  "target": "/shop/recent?only=product%2F2",
                   "actions": [
                     {
                       "id": "share",
@@ -155,6 +157,7 @@
                   "price": "3.50",
                   "shows": "product/1",
                   "id": "/shop/recent#ShopRow/ProductTile:product/1",
+                  "target": "/shop/recent?only=product%2F1",
                   "actions": [
                     {
                       "id": "share",
@@ -244,6 +247,7 @@
                   "title": "Garden",
                   "shows": "department/garden",
                   "id": "/shop/departments#ShopRow/ProductTile:department/garden",
+                  "target": "/shop/departments?only=department%2Fgarden",
                   "actions": [
                     {
                       "id": "open",
@@ -264,6 +268,7 @@
                   "title": "Kitchen",
                   "shows": "department/kitchen",
                   "id": "/shop/departments#ShopRow/ProductTile:department/kitchen",
+                  "target": "/shop/departments?only=department%2Fkitchen",
                   "actions": [
                     {
                       "id": "open",
@@ -284,6 +289,7 @@
                   "title": "Tools",
                   "shows": "department/tools",
                   "id": "/shop/departments#ShopRow/ProductTile:department/tools",
+                  "target": "/shop/departments?only=department%2Ftools",
                   "actions": [
                     {
                       "id": "open",

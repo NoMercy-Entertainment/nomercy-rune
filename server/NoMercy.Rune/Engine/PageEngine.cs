@@ -267,7 +267,8 @@ internal sealed class PageFilter : IAsyncActionFilter
             link: link,
             method: method,
             body: PageRenderer.BodyOf(method, arguments),
-            client: client
+            client: client,
+            asked: SlotQuery.Of(done.HttpContext)
         );
 
         // Nothing to show now: 204. The page that holds the slot keeps it, empty, for its next update.
@@ -322,7 +323,11 @@ public sealed class PageRenderer(ClientInfo client)
                 link: LinkOf(controllerLink, slot.Method) + QueryOf(page.HttpContext),
                 method: slot.Method,
                 body: BodyOf(slot.Method, arguments),
-                client: client
+                client: client,
+                asked: SlotQuery.Of(page.HttpContext) with
+                {
+                    OnlyThing = null,
+                }
             );
 
             // The slot the page is about has nothing: the page does not exist. Stop here.
@@ -412,7 +417,7 @@ public sealed class PageRenderer(ClientInfo client)
 
     // /api/v1/home/continue -> /home/continue
     // /api/v1/search/Results?query=game -> /search/Results?query=game
-    // What the user asked for is part of the address. "after" is not: it only names a part of the same list.
+    // What the user asked for is part of the address. "after" and "only" are not: they name a part of the same slot.
     internal static string LinkOf(HttpContext http) =>
         "/"
         + string.Join(
@@ -425,7 +430,8 @@ public sealed class PageRenderer(ClientInfo client)
     {
         HashSet<string> notAddress =
         [
-            "after",
+            SlotQuery.After,
+            SlotQuery.Only,
             .. http
                 .RequestServices.GetServices<IOldClientDevice>()
                 .SelectMany(reader => reader.QueryKeys),
@@ -520,7 +526,13 @@ public sealed class PageRenderer(ClientInfo client)
         if (IsForThisScreen(slot, client))
             result = await Call(slot, page, NoArguments);
 
-        return ToSlot(result: result, link: link, method: slot, client: client) with
+        return ToSlot(
+            result: result,
+            link: link,
+            method: slot,
+            client: client,
+            asked: SlotQuery.Of(http)
+        ) with
         {
             Plugin = plugin,
         };
@@ -659,7 +671,8 @@ public sealed class PageRenderer(ClientInfo client)
         string link,
         MethodInfo method,
         object? body = null,
-        ClientInfo? client = null
+        ClientInfo? client = null,
+        SlotQuery? asked = null
     )
     {
         List<UpdateRule> rules =
@@ -688,25 +701,20 @@ public sealed class PageRenderer(ClientInfo client)
 
         // Every component gets its id: the slot address, then its place in the slot.
         ComponentIds.Assign(link, components);
+        ComponentTargets.Assign(link, asked?.AfterCursor, components);
 
         // A list with more to come gets the address of its next part: this slot, after its last item.
         foreach (
             IHasNext list in components.Select(component => component.Props).OfType<IHasNext>()
         )
         {
-            if (list.After is not { } after)
-                continue;
-
-            char joiner = link.Contains('?') switch
-            {
-                true => '&',
-                false => '?',
-            };
-
-            list.SetNext(
-                new($"{link}{joiner}after={Uri.EscapeDataString(after)}", UriKind.Relative)
-            );
+            if (list.After is { } after)
+                list.SetNext(new(SlotQuery.With(link, SlotQuery.After, after), UriKind.Relative));
         }
+
+        // One thing asked alone: only what shows it goes out, with the id it has in the whole slot.
+        if (asked?.OnlyThing is { } thing)
+            components = [.. ComponentTargets.Only(thing, components)];
 
         return new()
         {

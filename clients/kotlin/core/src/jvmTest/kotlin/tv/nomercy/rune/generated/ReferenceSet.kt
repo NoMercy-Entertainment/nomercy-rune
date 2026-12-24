@@ -24,6 +24,7 @@ public data class ProductTileProps(
     val on: Map<String, ActionData>? = null,
     val price: String? = null,
     val shows: String? = null,
+    val target: String? = null,
     val title: Text,
 ) {
     public companion object {
@@ -40,6 +41,7 @@ public data class ProductTileProps(
                 on = obj["on"].asMap { v1 -> ActionData.fromJson(v1) },
                 price = obj["price"].asString(),
                 shows = obj["shows"].asString(),
+                target = obj["target"].asString(),
                 title = Text.fromJson(obj["title"]) ?: return null,
             )
         }
@@ -56,6 +58,7 @@ public data class ShopFormProps(
     val menu: List<UiAction>? = null,
     val on: Map<String, ActionData>? = null,
     val shows: String? = null,
+    val target: String? = null,
     val title: Text? = null,
 ) {
     public companion object {
@@ -72,6 +75,7 @@ public data class ShopFormProps(
                 menu = obj["menu"].asList { v1 -> UiAction.fromJson(v1) },
                 on = obj["on"].asMap { v1 -> ActionData.fromJson(v1) },
                 shows = obj["shows"].asString(),
+                target = obj["target"].asString(),
                 title = Text.fromJson(obj["title"]),
             )
         }
@@ -87,6 +91,7 @@ public data class ShopInputProps(
     val menu: List<UiAction>? = null,
     val on: Map<String, ActionData>? = null,
     val shows: String? = null,
+    val target: String? = null,
     val title: Text,
 ) {
     public companion object {
@@ -102,6 +107,7 @@ public data class ShopInputProps(
                 menu = obj["menu"].asList { v1 -> UiAction.fromJson(v1) },
                 on = obj["on"].asMap { v1 -> ActionData.fromJson(v1) },
                 shows = obj["shows"].asString(),
+                target = obj["target"].asString(),
                 title = Text.fromJson(obj["title"]) ?: return null,
             )
         }
@@ -119,6 +125,7 @@ public data class ShopRowProps(
     val next: String? = null,
     val on: Map<String, ActionData>? = null,
     val shows: String? = null,
+    val target: String? = null,
     val title: Text? = null,
 ) {
     public companion object {
@@ -136,6 +143,7 @@ public data class ShopRowProps(
                 next = obj["next"].asString(),
                 on = obj["on"].asMap { v1 -> ActionData.fromJson(v1) },
                 shows = obj["shows"].asString(),
+                target = obj["target"].asString(),
                 title = Text.fromJson(obj["title"]),
             )
         }
@@ -152,6 +160,7 @@ public data class TestGroupProps(
     val menu: List<UiAction>? = null,
     val on: Map<String, ActionData>? = null,
     val shows: String? = null,
+    val target: String? = null,
     val title: Text? = null,
 ) {
     public companion object {
@@ -168,6 +177,7 @@ public data class TestGroupProps(
                 menu = obj["menu"].asList { v1 -> UiAction.fromJson(v1) },
                 on = obj["on"].asMap { v1 -> ActionData.fromJson(v1) },
                 shows = obj["shows"].asString(),
+                target = obj["target"].asString(),
                 title = Text.fromJson(obj["title"]),
             )
         }
@@ -183,6 +193,7 @@ public data class TestInputProps(
     val menu: List<UiAction>? = null,
     val on: Map<String, ActionData>? = null,
     val shows: String? = null,
+    val target: String? = null,
     val title: Text,
 ) {
     public companion object {
@@ -198,6 +209,7 @@ public data class TestInputProps(
                 menu = obj["menu"].asList { v1 -> UiAction.fromJson(v1) },
                 on = obj["on"].asMap { v1 -> ActionData.fromJson(v1) },
                 shows = obj["shows"].asString(),
+                target = obj["target"].asString(),
                 title = Text.fromJson(obj["title"]) ?: return null,
             )
         }
@@ -213,6 +225,7 @@ public data class TestTileProps(
     val menu: List<UiAction>? = null,
     val on: Map<String, ActionData>? = null,
     val shows: String? = null,
+    val target: String? = null,
     val title: Text,
 ) {
     public companion object {
@@ -228,6 +241,7 @@ public data class TestTileProps(
                 menu = obj["menu"].asList { v1 -> UiAction.fromJson(v1) },
                 on = obj["on"].asMap { v1 -> ActionData.fromJson(v1) },
                 shows = obj["shows"].asString(),
+                target = obj["target"].asString(),
                 title = Text.fromJson(obj["title"]) ?: return null,
             )
         }

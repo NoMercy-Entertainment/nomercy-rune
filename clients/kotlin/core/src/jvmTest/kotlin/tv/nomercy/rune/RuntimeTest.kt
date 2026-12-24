@@ -36,6 +36,8 @@ private const val CONTINUE = "shop.recent.before.json"
 private const val DEPARTMENTS = "shop.departments.json"
 private const val HERO = "shop.featured.json"
 private const val LINK_CONTINUE = "/shop/recent"
+private const val ONE_PRODUCT = "shop.recent.only.json"
+private const val ONE_PRODUCT_TARGET = "/shop/recent?only=product%2F2"
 
 private val contract = referenceContract()
 
@@ -220,19 +222,148 @@ class RuntimeTest {
     }
 
     @Test
-    fun `change_updated the slots that show the thing load again and the others do not`() = runTest {
+    fun `change_updated the component that shows the thing loads again and nothing else`() = runTest {
         val world = openPage(CONTINUE, DEPARTMENTS)
+        val others = world.slotAt("/shop/departments")
 
-        world.server.serve("shop.like.answer.json", "shop.recent.after-like.json")
+        world.server.serve("shop.like.answer.json", ONE_PRODUCT)
 
         val result = world.client.run(actionIn(CONTINUE, "/products/2/like"))
 
         assertEquals("ok", result.status)
-        assertEquals(listOf("/test", "/products/2/like", LINK_CONTINUE), world.server.urls())
+        assertEquals(listOf("/test", "/products/2/like", ONE_PRODUCT_TARGET), world.server.urls())
         assertEquals(
             savedSlot("shop.recent.after-like.json").components,
             world.slotAt(LINK_CONTINUE).components,
         )
+        assertSame(others, world.slotAt("/shop/departments"))
+    }
+
+    @Test
+    fun `change_updated a component without an address of its own loads its whole slot`() {
+        val store = createPageStore(contract)
+        val page = pageOf(CONTINUE).toString().replace("\"target\":\"/shop/recent?", "\"was\":\"")
+
+        store.setPage(parseRune(page))
+
+        assertEquals(
+            ChangeResult(slotsToReload = listOf(LINK_CONTINUE)),
+            store.applyChange(changeOf(updated = listOf("product/2"))),
+        )
+    }
+
+    @Test
+    fun `change_updated a change of many things in one slot asks that slot one time`() {
+        val store = createPageStore(contract)
+        val few = listOf("product/1", "product/2", "product/3", "product/4")
+
+        store.setPage(readAnswerFile("shop.department.json"))
+
+        assertEquals(few.size, store.applyChange(changeOf(updated = few)).componentsToReload.size)
+        assertEquals(
+            ChangeResult(slotsToReload = listOf("/departments/garden/Products")),
+            store.applyChange(changeOf(updated = few + "product/5")),
+        )
+    }
+
+    @Test
+    fun `target a component the server no longer sends goes and the rest of its slot stays`() = runTest {
+        val world = openPage(CONTINUE)
+
+        world.server.serveJson("GET", ONE_PRODUCT_TARGET, 204, JsonNull)
+        world.client.applyChange(changeOf(updated = listOf("product/2")))
+
+        val left = world.slotAt(LINK_CONTINUE).components.toString()
+
+        assertEquals(listOf("/test", ONE_PRODUCT_TARGET), world.server.urls())
+        assertFalse(left.contains("product/2"))
+        assertTrue(left.contains("product/1"))
+    }
+
+    @Test
+    fun `target a slot that loses its last component this way loads again`() = runTest {
+        val world = openPage(CONTINUE)
+
+        world.server.serveJson("GET", ONE_PRODUCT_TARGET, 204, JsonNull)
+        world.server.serve("shop.recent.empty.json")
+        world.client.store.applyChange(changeOf(removed = listOf(Removed(shows = "product/1"))))
+        world.client.applyChange(changeOf(updated = listOf("product/2")))
+
+        assertEquals(listOf("/test", ONE_PRODUCT_TARGET, LINK_CONTINUE), world.server.urls())
+        assertEquals(emptyList(), world.slotAt(LINK_CONTINUE).components)
+    }
+
+    @Test
+    fun `target a failed load keeps the component and retry asks only that component`() = runTest {
+        val world = openPage(CONTINUE)
+        val kept = world.slotAt(LINK_CONTINUE)
+
+        world.server.rejectAll("GET", ONE_PRODUCT_TARGET, "offline")
+        world.server.serve(ONE_PRODUCT)
+        world.client.applyChange(changeOf(updated = listOf("product/2")))
+
+        val state = assertIs<LoadState.Failed>(world.client.store.snapshot.value.slots[LINK_CONTINUE])
+
+        assertSame(kept, world.slotAt(LINK_CONTINUE))
+
+        state.retry()
+        runCurrent()
+
+        assertEquals(listOf("/test", ONE_PRODUCT_TARGET, ONE_PRODUCT_TARGET), world.server.urls())
+        assertEquals(LoadState.Ready, world.client.store.snapshot.value.slots[LINK_CONTINUE])
+    }
+
+    @Test
+    fun `target an answer that comes after the slot was loaded again is dropped`() = runTest {
+        val world = openPage(CONTINUE)
+        val release = world.server.hold(ONE_PRODUCT)
+
+        world.server.serve("shop.recent.after.json")
+
+        val pending = launch { world.client.applyChange(changeOf(updated = listOf("product/2"))) }
+
+        runCurrent()
+        world.client.shown()
+        release()
+        pending.join()
+
+        assertEquals(savedSlot("shop.recent.after.json").components, world.slotAt(LINK_CONTINUE).components)
+    }
+
+    @Test
+    fun `target a slot that is still loading is asked again whole so no old answer lands last`() = runTest {
+        val world = openPage(CONTINUE)
+        val release = world.server.hold(CONTINUE)
+
+        world.server.serve("shop.recent.after-like.json")
+
+        val slow = launch { world.client.shown() }
+
+        runCurrent()
+        world.client.applyChange(changeOf(updated = listOf("product/2")))
+        release()
+        slow.join()
+
+        assertEquals(listOf("/test", LINK_CONTINUE, LINK_CONTINUE), world.server.urls())
+        assertEquals(savedSlot("shop.recent.after-like.json").components, world.slotAt(LINK_CONTINUE).components)
+    }
+
+    @Test
+    fun `target a slot that was asked with a body asks its component with the same body`() = runTest {
+        val world = openPage(CONTINUE)
+        val body = buildJsonObject { put("kind", "film") }
+        val filtered = JsonObject((readAnswerFile(CONTINUE) as JsonObject) + ("body" to body))
+
+        world.server.serveJson("QUERY", LINK_CONTINUE, 200, filtered)
+        world.server.serveJson("QUERY", ONE_PRODUCT_TARGET, 200, readAnswerFile(ONE_PRODUCT))
+        world.client.run(ActionData(kind = "request", method = "QUERY", target = LINK_CONTINUE, body = body))
+        world.client.applyChange(changeOf(updated = listOf("product/2")))
+
+        val asked = world.server.requests[2]
+
+        assertEquals("QUERY", asked.method)
+        assertEquals(ONE_PRODUCT_TARGET, asked.url)
+        assertEquals<JsonElement?>(body, asked.body)
     }
 
     @Test
@@ -413,8 +544,11 @@ class RuntimeTest {
 
         fun continueSlot() = store.snapshot.value.page?.slots?.firstOrNull { it.link == LINK_CONTINUE }.toString()
 
-        assertEquals(listOf(LINK_CONTINUE), store.applyChange(changeOf(updated = listOf("product/2"))).slotsToReload)
-        assertEquals(emptyList(), store.applyChange(changeOf(updated = listOf("product/0"))).slotsToReload)
+        assertEquals(
+            ChangeResult(componentsToReload = listOf(ComponentAddress(LINK_CONTINUE, ONE_PRODUCT_TARGET))),
+            store.applyChange(changeOf(updated = listOf("product/2"))),
+        )
+        assertEquals(ChangeResult(), store.applyChange(changeOf(updated = listOf("product/0"))))
 
         store.applyChange(changeOf(removed = listOf(Removed(shows = "product/1", data = "Catalog"))))
         assertTrue(continueSlot().contains("product/1"))

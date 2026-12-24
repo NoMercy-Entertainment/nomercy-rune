@@ -7,6 +7,7 @@ export interface ProductTileProps extends BaseProps {
     readonly menu?: readonly UiAction[];
     readonly price?: string;
     readonly shows?: string;
+    readonly target?: string;
     readonly title: Text;
 }
 
@@ -16,6 +17,7 @@ export interface ShopFormProps extends BaseProps {
     readonly id?: string;
     readonly menu?: readonly UiAction[];
     readonly shows?: string;
+    readonly target?: string;
     readonly title?: Text;
 }
 
@@ -24,6 +26,7 @@ export interface ShopInputProps extends BaseProps {
     readonly id?: string;
     readonly menu?: readonly UiAction[];
     readonly shows?: string;
+    readonly target?: string;
     readonly title: Text;
 }
 
@@ -34,6 +37,7 @@ export interface ShopRowProps extends BaseProps {
     readonly menu?: readonly UiAction[];
     readonly next?: string;
     readonly shows?: string;
+    readonly target?: string;
     readonly title?: Text;
 }
 
@@ -43,6 +47,7 @@ export interface TestGroupProps extends BaseProps {
     readonly items: readonly ({ readonly component: "TestInput"; readonly props: TestInputProps } | { readonly component: "TestTile"; readonly props: TestTileProps })[];
     readonly menu?: readonly UiAction[];
     readonly shows?: string;
+    readonly target?: string;
     readonly title?: Text;
 }
 
@@ -51,6 +56,7 @@ export interface TestInputProps extends BaseProps {
     readonly id?: string;
     readonly menu?: readonly UiAction[];
     readonly shows?: string;
+    readonly target?: string;
     readonly title: Text;
 }
 
@@ -59,6 +65,7 @@ export interface TestTileProps extends BaseProps {
     readonly id?: string;
     readonly menu?: readonly UiAction[];
     readonly shows?: string;
+    readonly target?: string;
     readonly title: Text;
 }
 

@@ -71,6 +71,12 @@ No attribute means any component. Any other child throws when the page is built,
 The contract file lists the wire names as `"accepts"`. The type generator makes a union of them.
 A client reads a wrong child as the problem `badChild` and keeps it: the server is the gate, a client only reports.
 
+A component that says what it shows (`WithShows("product/2")`) gets an address of its own: `target`, the link of its slot with `only=product%2F2`.
+A change with `updated: ["product/2"]` then asks only that component, and the rest of the slot stays as it is.
+The answer 204 means the component is no longer there. More than 4 components in one slot: the client asks the slot one time.
+The query names `only` and `after` belong to the library.
+A slot that picks at random reads `AskedThing`: its pick must hold the thing that is asked alone, or a component on screen goes away.
+
 The list is `abilities.tsv`: one row for each ability, with the wire path and the answer that shows it.
 The answers come from `tests/pages/AbilitiesPage.cs`, built with plain components from `tests/components/`.
 `tools/check-abilities.mjs` reads the list and the contract file.

@@ -29,6 +29,9 @@ public abstract class ComponentController : ControllerBase
     /// <summary>Stops the work when the client goes away. Pass it to every query.</summary>
     protected CancellationToken Aborted => HttpContext.RequestAborted;
 
+    /// <summary>The one thing asked alone ("product/2"), or null. A random pick must hold it: the client shows it already.</summary>
+    protected string? AskedThing => SlotQuery.Of(HttpContext).OnlyThing;
+
     /// <summary>
     /// One thing is gone. The client takes its component out of every slot with [UpdateOn&lt;TData&gt;]. No reload.
     ///   return await Removed&lt;CartItem&gt;("Item removed", $"product/{id}");
@@ -37,7 +40,7 @@ public abstract class ComponentController : ControllerBase
         Answer(message, Change.RemovedFrom<TData>(shows));
 
     /// <summary>
-    /// One thing changed: a like, a rating. Every slot that shows that thing loads again. No other slot does.
+    /// One thing changed: a like, a rating. Every component that shows that thing loads again. Nothing else does.
     ///   return await Updated("Added to favorites", $"product/{id}");
     /// </summary>
     protected Task<WriteAnswer> Updated([ConstantExpected] string message, string shows) =>
@@ -65,7 +68,9 @@ public abstract class ComponentController : ControllerBase
     // The same change goes to this device (in the answer) and to the user's other devices (over the socket).
     private async Task<WriteAnswer> Answer(string message, Change change)
     {
-        await HttpContext.RequestServices.GetRequiredService<IChangePublisher>().ToUser(ClientInfo.Account.Id, change);
+        await HttpContext
+            .RequestServices.GetRequiredService<IChangePublisher>()
+            .ToUser(ClientInfo.Account.Id, change);
 
         return new() { Message = message, Change = change };
     }
@@ -92,10 +97,13 @@ public abstract class PageController : ComponentController
     /// <summary>The words of this page in the language of the request. A page with its own "translations" action keeps that one.</summary>
     [HttpGet("translations")]
     public Task<Translations> Translations() =>
-        HttpContext.RequestServices.GetRequiredService<PageRenderer>().Translations(this, Arguments);
+        HttpContext
+            .RequestServices.GetRequiredService<PageRenderer>()
+            .Translations(this, Arguments);
 
     // The arguments of the page action (an id, a body). Page(...) hands them to the slots by name.
-    internal IDictionary<string, object?> Arguments { get; set; } = new Dictionary<string, object?>();
+    internal IDictionary<string, object?> Arguments { get; set; } =
+        new Dictionary<string, object?>();
 }
 
 /// <summary>
@@ -115,7 +123,11 @@ public abstract class ComponentPage
     /// </summary>
     protected Uri LinkTo<TPage>(params object[] ids)
         where TPage : ComponentPage =>
-        new(_mount.OriginalString.TrimEnd('/') + ApiLink.Fill(typeof(TPage).GetCustomAttribute<PageAttribute>()!.Route, ids), UriKind.Relative);
+        new(
+            _mount.OriginalString.TrimEnd('/')
+                + ApiLink.Fill(typeof(TPage).GetCustomAttribute<PageAttribute>()!.Route, ids),
+            UriKind.Relative
+        );
 
     // Where the server serves this plugin: /plugins/01K0000000000000000000RD01. The plugin cannot set it.
     private Uri _mount = null!;

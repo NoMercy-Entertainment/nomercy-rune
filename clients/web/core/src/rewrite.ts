@@ -46,7 +46,7 @@ function rewriteValue(value: JsonValue, visit: Visit): JsonValue | undefined {
 
     return props === value.props
       ? value
-      : { component: value.component, props };
+      : { ...value, props };
   }
 
   if (isList(value)) {
@@ -114,21 +114,25 @@ export function rewriteSlot(slot: ReadSlot, visit: Visit) {
     : { ...slot, components } as const satisfies ReadSlot;
 }
 
-function someValue(value: JsonValue, test: (props: Props) => boolean): boolean {
+function propsInValue(value: JsonValue, test: (props: Props) => boolean): Props[] {
   if (isComponentData(value))
-    return someProps(value.props, test);
+    return propsThatPass(value.props, test);
 
   if (isList(value))
-    return value.some((item) => someValue(item, test));
+    return value.flatMap((item) => propsInValue(item, test));
 
-  return isRecord(value) && Object.values(value).some((item) => someValue(item, test));
+  return isRecord(value)
+    ? Object.values(value).flatMap((item) => propsInValue(item, test))
+    : [];
 }
 
-// Is there a component, at any depth, whose props pass the test?
-export function someProps(props: Props, test: (props: Props) => boolean): boolean {
-  return test(props) || Object.values(props).some((item) => someValue(item, test));
+function propsThatPass(props: Props, test: (props: Props) => boolean): Props[] {
+  return test(props)
+    ? [props]
+    : Object.values(props).flatMap((item) => propsInValue(item, test));
 }
 
-export function slotHolds(slot: ReadSlot, test: (props: Props) => boolean): boolean {
-  return slot.components.some((component) => someProps(component.props, test));
+// The components of a slot, at any depth, whose props pass the test. It does not look inside one that passed.
+export function propsIn(slot: ReadSlot, test: (props: Props) => boolean): Props[] {
+  return slot.components.flatMap((component) => propsThatPass(component.props, test));
 }

@@ -41,16 +41,21 @@ public data class PageSnapshot(
 
 private val NO_PAGE = PageSnapshot(page = null, state = LoadState.Ready, slots = emptyMap(), problems = emptyList())
 
-public data class ChangeResult(
-    // The links of the slots the caller has to load again, in page order.
-    val slotsToReload: List<String>,
-)
-
-private fun hasChangedRule(slot: ReadSlot, data: String): Boolean =
-    slot.update?.any { it.`when` == "changed" && it.data == data } ?: false
-
 private fun slotProblems(link: String, problems: List<ReadProblem>): List<ReadProblem> =
     problems.map { it.copy(path = "$link:${it.path}") }
+
+private fun problemsOutside(link: String, problems: List<ReadProblem>): List<ReadProblem> =
+    problems.filter { !it.path.startsWith("$link:") }
+
+// The page with this one slot changed and ready. Null when the page has no slot with this link.
+private fun PageSnapshot.withSlot(link: String, change: (ReadSlot) -> ReadSlot): PageSnapshot? {
+    if (page == null || page.slots.none { it.link == link }) return null
+
+    return copy(
+        page = page.copy(slots = page.slots.map { if (it.link == link) change(it) else it }),
+        slots = slots + (link to LoadState.Ready),
+    )
+}
 
 private fun JsonObject.hasId(componentId: String): Boolean = this["id"].asString() == componentId
 
@@ -60,12 +65,17 @@ public class PageStore internal constructor(private val contract: Contract) {
 
     public val snapshot: StateFlow<PageSnapshot> = state
 
-    private fun publish(next: PageSnapshot) {
+    // False when there is no next snapshot: nothing changed.
+    private fun publish(next: PageSnapshot?): Boolean {
+        if (next == null) return false
+
         state.value = next
+
+        return true
     }
 
-    public fun slotLinkOf(componentId: String): String? =
-        state.value.page?.slots?.firstOrNull { slot -> slotHolds(slot) { it.hasId(componentId) } }?.link
+    public fun slotLinkOf(componentId: String): String? = state.value.page?.slots
+        ?.firstOrNull { slot -> propsIn(slot) { it.hasId(componentId) }.isNotEmpty() }?.link
 
     public fun setPage(json: JsonElement) {
         val read = readPage(json, contract)
@@ -82,116 +92,67 @@ public class PageStore internal constructor(private val contract: Contract) {
 
     // False when the page has no slot with this link. A list keeps the next parts it had loaded.
     public fun replaceSlot(json: JsonElement): Boolean {
-        val current = state.value
-        val page = current.page
         val read = readSlot(json, contract)
         val link = read.value.link
+        val next = state.value.withSlot(link) { withLoadedParts(it, read.value) }
 
-        if (page == null || page.slots.none { it.link == link }) return false
-
-        val kept = current.problems.filter { !it.path.startsWith("$link:") }
-
-        publish(
-            current.copy(
-                page = page.copy(slots = page.slots.map { if (it.link == link) withLoadedParts(it, read.value) else it }),
-                slots = current.slots + (link to LoadState.Ready),
-                problems = kept + slotProblems(link, read.problems),
-            ),
-        )
-
-        return true
+        return publish(next?.copy(problems = problemsOutside(link, next.problems) + slotProblems(link, read.problems)))
     }
 
     // The slot has nothing to show: it stays on the page, empty, for its next update. False when the page has no slot with this link.
     public fun emptySlot(link: String): Boolean {
-        val current = state.value
-        val page = current.page
+        val next = state.value.withSlot(link) { it.copy(components = emptyList()) }
 
-        if (page == null || page.slots.none { it.link == link }) return false
+        return publish(next?.copy(problems = problemsOutside(link, next.problems)))
+    }
 
-        publish(
-            current.copy(
-                page = page.copy(slots = page.slots.map { if (it.link == link) it.copy(components = emptyList()) else it }),
-                slots = current.slots + (link to LoadState.Ready),
-                problems = current.problems.filter { !it.path.startsWith("$link:") },
-            ),
-        )
+    // The components of one address, as the answer has them. Without an answer they go. False when the page has no such slot.
+    public fun replaceComponents(address: ComponentAddress, json: JsonElement? = null): Boolean {
+        val read = json?.let { readSlot(it, contract) }
+        val fresh = read?.value?.components.orEmpty().associate { it.props["id"] to it.props }
 
-        return true
+        val next = state.value.withSlot(address.link) { slot ->
+            rewriteSlot(slot) { props ->
+                val incoming = fresh[props["id"]]
+
+                when {
+                    props["target"].asString() != address.target -> Decision.Inside
+                    incoming == null -> Decision.Remove
+                    else -> Decision.Replace(keepLoadedParts(props, incoming))
+                }
+            }
+        }
+
+        return publish(next?.copy(problems = next.problems + slotProblems(address.link, read?.problems.orEmpty())))
     }
 
     // Adds the items of the next part of a list. False when nothing was there to add to.
     public fun appendNext(componentId: String, json: JsonElement): Boolean {
-        val current = state.value
-        val page = current.page
         val read = readSlot(json, contract)
         val incoming = read.value.components.firstOrNull { it.props.hasId(componentId) }
         val link = slotLinkOf(componentId)
 
-        if (page == null || incoming == null || link == null) return false
+        if (incoming == null || link == null) return false
 
-        val slots = page.slots.map { slot ->
-            if (slot.link != link) {
-                slot
-            } else {
-                rewriteSlot(slot) { props ->
-                    if (props.hasId(componentId)) Decision.Replace(appendProps(props, incoming.props)) else Decision.Inside
-                }
+        val next = state.value.withSlot(link) { slot ->
+            rewriteSlot(slot) { props ->
+                if (props.hasId(componentId)) Decision.Replace(appendProps(props, incoming.props)) else Decision.Inside
             }
         }
 
-        publish(
-            current.copy(
-                page = page.copy(slots = slots),
-                slots = current.slots + (link to LoadState.Ready),
-                problems = current.problems + slotProblems(link, read.problems),
-            ),
-        )
-
-        return true
+        return publish(next?.copy(problems = next.problems + slotProblems(link, read.problems)))
     }
 
     public fun applyChange(change: Change): ChangeResult {
         val current = state.value
-        val page = current.page ?: return ChangeResult(emptyList())
-        val reload = mutableSetOf<String>()
-        var slots = page.slots
+        val page = current.page ?: return ChangeResult()
+        val changed = withChange(page, change)
 
-        // removed: one thing is gone. With a data name, only slots that listen to it.
-        for (removed in change.removed.orEmpty()) {
-            slots = slots.map { slot ->
-                if (removed.data != null && !hasChangedRule(slot, removed.data)) return@map slot
-
-                val next = rewriteSlot(slot) { props ->
-                    if (props["shows"].asString() == removed.shows) Decision.Remove else Decision.Inside
-                }
-
-                // The slot lost its last component: it loads again, one time.
-                if (next !== slot && next.components.isEmpty()) reload.add(slot.link)
-
-                next
-            }
+        if (changed.slots.indices.any { changed.slots[it] !== page.slots[it] }) {
+            publish(current.copy(page = page.copy(slots = changed.slots)))
         }
 
-        // updated: every slot that shows the thing loads again.
-        for (shows in change.updated.orEmpty()) {
-            for (slot in slots) {
-                if (slotHolds(slot) { it["shows"].asString() == shows }) reload.add(slot.link)
-            }
-        }
-
-        // changed: every slot with that "changed" rule loads again.
-        for (data in change.changed.orEmpty()) {
-            for (slot in slots) {
-                if (hasChangedRule(slot, data)) reload.add(slot.link)
-            }
-        }
-
-        if (slots.indices.any { slots[it] !== page.slots[it] }) {
-            publish(current.copy(page = page.copy(slots = slots)))
-        }
-
-        return ChangeResult(slots.map { it.link }.filter { it in reload })
+        return changed.toReload
     }
 
     // Another page is asked for and there is no answer to show: the page before goes.

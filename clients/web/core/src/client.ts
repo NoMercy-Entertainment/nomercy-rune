@@ -11,7 +11,7 @@ import { isRecord, parseRune, plain, type JsonValue, type RuneJson } from './jso
 import { readProblem, type ProblemDetails } from './problem.ts';
 import { RuneReadError, readWriteAnswer, type ReadComponent } from './read.ts';
 import { canShareWith, shareHandler, type ShareHost } from './share.ts';
-import { createPageStore, type PageStore } from './store.ts';
+import { createPageStore, type ComponentAddress, type PageStore } from './store.ts';
 import type { ActionData, Change, Text } from './wire.ts';
 
 export interface TransportRequest {
@@ -169,6 +169,8 @@ const isSuccess = (status: number): boolean => status >= 200 && status < 300;
 
 const NO_CONTENT = 204;
 
+const hasNoContent = (outcome: Outcome): boolean => outcome.ok && outcome.status === NO_CONTENT;
+
 // The body a request sends: the body of the action, with the values of a form laid over it by name.
 function bodyOf(action: ActionData, values: JsonValue | undefined): JsonValue | undefined {
   const own = action.body === undefined
@@ -207,6 +209,7 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
   let epoch = 0;
   const sequence = new Map<string, number>();
   const pendingNext = new Set<string>();
+  const loadingSlots = new Set<string>();
   // The link of the page the store holds.
   let opened: string | undefined;
   let intervals: Handle[] = [];
@@ -271,28 +274,14 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
   const slotOf = (link: string) =>
     store.getSnapshot().page?.slots.find((slot) => slot.link === link);
 
-  async function loadSlot(link: string, asked?: JsonValue): Promise<void> {
-    const body = asked ?? slotOf(link)?.body;
-    const ticket = begin(link);
-
-    const retry = (): void => {
-      void loadSlot(link, asked);
-    };
-
-    // A slot that was asked with a body is asked again with the QUERY verb (Contract.cs:43-44).
-    const outcome = await send(body === undefined
+  // A slot that was asked with a body is asked again with the QUERY verb (Contract.cs:43-44).
+  const ask = (address: string, body: JsonValue | undefined): Promise<Outcome> =>
+    send(body === undefined
       ? 'GET'
-      : 'QUERY', link, body);
+      : 'QUERY', address, body);
 
-    if (!isCurrent(ticket)) return;
-
-    // 204: the slot has nothing to show now. The page keeps it, empty, for its next update.
-    if (outcome.ok && outcome.status === NO_CONTENT) {
-      store.emptySlot(link);
-
-      return;
-    }
-
+  // Hands an answer to the store. One that failed or cannot be read marks its slot, and the content stays.
+  function land(link: string, outcome: Outcome, retry: () => void, use: (json: RuneJson) => void) {
     const failed = failure(outcome);
 
     if (failed !== undefined || !outcome.ok) {
@@ -302,12 +291,55 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     }
 
     try {
-      store.replaceSlot(outcome.json);
+      use(outcome.json);
     } catch (error) {
       if (!(error instanceof RuneReadError))
         throw error;
 
       store.markSlotFailed(link, error.message, retry);
+    }
+  }
+
+  async function loadSlot(link: string, asked?: JsonValue): Promise<void> {
+    const ticket = begin(link);
+
+    loadingSlots.add(link);
+
+    const outcome = await ask(link, asked ?? slotOf(link)?.body);
+
+    if (!isCurrent(ticket)) return;
+
+    loadingSlots.delete(link);
+
+    // 204: the slot has nothing to show now. The page keeps it, empty, for its next update.
+    if (hasNoContent(outcome)) {
+      store.emptySlot(link);
+
+      return;
+    }
+
+    land(link, outcome, () => void loadSlot(link, asked), store.replaceSlot);
+  }
+
+  // Asks one component alone: the rest of its slot stays as it is.
+  async function loadComponent(address: ComponentAddress): Promise<void> {
+    const { link, target } = address;
+    const slotSeq = sequence.get(link);
+    const ticket = begin(target);
+    const outcome = await ask(target, slotOf(link)?.body);
+
+    // The slot was loaded again while this ran: that answer is the newer one.
+    if (!isCurrent(ticket) || sequence.get(link) !== slotSeq) return;
+
+    if (hasNoContent(outcome)) {
+      store.replaceComponents(address);
+    } else {
+      land(link, outcome, () => void loadComponent(address), (json) =>
+        store.replaceComponents(address, json));
+    }
+
+    if (slotOf(link)?.components.length === 0) {
+      await loadSlot(link);
     }
   }
 
@@ -345,8 +377,7 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
   }
 
   async function open(link: string): Promise<void> {
-    epoch += 1;
-    stopIntervals();
+    close();
 
     const ticket = begin(link);
     const outcome = await send('GET', link);
@@ -386,11 +417,19 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
 
   function close(): void {
     epoch += 1;
+    loadingSlots.clear();
     stopIntervals();
   }
 
   async function applyChange(change: Change): Promise<void> {
-    await reloadAll(store.applyChange(change).slotsToReload);
+    const { slotsToReload, componentsToReload } = store.applyChange(change);
+    // The answer on its way to a loading slot can be from before the change: that slot is asked again whole.
+    const isLoading = ({ link }: ComponentAddress): boolean => loadingSlots.has(link);
+    const late = new Set(componentsToReload.filter(isLoading).map(({ link }) => link));
+    const slots = slotsToReload.concat([...late]);
+    const alone = componentsToReload.filter((address) => !isLoading(address));
+
+    await Promise.all([reloadAll(slots), ...alone.map(loadComponent)]);
   }
 
   async function sendRequest(action: ActionData, values?: JsonValue): Promise<RunResult> {
@@ -500,10 +539,6 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     const slotSeq = sequence.get(link);
     const ticket = begin(next);
 
-    const retry = (): void => {
-      void loadNext(component);
-    };
-
     pendingNext.add(id);
 
     const outcome = await send('GET', next);
@@ -512,22 +547,8 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
 
     if (!isCurrent(ticket) || sequence.get(link) !== slotSeq) return;
 
-    const failed = failure(outcome);
-
-    if (failed !== undefined || !outcome.ok) {
-      store.markSlotFailed(link, failed?.message ?? 'the request failed', retry, failed?.problem);
-
-      return;
-    }
-
-    try {
-      store.appendNext(id, outcome.json);
-    } catch (error) {
-      if (!(error instanceof RuneReadError))
-        throw error;
-
-      store.markSlotFailed(link, error.message, retry);
-    }
+    land(link, outcome, () => void loadNext(component), (json) =>
+      store.appendNext(id, json));
   }
 
   return {

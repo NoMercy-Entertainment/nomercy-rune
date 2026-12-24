@@ -24,6 +24,7 @@
               "title": "Garden",
               "shows": "department/garden",
               "id": "/shop/departments#ShopRow/ProductTile:department/garden",
+              "target": "/shop/departments?only=department%2Fgarden",
               "actions": [
                 {
                   "id": "open",
@@ -44,6 +45,7 @@
               "title": "Kitchen",
               "shows": "department/kitchen",
               "id": "/shop/departments#ShopRow/ProductTile:department/kitchen",
+              "target": "/shop/departments?only=department%2Fkitchen",
               "actions": [
                 {
                   "id": "open",
@@ -64,6 +66,7 @@
               "title": "Tools",
               "shows": "department/tools",
               "id": "/shop/departments#ShopRow/ProductTile:department/tools",
+              "target": "/shop/departments?only=department%2Ftools",
               "actions": [
                 {
                   "id": "open",

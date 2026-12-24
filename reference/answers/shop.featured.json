@@ -25,6 +25,7 @@
         "price": "5.50",
         "shows": "product/3",
         "id": "/shop/featured#ProductTile:product/3",
+        "target": "/shop/featured?only=product%2F3",
         "actions": [
           {
             "id": "open",

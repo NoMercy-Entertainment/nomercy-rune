@@ -50,7 +50,7 @@ private fun rewriteValue(value: JsonElement, visit: Visit): JsonElement? {
         return if (rewritten === props) {
             value
         } else {
-            JsonObject(mapOf("component" to envelope.getValue("component"), "props" to rewritten))
+            JsonObject(envelope + ("props" to rewritten))
         }
     }
 
@@ -114,16 +114,16 @@ internal fun rewriteSlot(slot: ReadSlot, visit: Visit): ReadSlot {
     return if (same) slot else slot.copy(components = components)
 }
 
-private fun someValue(value: JsonElement, test: (JsonObject) -> Boolean): Boolean = when {
-    isComponentData(value) -> someProps((value as JsonObject).getValue("props") as JsonObject, test)
-    value is JsonArray -> value.any { someValue(it, test) }
-    value is JsonObject -> value.values.any { someValue(it, test) }
-    else -> false
+private fun propsInValue(value: JsonElement, test: (JsonObject) -> Boolean): List<JsonObject> = when {
+    isComponentData(value) -> propsThatPass((value as JsonObject).getValue("props") as JsonObject, test)
+    value is JsonArray -> value.flatMap { propsInValue(it, test) }
+    value is JsonObject -> value.values.flatMap { propsInValue(it, test) }
+    else -> emptyList()
 }
 
-// Is there a component, at any depth, whose props pass the test?
-internal fun someProps(props: JsonObject, test: (JsonObject) -> Boolean): Boolean =
-    test(props) || props.values.any { someValue(it, test) }
+private fun propsThatPass(props: JsonObject, test: (JsonObject) -> Boolean): List<JsonObject> =
+    if (test(props)) listOf(props) else props.values.flatMap { propsInValue(it, test) }
 
-internal fun slotHolds(slot: ReadSlot, test: (JsonObject) -> Boolean): Boolean =
-    slot.components.any { someProps(it.props, test) }
+// The components of a slot, at any depth, whose props pass the test. It does not look inside one that passed.
+internal fun propsIn(slot: ReadSlot, test: (JsonObject) -> Boolean): List<JsonObject> =
+    slot.components.flatMap { propsThatPass(it.props, test) }
