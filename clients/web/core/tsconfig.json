@@ -2,6 +2,7 @@
   "extends": "@nomercy-entertainment/strict-typescript/tsconfig/node.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true,
+    "customConditions": ["@nomercy-entertainment/source"],
     "noEmit": true
   },
   "include": [
