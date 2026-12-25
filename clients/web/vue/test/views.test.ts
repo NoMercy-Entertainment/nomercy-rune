@@ -1,6 +1,6 @@
 import { createRuneClient, type Clock, type RuneClient, type Transport } from '@nomercy-entertainment/rune';
 import { flushPromises, mount } from '@vue/test-utils';
-import { createApp, defineComponent, h } from 'vue';
+import { createApp, defineComponent, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createRegistry,
@@ -164,7 +164,61 @@ describe('the page view', () => {
     wrapper.unmount();
   });
 
-  it('calls shown after the page opens, and closes the client on unmount', async () => {
+  it('draws nothing of the page before in its place', async () => {
+    const { plugin, client } = setup(async () => ({
+      status: 200,
+      json: pageOf(slots.accessibility),
+    }));
+
+    await client.open('/abilities');
+
+    const drawn = vi.fn(() => h('p'));
+    const wrapper = mount(RunePage, {
+      props: { link: '/other' },
+      slots: { default: drawn, loading: () => h('p', { id: 'loading' }, 'wait') },
+      global: { plugins: [plugin] },
+      attachTo: document.body,
+    });
+
+    await nextTick();
+
+    expect(drawn).not.toHaveBeenCalled();
+    expect(document.getElementById('loading')).not.toBeNull();
+
+    await flushPromises();
+
+    expect(drawn).toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('asks each slot once: the fresh page has them all, also those of a pageLoad rule', async () => {
+    const asked: string[] = [];
+    const { plugin } = setup(async ({ url }) => {
+      asked.push(url);
+
+      return {
+        status: 200,
+        json: pageOf({
+          key: ['card'],
+          link: '/card',
+          update: [{ when: 'pageLoad' }],
+          components: [],
+        }),
+      };
+    });
+    const wrapper = mount(RunePage, {
+      props: { link: '/abilities' },
+      global: { plugins: [plugin] },
+      attachTo: document.body,
+    });
+
+    await flushPromises();
+
+    expect(asked).toEqual(['/abilities']);
+    wrapper.unmount();
+  });
+
+  it('closes the client on unmount', async () => {
     const { plugin, client, clock } = setup(async () => ({
       status: 200,
       json: pageOf({
@@ -174,7 +228,6 @@ describe('the page view', () => {
         components: [],
       }),
     }));
-    const shown = vi.spyOn(client, 'shown');
     const close = vi.spyOn(client, 'close');
     const wrapper = mount(RunePage, {
       props: { link: '/abilities' },
@@ -184,7 +237,6 @@ describe('the page view', () => {
 
     await flushPromises();
 
-    expect(shown).toHaveBeenCalledOnce();
     expect(clock.active()).toBe(1);
 
     wrapper.unmount();

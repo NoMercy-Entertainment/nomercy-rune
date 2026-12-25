@@ -293,6 +293,11 @@ public class RuneClient internal constructor(
     public suspend fun open(link: String) {
         close()
 
+        // Another page never shows the one before. A first page can start on an answer its host put in the store.
+        if (opened != null && opened != link) store.dropPage()
+
+        opened = link
+
         val ticket = begin(link)
         val outcome = send("GET", link)
 
@@ -314,14 +319,10 @@ public class RuneClient internal constructor(
             return
         }
 
-        opened = link
         startIntervals()
     }
 
-    // A page that does not load again keeps its content; another page never shows the one before.
     private fun failPage(link: String, message: String, problem: ProblemDetails? = null) {
-        if (opened != null && opened != link) store.dropPage()
-
         store.markPageFailed(message, { scope.launch { open(link) } }, problem)
     }
 

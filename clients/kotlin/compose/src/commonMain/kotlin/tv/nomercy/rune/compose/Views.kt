@@ -120,7 +120,7 @@ public fun RuneSlots(slots: List<ReadSlot>) {
     }
 }
 
-// A page: opens its link when it enters the composition, calls `shown`, and closes on leaving.
+// A page: opens its link when it enters the composition and closes on leaving.
 // `arrange` lets an app place slots itself, as a letter index beside the page.
 @Composable
 public fun RunePage(
@@ -135,10 +135,7 @@ public fun RunePage(
     // Another client (the app moved to another server address) opens the page again.
     val client = rune.client
 
-    LaunchedEffect(client, link) {
-        client.open(link)
-        client.shown()
-    }
+    LaunchedEffect(client, link) { client.open(link) }
 
     DisposableEffect(client, link) {
         onDispose { client.close() }

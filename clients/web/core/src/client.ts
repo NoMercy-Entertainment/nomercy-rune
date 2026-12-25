@@ -73,6 +73,8 @@ export interface ClientOptions<Handle> {
   readonly device?: Device;
   // What the "share" action uses. Without one, a host registers its own onAction('share').
   readonly shareHost?: ShareHost;
+  // The last answer the host kept of a page: the page starts on it while its fresh answer loads.
+  readonly lastAnswer?: (link: string) => RuneJson | undefined;
 }
 
 export interface RuneClient {
@@ -367,17 +369,34 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     }
   }
 
-  // A page that does not load again keeps its content; another page never shows the one before.
   function failPage(link: string, message: string, problem?: ProblemDetails): void {
-    if (opened !== undefined && opened !== link) {
-      store.dropPage();
-    }
-
     store.markPageFailed(message, () => void open(link), problem);
+  }
+
+  // Another page never shows the one before: it starts on its own last answer, or empty.
+  function startOn(link: string): void {
+    store.dropPage();
+    opened = link;
+
+    const last = options.lastAnswer?.(link);
+
+    if (last === undefined) return;
+
+    try {
+      store.setPage(last);
+    } catch (error) {
+      // The fresh answer reports what the contract cannot read.
+      if (!(error instanceof RuneReadError))
+        throw error;
+    }
   }
 
   async function open(link: string): Promise<void> {
     close();
+
+    if (opened !== link) {
+      startOn(link);
+    }
 
     const ticket = begin(link);
     const outcome = await send('GET', link);
@@ -403,7 +422,6 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
       return;
     }
 
-    opened = link;
     startIntervals();
   }
 

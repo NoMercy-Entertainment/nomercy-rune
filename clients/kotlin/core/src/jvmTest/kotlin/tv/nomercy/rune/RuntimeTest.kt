@@ -16,6 +16,7 @@ import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -684,6 +685,18 @@ class FailureModelTest {
 
         assertIs<LoadState.Failed>(snapshot.state)
         assertEquals(null, snapshot.page)
+    }
+
+    @Test
+    fun `a page never shows the one before while its answer is on its way`() = runTest {
+        val world = openPage(CONTINUE)
+
+        world.server.serveJson("GET", "/gone", 404, parseRune("""{"status":"error"}"""))
+        val opening = launch(start = CoroutineStart.UNDISPATCHED) { world.client.open("/gone") }
+
+        assertEquals(null, world.client.store.snapshot.value.page)
+
+        opening.join()
     }
 
     @Test

@@ -127,31 +127,34 @@ export const RuneNode = defineComponent((props: { data: ReadComponent }) => {
 export const RuneSlot = defineComponent((props: { slot: ReadSlot }) => () =>
   props.slot.components.map((data, index) => h(RuneNode, { data, key: keyOf(data, index) })), { props: ['slot'] });
 
-// A page: opens its link on mount, calls `shown`, and closes on unmount.
+// A page: opens its link on mount and closes on unmount.
 // Slots: `loading` while there is no page, `failed` with `{ message, httpStatus, retry }` when it did not open.
 // `default` with `{ slots }`: the app lays the page's slots out itself (each with RuneSlot); with none, they follow each other.
 export const RunePage = defineComponent((props: { link: string }, { slots }) => {
   const { client } = useRune();
   const snapshot = usePageSnapshot(client.store);
+  // The store can still hold the page before when this one draws first.
+  const opened = shallowRef<string>();
 
-  const open = async (link: string): Promise<void> => {
-    await client.open(link);
-    await client.shown();
+  const open = (link: string): void => {
+    void client.open(link);
+    opened.value = link;
   };
 
   onMounted(() => {
-    void open(props.link);
+    open(props.link);
   });
 
-  watch(() => props.link, (link) => {
-    void open(link);
-  });
+  watch(() => props.link, open);
 
   onBeforeUnmount(() => {
     client.close();
   });
 
   return () => {
+    if (opened.value !== props.link)
+      return slots.loading?.();
+
     const { page, state } = snapshot.value;
 
     if (page !== undefined) {

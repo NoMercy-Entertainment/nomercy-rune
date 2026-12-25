@@ -75,13 +75,16 @@ function actionIn(file: string, target: string, id?: string): ActionData {
   return found;
 }
 
-function setup(page: RuneJson) {
+type LastAnswer = (link: string) => RuneJson | undefined;
+
+function setup(page: RuneJson, lastAnswer: LastAnswer = () => undefined) {
   const server = createFakeServer();
   const clock = createFakeClock();
   const client = createRuneClient({
     transport: server.transport,
     contract,
     clock,
+    lastAnswer,
   });
 
   server.serveJson('GET', '/test', 200, page);
@@ -695,6 +698,43 @@ describe('the failure model', () => {
 
     expect(snapshot.state.status).toBe('failed');
     expect(snapshot.page).toBeUndefined();
+  });
+
+  it('a page never shows the one before while its answer is on its way', async () => {
+    const { server, client } = await openPage(CONTINUE);
+
+    server.serveJson('GET', '/other', 200, pageOf(HERO));
+    const opening = client.open('/other');
+
+    expect(client.store.getSnapshot().page).toBeUndefined();
+
+    await opening;
+
+    expect(slotsOf(client)).toHaveLength(1);
+  });
+
+  it('a page starts on its last answer, and the fresh answer replaces it', async () => {
+    const { server, client } = setup(pageOf(HERO), () =>
+      pageOf(CONTINUE, HERO));
+    const opening = client.open('/test');
+
+    expect(server.urls()).toEqual(['/test']);
+    expect(slotsOf(client)).toHaveLength(2);
+
+    await opening;
+
+    expect(slotsOf(client)).toHaveLength(1);
+  });
+
+  it('a page without an answer the contract can read starts empty', async () => {
+    const { client } = setup(pageOf(HERO), () => ({ slots: 'none' }));
+    const opening = client.open('/test');
+
+    expect(client.store.getSnapshot().page).toBeUndefined();
+
+    await opening;
+
+    expect(slotsOf(client)).toHaveLength(1);
   });
 
   it('failure (a): nothing throws out of an interval when the transport rejects', async () => {
