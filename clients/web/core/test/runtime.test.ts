@@ -700,6 +700,20 @@ describe('the failure model', () => {
     expect(snapshot.page).toBeUndefined();
   });
 
+  it.each([
+    { answer: 404, slots: undefined },
+    { answer: 500, slots: 1 },
+  ])('a page that starts on its last answer holds $slots slots after an answer of $answer', async ({ answer, slots }) => {
+    const last = () => pageOf(CONTINUE);
+    const { server, client } = setup(pageOf(CONTINUE), last);
+
+    server.serveJson('GET', '/kept', answer, { status: 'error' });
+    await client.open('/kept');
+
+    expect(client.store.getSnapshot().state.status).toBe('failed');
+    expect(client.store.getSnapshot().page?.slots.length).toBe(slots);
+  });
+
   it('a page never shows the one before while its answer is on its way', async () => {
     const { server, client } = await openPage(CONTINUE);
 

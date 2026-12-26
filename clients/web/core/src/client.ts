@@ -170,6 +170,7 @@ interface Ticket {
 const isSuccess = (status: number): boolean => status >= 200 && status < 300;
 
 const NO_CONTENT = 204;
+const NOT_FOUND = 404;
 
 const hasNoContent = (outcome: Outcome): boolean => outcome.ok && outcome.status === NO_CONTENT;
 
@@ -214,6 +215,8 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
   const loadingSlots = new Set<string>();
   // The link of the page the store holds.
   let opened: string | undefined;
+  // The changes heard while the page is being left; undefined while it is not.
+  let heldChanges: Change[] | undefined;
   let intervals: Handle[] = [];
   let navigate: NavigateHandler | undefined;
   let confirm: ConfirmHandler | undefined;
@@ -393,6 +396,7 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
 
   async function open(link: string): Promise<void> {
     close();
+    heldChanges = undefined;
 
     if (opened !== link) {
       startOn(link);
@@ -406,6 +410,11 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     const failed = failure(outcome);
 
     if (failed !== undefined || !outcome.ok) {
+      // Gone, not out of reach: its last answer must not stand in for it.
+      if (outcome.ok && outcome.status === NOT_FOUND) {
+        store.dropPage();
+      }
+
       failPage(link, failed?.message ?? 'the request failed', failed?.problem);
 
       return;
@@ -440,6 +449,12 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
   }
 
   async function applyChange(change: Change): Promise<void> {
+    if (heldChanges !== undefined) {
+      heldChanges.push(change);
+
+      return;
+    }
+
     const { slotsToReload, componentsToReload } = store.applyChange(change);
     // The answer on its way to a loading slot can be from before the change: that slot is asked again whole.
     const isLoading = ({ link }: ComponentAddress): boolean => loadingSlots.has(link);
@@ -503,32 +518,60 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
     }
   }
 
-  async function run(action: ActionData, given: ActionContext = {}): Promise<RunResult> {
-    const { values, ...context } = given;
+  // The page can be about the very thing the write ends, so it hears no change until the next page opens.
+  async function runAndLeave(
+    action: ActionData,
+    next: string,
+    values: JsonValue | undefined,
+    context: ActionContext,
+  ): Promise<RunResult> {
+    const waiting: Change[] = [];
 
-    if (action.confirm !== undefined) {
-      if (confirm === undefined) {
-        store.addProblem({
-          kind: 'noConfirmHandler',
-          path: action.target,
-          message: `the action '${action.kind}' asks for a confirm and no confirm handler is set`,
-        });
+    heldChanges = waiting;
 
-        return { status: 'unhandled' };
-      }
+    const result = await sendRequest(action, values);
 
-      if (!(await confirm(action.confirm, action)))
-        return { status: 'canceled' };
+    if (result.status === 'ok') {
+      navigate?.(next, { ...context, replace: true });
+    } else {
+      heldChanges = undefined;
+      await Promise.all(waiting.map(applyChange));
     }
 
+    return result;
+  }
+
+  // Why the action does not run: nobody can ask its question, or the user said no.
+  async function refusalOf(action: ActionData, question: Text): Promise<RunResult | undefined> {
+    if (confirm === undefined) {
+      store.addProblem({
+        kind: 'noConfirmHandler',
+        path: action.target,
+        message: `the action '${action.kind}' asks for a confirm and no confirm handler is set`,
+      });
+
+      return { status: 'unhandled' };
+    }
+
+    return await confirm(question, action)
+      ? undefined
+      : { status: 'canceled' };
+  }
+
+  async function run(action: ActionData, given: ActionContext = {}): Promise<RunResult> {
+    const { values, ...context } = given;
+    // No question, no wait: the action starts in the same step as the press.
+    const refusal = action.confirm === undefined
+      ? undefined
+      : await refusalOf(action, action.confirm);
+
+    if (refusal !== undefined)
+      return refusal;
+
     if (action.kind === 'request') {
-      const result = await sendRequest(action, values);
-
-      if (result.status === 'ok' && action.thenOpen !== undefined) {
-        navigate?.(action.thenOpen, context);
-      }
-
-      return result;
+      return action.thenOpen === undefined || navigate === undefined
+        ? sendRequest(action, values)
+        : runAndLeave(action, action.thenOpen, values, context);
     }
 
     if (action.kind === 'navigate' && navigate !== undefined) {

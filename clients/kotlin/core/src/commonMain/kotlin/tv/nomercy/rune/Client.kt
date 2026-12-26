@@ -113,6 +113,7 @@ private class Ticket(val epoch: Int, val address: String, val seq: Int)
 private fun isSuccess(status: Int): Boolean = status in 200..299
 
 private const val NO_CONTENT = 204
+private const val NOT_FOUND = 404
 
 private fun hasNoContent(outcome: Reply): Boolean = outcome is Reply.Answer && outcome.status == NO_CONTENT
 
@@ -172,6 +173,9 @@ public class RuneClient internal constructor(
 
     // The link of the page the store holds.
     private var opened: String? = null
+
+    // The changes heard while the page is being left; null while it is not.
+    private var heldChanges: MutableList<Change>? = null
     private var navigate: NavigateHandler? = null
     private var confirm: ConfirmHandler? = null
     private val handlers = mutableMapOf<String, ActionHandler>()
@@ -292,6 +296,7 @@ public class RuneClient internal constructor(
 
     public suspend fun open(link: String) {
         close()
+        heldChanges = null
 
         // Another page never shows the one before. A first page can start on an answer its host put in the store.
         if (opened != null && opened != link) store.dropPage()
@@ -306,6 +311,9 @@ public class RuneClient internal constructor(
         val failed = failure(outcome)
 
         if (failed != null || outcome !is Reply.Answer) {
+            // Gone, not out of reach: its last answer must not stand in for it.
+            if ((outcome as? Reply.Answer)?.status == NOT_FOUND) store.dropPage()
+
             failPage(link, failed?.message ?: "the request failed", failed?.problem)
 
             return
@@ -340,6 +348,12 @@ public class RuneClient internal constructor(
 
     // A change that did not come from run: from a socket, for example.
     public suspend fun applyChange(change: Change) {
+        heldChanges?.let { held ->
+            held.add(change)
+
+            return
+        }
+
         val toReload = store.applyChange(change)
         // The answer on its way to a loading slot can be from before the change: that slot is asked again whole.
         val (late, alone) = toReload.componentsToReload.partition { it.link in loadingSlots }
@@ -388,6 +402,24 @@ public class RuneClient internal constructor(
         return result
     }
 
+    // The page can be about the very thing the write ends, so it hears no change until the next page opens.
+    private suspend fun runAndLeave(action: ActionData, values: JsonElement?, leave: () -> Unit): RunResult {
+        val waiting = mutableListOf<Change>()
+
+        heldChanges = waiting
+
+        val result = sendRequest(action, values)
+
+        if (result.status == "ok") {
+            leave()
+        } else {
+            heldChanges = null
+            waiting.forEach { applyChange(it) }
+        }
+
+        return result
+    }
+
     // False for an action no handler runs (a "play" with no player): the view hides its button.
     public fun canRun(action: ActionData): Boolean = when (action.kind) {
         "request", "navigate" -> true
@@ -421,11 +453,13 @@ public class RuneClient internal constructor(
         val go = navigate
 
         if (action.kind == "request") {
-            val result = sendRequest(action, values)
+            val next = action.thenOpen
 
-            if (result.status == "ok") action.thenOpen?.let { page -> go?.invoke(page, context) }
-
-            return result
+            return if (next == null || go == null) {
+                sendRequest(action, values)
+            } else {
+                runAndLeave(action, values) { go(next, context + ("replace" to JsonPrimitive(true))) }
+            }
         }
 
         if (action.kind == "navigate" && go != null) {

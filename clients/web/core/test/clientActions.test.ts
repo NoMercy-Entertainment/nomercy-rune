@@ -72,27 +72,60 @@ describe('the actions a client runs by itself', () => {
     expect(seen).toEqual(['[{"provider":"youtube","key":"abc123"}]']);
   });
 
-  it.each([
-    { answer: 200, opened: ['/lists'] },
-    { answer: 404, opened: [] },
-  ])('run: a write answered with $answer opens $opened', async ({ answer, opened }) => {
-    const { server, client } = setup({ key: ['test'], slots: [] });
-    const pages: string[] = [];
-
-    client.onNavigate((target) => {
-      pages.push(target);
-    });
-
-    server.serveJson('DELETE', '/lists/1', answer, { status: 'ok' });
-
-    await client.run({
+  describe('a write that names the page to open when it worked', () => {
+    const SLOT = '/test/items';
+    const page = {
+      key: ['test'],
+      slots: [{
+        key: ['test', 'items'],
+        link: SLOT,
+        update: [{ when: 'changed', data: 'Lists' }],
+        components: [],
+      }],
+    } as const satisfies RuneJson;
+    const REMOVE = {
       kind: 'request',
       method: 'DELETE',
       target: '/lists/1',
       thenOpen: '/lists',
+    } as const satisfies ActionData;
+
+    it.each([
+      { answer: 200, opened: [['/lists', { replace: true }]] },
+      { answer: 404, opened: [] },
+    ])('opens $opened after an answer of $answer', async ({ answer, opened }) => {
+      const { server, client } = setup(page);
+      const pages: unknown[] = [];
+
+      client.onNavigate((...asked) => {
+        pages.push(asked);
+      });
+
+      server.serveJson('DELETE', '/lists/1', answer, { status: 'ok' });
+      await client.run(REMOVE);
+
+      expect(pages).toEqual(opened);
     });
 
-    expect(pages).toEqual(opened);
+    // The thing is gone: its page would ask for itself again and report that it cannot be found.
+    it.each([
+      { answer: 200, asked: 0 },
+      { answer: 404, asked: 1 },
+    ])('a change heard meanwhile loads the slot $asked times after an answer of $answer', async ({ answer, asked }) => {
+      const { server, client } = setup(page);
+
+      server.serveJson('DELETE', '/lists/1', answer, { status: 'ok' });
+      server.serveJson('GET', SLOT, 200, page.slots[0]);
+      client.onNavigate(() => undefined);
+      await client.open('/test');
+
+      const running = client.run(REMOVE);
+
+      await client.applyChange({ changed: ['Lists'] });
+      await running;
+
+      expect(server.urls().filter((url) => url === SLOT)).toHaveLength(asked);
+    });
   });
 
   it('canRun: play with no handler is false, with a handler it is true', () => {

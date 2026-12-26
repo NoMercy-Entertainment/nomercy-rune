@@ -12,11 +12,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -27,6 +30,7 @@ private val contract = referenceContract()
 private val share = ActionData(kind = "share", target = "https://example.com/item/1")
 private val play = ActionData(kind = "play", target = "", sources = listOf(MediaSource(provider = "youtube", key = "abc123")))
 private val navigate = ActionData(kind = "navigate", target = "/item/1")
+private val removeList = ActionData(kind = "request", method = "DELETE", target = "/lists/1", thenOpen = "/lists")
 private val menu = ActionData(
     kind = "menu",
     target = "",
@@ -96,16 +100,41 @@ class ClientActionsTest {
         val opened = listOf(200, 404).map { answer ->
             val server = FakeServer()
             val client = setup(emptyPage(), server)
-            val pages = mutableListOf<String>()
+            val pages = mutableListOf<Pair<String, ActionContext>>()
 
             server.serveJson("DELETE", "/lists/1", answer, buildJsonObject { put("status", "ok") })
-            client.onNavigate { target, _ -> pages.add(target) }
-            client.run(ActionData(kind = "request", method = "DELETE", target = "/lists/1", thenOpen = "/lists"))
+            client.onNavigate { target, context -> pages.add(target to context) }
+            client.run(removeList)
 
             pages.toList()
         }
 
-        assertEquals(listOf(listOf("/lists"), emptyList()), opened)
+        assertEquals(listOf(listOf("/lists" to mapOf("replace" to JsonPrimitive(true))), emptyList()), opened)
+    }
+
+    // The thing is gone: its page would ask for itself again and report that it cannot be found.
+    @Test
+    fun `a change heard during such a write loads the page's slot only when the write failed`() = runTest {
+        val slot = parseRune("""{"key":["test","items"],"link":"/test/items","update":[{"when":"changed","data":"Lists"}],"components":[]}""")
+        val page = parseRune("""{"key":["test"],"slots":[$slot]}""")
+        val asked = listOf(200, 404).map { answer ->
+            val server = FakeServer()
+            val client = setup(page, server)
+
+            server.serveJson("DELETE", "/lists/1", answer, buildJsonObject { put("status", "ok") })
+            server.serveJson("GET", "/test/items", 200, slot)
+            client.onNavigate { _, _ -> }
+            client.open("/test")
+
+            val running = launch(start = CoroutineStart.UNDISPATCHED) { client.run(removeList) }
+
+            client.applyChange(Change(changed = listOf("Lists")))
+            running.join()
+
+            server.urls().count { it == "/test/items" }
+        }
+
+        assertEquals(listOf(0, 1), asked)
     }
 
     @Test

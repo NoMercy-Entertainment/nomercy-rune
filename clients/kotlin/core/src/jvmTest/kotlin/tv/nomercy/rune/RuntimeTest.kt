@@ -688,6 +688,17 @@ class FailureModelTest {
     }
 
     @Test
+    fun `a page the server no longer has does not stay on screen`() = runTest {
+        val world = openPage(CONTINUE)
+
+        world.server.serveJson("GET", "/test", 404, parseRune("""{"status":"error"}"""))
+        world.client.open("/test")
+
+        assertIs<LoadState.Failed>(world.client.store.snapshot.value.state)
+        assertEquals(null, world.client.store.snapshot.value.page)
+    }
+
+    @Test
     fun `a page never shows the one before while its answer is on its way`() = runTest {
         val world = openPage(CONTINUE)
 
