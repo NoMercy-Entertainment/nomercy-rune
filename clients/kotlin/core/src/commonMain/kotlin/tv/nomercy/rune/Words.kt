@@ -37,8 +37,8 @@ public class WordTable internal constructor() {
 
     public val table: StateFlow<Translations?> = words
 
-    // The words of one more answer. Another language replaces the table.
-    internal fun take(more: Translations?) {
+    // The words of one more answer, also of one the host asked itself. Another language replaces the table.
+    public fun take(more: Translations?) {
         if (more == null) return
 
         val known = words.value?.takeIf { it.language == more.language }?.texts.orEmpty()
