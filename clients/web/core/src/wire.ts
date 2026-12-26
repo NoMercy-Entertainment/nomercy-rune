@@ -39,6 +39,7 @@ export const wireShapes = {
       method: { type: 'string' },
       sources: { type: 'list<MediaSource>' },
       target: { type: 'string', required: true },
+      thenOpen: { type: 'string' },
     },
   },
   Change: {

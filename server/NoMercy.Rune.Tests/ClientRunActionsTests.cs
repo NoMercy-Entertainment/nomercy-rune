@@ -68,5 +68,19 @@ public sealed class ClientRunActionsTests
 
         Assert.Null(wire["action"]!["items"]);
         Assert.Null(wire["action"]!["sources"]);
+        Assert.Null(wire["action"]!["thenOpen"]);
+    }
+
+    [Fact]
+    public void ThenOpen_GivenAPage_WritesItBesideTheRequest()
+    {
+        UiAction delete = UiActions
+            .Request("delete", HttpMethod.Delete, new Uri("/lists/1", UriKind.Relative))
+            .ThenOpen(new Uri("/lists", UriKind.Relative));
+
+        JObject wire = Wire(delete);
+
+        Assert.Equal("/lists/1", (string?)wire["action"]!["target"]);
+        Assert.Equal("/lists", (string?)wire["action"]!["thenOpen"]);
     }
 }

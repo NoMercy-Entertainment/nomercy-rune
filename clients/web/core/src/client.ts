@@ -521,8 +521,15 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
         return { status: 'canceled' };
     }
 
-    if (action.kind === 'request')
-      return sendRequest(action, values);
+    if (action.kind === 'request') {
+      const result = await sendRequest(action, values);
+
+      if (result.status === 'ok' && action.thenOpen !== undefined) {
+        navigate?.(action.thenOpen, context);
+      }
+
+      return result;
+    }
 
     if (action.kind === 'navigate' && navigate !== undefined) {
       navigate(action.target, context);

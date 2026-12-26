@@ -33,9 +33,7 @@ private val menu = ActionData(
     items = listOf(UiAction(id = "share", action = share), UiAction(id = "trailer", action = play)),
 )
 
-private fun TestScope.setup(page: JsonElement): RuneClient {
-    val server = FakeServer()
-
+private fun TestScope.setup(page: JsonElement, server: FakeServer = FakeServer()): RuneClient {
     server.serveJson("GET", "/test", 200, page)
 
     return createRuneClient(
@@ -91,6 +89,23 @@ class ClientActionsTest {
 
         assertEquals("ok", client.run(play).status)
         assertEquals(listOf("youtube:abc123"), seen)
+    }
+
+    @Test
+    fun `run a write opens its next page when it worked, and stays when it failed`() = runTest {
+        val opened = listOf(200, 404).map { answer ->
+            val server = FakeServer()
+            val client = setup(emptyPage(), server)
+            val pages = mutableListOf<String>()
+
+            server.serveJson("DELETE", "/lists/1", answer, buildJsonObject { put("status", "ok") })
+            client.onNavigate { target, _ -> pages.add(target) }
+            client.run(ActionData(kind = "request", method = "DELETE", target = "/lists/1", thenOpen = "/lists"))
+
+            pages.toList()
+        }
+
+        assertEquals(listOf(listOf("/lists"), emptyList()), opened)
     }
 
     @Test

@@ -115,6 +115,9 @@ public sealed record ActionData
 
     /// <summary>For "play": what the app's player can play. The client hides the button when the app has no player.</summary>
     public IReadOnlyList<MediaSource>? Sources { get; init; }
+
+    /// <summary>For "request": the page the client opens when the write worked. A page that deletes its own thing is gone.</summary>
+    public string? ThenOpen { get; init; }
 }
 
 /// <summary>One thing to play: the provider ("youtube") and its key for that thing.</summary>

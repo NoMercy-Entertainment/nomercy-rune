@@ -31,6 +31,7 @@ public val wireShapes: Map<String, ShapeSpec> = mapOf(
             "method" to FieldSpec("string"),
             "sources" to FieldSpec("list<MediaSource>"),
             "target" to FieldSpec("string", required = true),
+            "thenOpen" to FieldSpec("string"),
         ),
     ),
     "Change" to ShapeSpec(
@@ -247,6 +248,7 @@ public data class ActionData(
     val method: String? = null,
     val sources: List<MediaSource>? = null,
     val target: String,
+    val thenOpen: String? = null,
 ) {
     public companion object {
         public fun fromJson(json: JsonElement?): ActionData? {
@@ -260,6 +262,7 @@ public data class ActionData(
                 method = obj["method"].asString(),
                 sources = obj["sources"].asList { v1 -> MediaSource.fromJson(v1) },
                 target = obj["target"].asString() ?: return null,
+                thenOpen = obj["thenOpen"].asString(),
             )
         }
     }

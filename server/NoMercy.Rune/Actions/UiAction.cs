@@ -86,6 +86,13 @@ public sealed record UiAction
         {
             Action = Action with { Confirm = new(key, values) },
         };
+
+    /// <summary>The client opens this page when the write worked: a deleted thing has no page to stay on.</summary>
+    public UiAction ThenOpen(Uri page) =>
+        this with
+        {
+            Action = Action with { ThenOpen = page.OriginalString },
+        };
 }
 
 /// <summary>The kinds of action of the engine. An app adds its own.</summary>

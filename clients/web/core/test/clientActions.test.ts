@@ -72,6 +72,29 @@ describe('the actions a client runs by itself', () => {
     expect(seen).toEqual(['[{"provider":"youtube","key":"abc123"}]']);
   });
 
+  it.each([
+    { answer: 200, opened: ['/lists'] },
+    { answer: 404, opened: [] },
+  ])('run: a write answered with $answer opens $opened', async ({ answer, opened }) => {
+    const { server, client } = setup({ key: ['test'], slots: [] });
+    const pages: string[] = [];
+
+    client.onNavigate((target) => {
+      pages.push(target);
+    });
+
+    server.serveJson('DELETE', '/lists/1', answer, { status: 'ok' });
+
+    await client.run({
+      kind: 'request',
+      method: 'DELETE',
+      target: '/lists/1',
+      thenOpen: '/lists',
+    });
+
+    expect(pages).toEqual(opened);
+  });
+
   it('canRun: play with no handler is false, with a handler it is true', () => {
     const { client } = setup({ key: ['test'], slots: [] });
 

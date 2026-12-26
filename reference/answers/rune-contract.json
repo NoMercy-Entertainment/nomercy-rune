@@ -561,6 +561,9 @@
         "target": {
           "type": "string",
           "required": true
+        },
+        "thenOpen": {
+          "type": "string"
         }
       }
     },

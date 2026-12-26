@@ -418,9 +418,15 @@ public class RuneClient internal constructor(
             if (!ask(confirmText, action)) return RunResult("canceled")
         }
 
-        if (action.kind == "request") return sendRequest(action, values)
-
         val go = navigate
+
+        if (action.kind == "request") {
+            val result = sendRequest(action, values)
+
+            if (result.status == "ok") action.thenOpen?.let { page -> go?.invoke(page, context) }
+
+            return result
+        }
 
         if (action.kind == "navigate" && go != null) {
             go(action.target, context)
