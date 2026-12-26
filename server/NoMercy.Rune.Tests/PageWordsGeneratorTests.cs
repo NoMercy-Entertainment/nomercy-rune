@@ -250,6 +250,22 @@ public sealed class PageWordsGeneratorTests
         );
 
     [Fact]
+    public void Table_TitleOfThePage_IsHeldAndItsRouteIsNot() =>
+        Assert.Equal(
+            ["Kept", "The shelf"],
+            RuneCompilation.WordsOf(
+                """
+                [Page("shelf", Title = "The shelf")]
+                public sealed class ShelfPage : PageController
+                {
+                    [Slot] public Chip Button() => new("Kept");
+                }
+                """,
+                "ShelfPage"
+            )
+        );
+
+    [Fact]
     public void Table_SameKeyTwice_IsHeldOnceAndKeysAreSorted() =>
         Assert.Equal(
             ["Alpha", "Beta", "alpha"],

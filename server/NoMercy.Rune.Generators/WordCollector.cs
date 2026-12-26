@@ -16,6 +16,8 @@ namespace NoMercy.Rune.Generators;
 internal sealed class WordCollector(Compilation compilation, CancellationToken cancel)
 {
     private const string WordsAttribute = "NoMercy.Rune.WordsAttribute";
+    private const string PageAttribute = "NoMercy.Rune.PageAttribute";
+    private const string PageTitle = "Title";
     private const string PackageKeyParameter = "key";
 
     private readonly HashSet<string> _keys = new(StringComparer.Ordinal);
@@ -237,8 +239,19 @@ internal sealed class WordCollector(Compilation compilation, CancellationToken c
             if (key.Value is string text)
                 _keys.Add(text);
         }
+
+        _keys.UnionWith(attributes.Where(IsPage).SelectMany(TitlesOf));
     }
 
     private static bool IsWords(AttributeData attribute) =>
         attribute.AttributeClass?.ToDisplayString() == WordsAttribute;
+
+    private static bool IsPage(AttributeData attribute) =>
+        attribute.AttributeClass?.ToDisplayString() == PageAttribute;
+
+    private static IEnumerable<string> TitlesOf(AttributeData page) =>
+        page
+            .NamedArguments.Where(argument => argument.Key == PageTitle)
+            .Select(argument => argument.Value.Value)
+            .OfType<string>();
 }
