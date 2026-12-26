@@ -53,7 +53,12 @@ public data class ReadSlot(
     val update: List<UpdateRule>? = null,
 )
 
-public data class ReadPage(val key: List<String>, val slots: List<ReadSlot>, val title: Text? = null)
+public data class ReadPage(
+    val key: List<String>,
+    val slots: List<ReadSlot>,
+    val title: Text? = null,
+    val words: Translations? = null,
+)
 
 // Thrown when the top level is not an answer of the kind asked for. Answer content never throws.
 public class RuneReadError(message: String) : Exception(message)
@@ -332,6 +337,7 @@ public fun readPage(json: JsonElement, contract: Contract): ReadResult<ReadPage>
             key = keep(props["key"]) { it.asString() },
             slots = keep(props["slots"]) { it as? JsonObject }.map(::slotOf),
             title = if (isTextValue(title)) Text.fromJson(title) else null,
+            words = Translations.fromJson(props["words"]),
         ),
         walk.problems,
     )
@@ -352,6 +358,7 @@ public fun readWriteAnswer(json: JsonElement, contract: Contract): ReadResult<Wr
             status = props["status"].asString() ?: "",
             message = if (isTextValue(message)) Text.fromJson(message) else null,
             change = if (isChange(change)) Change.fromJson(change) else null,
+            words = Translations.fromJson(props["words"]),
         ),
         walk.problems,
     )

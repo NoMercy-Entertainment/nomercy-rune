@@ -6,8 +6,10 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
@@ -66,11 +68,29 @@ internal sealed class RuneJsonFilter : IResultFilter
         )
             context.Result = new ContentResult
             {
-                Content = RuneJson.Write(answer.Value),
+                Content = RuneJson.Write(WithWords(answer.Value, context.HttpContext)),
                 ContentType = "application/json",
                 StatusCode = answer.StatusCode,
             };
     }
 
     public void OnResultExecuted(ResultExecutedContext context) { }
+
+    // A page brings its own words. A write builds its answer anywhere, so its message gets its words here.
+    private static object WithWords(object answer, HttpContext asked)
+    {
+        if (answer is not WriteAnswer { Words: null } written)
+            return answer;
+
+        IServiceProvider services = asked.RequestServices;
+
+        return written with
+        {
+            Words = AnswerWords.Of(
+                written,
+                services.GetService<IPageTexts>(),
+                services.GetRequiredService<ClientInfo>().Language
+            ),
+        };
+    }
 }

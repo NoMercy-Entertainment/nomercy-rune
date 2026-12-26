@@ -382,6 +382,7 @@ public class RuneClient internal constructor(
         val written = answer.value
         val result = RunResult(written.status, written.message)
 
+        store.words.take(written.words)
         written.change?.let { applyChange(it) }
 
         return result

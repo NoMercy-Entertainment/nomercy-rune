@@ -89,6 +89,7 @@ public val wireShapes: Map<String, ShapeSpec> = mapOf(
             "key" to FieldSpec("list<string>", required = true),
             "slots" to FieldSpec("list<PageSlot>", required = true),
             "title" to FieldSpec("text"),
+            "words" to FieldSpec("Translations"),
         ),
     ),
     "PageSlot" to ShapeSpec(
@@ -157,6 +158,7 @@ public val wireShapes: Map<String, ShapeSpec> = mapOf(
             "change" to FieldSpec("Change"),
             "message" to FieldSpec("text"),
             "status" to FieldSpec("string", required = true),
+            "words" to FieldSpec("Translations"),
         ),
     ),
 )
@@ -389,6 +391,7 @@ public data class PageAnswer(
     val key: List<String>,
     val slots: List<PageSlot>,
     val title: Text? = null,
+    val words: Translations? = null,
 ) {
     public companion object {
         public fun fromJson(json: JsonElement?): PageAnswer? {
@@ -398,6 +401,7 @@ public data class PageAnswer(
                 key = obj["key"].asList { v1 -> v1.asString() } ?: return null,
                 slots = obj["slots"].asList { v1 -> PageSlot.fromJson(v1) } ?: return null,
                 title = Text.fromJson(obj["title"]),
+                words = Translations.fromJson(obj["words"]),
             )
         }
     }
@@ -557,6 +561,7 @@ public data class WriteAnswer(
     val change: Change? = null,
     val message: Text? = null,
     val status: String,
+    val words: Translations? = null,
 ) {
     public companion object {
         public fun fromJson(json: JsonElement?): WriteAnswer? {
@@ -566,6 +571,7 @@ public data class WriteAnswer(
                 change = Change.fromJson(obj["change"]),
                 message = Text.fromJson(obj["message"]),
                 status = obj["status"].asString() ?: return null,
+                words = Translations.fromJson(obj["words"]),
             )
         }
     }

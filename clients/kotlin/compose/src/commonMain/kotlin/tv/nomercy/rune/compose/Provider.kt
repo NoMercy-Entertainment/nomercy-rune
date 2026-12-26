@@ -10,6 +10,7 @@ package tv.nomercy.rune.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,7 +75,26 @@ private fun RuneContext.registerDefaults(share: RuneShare?) {
     if (share != null && !client.hasAction("share")) client.onAction("share") { action, _ -> share.share(action.target) }
 }
 
-internal val LocalRune = compositionLocalOf<RuneContext?> { null }
+// The server's word for a text, else the app's own. For a handler outside a view: a confirm, a message.
+public fun serverFirst(client: RuneClient, translate: RuneTranslate): RuneTranslate =
+    { text -> client.store.words.say(text) ?: translate(text) }
+
+// Reads the table as state, so a view that shows a text draws again when new words come.
+@Composable
+private fun rememberServerFirst(client: RuneClient, translate: RuneTranslate): RuneTranslate {
+    val table = client.store.words.table.collectAsState()
+
+    return remember(client, translate, table) {
+        val said = serverFirst(client, translate)
+
+        return@remember { text ->
+            table.value
+            said(text)
+        }
+    }
+}
+
+internal val LocalRune =compositionLocalOf<RuneContext?> { null }
 
 @Composable
 public fun RuneProvider(
@@ -88,8 +108,9 @@ public fun RuneProvider(
 ) {
     val scope = rememberCoroutineScope()
     val platformShare = rememberPlatformShare()
-    val context = remember(client, registry, translate, timers) {
-        RuneContext(client, registry, translate, timers ?: CoroutineTimers(scope), scope)
+    val said = rememberServerFirst(client, translate)
+    val context = remember(client, registry, said, timers) {
+        RuneContext(client, registry, said, timers ?: CoroutineTimers(scope), scope)
     }
 
     remember(context, share, platformShare) { context.registerDefaults(share ?: platformShare) }

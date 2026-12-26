@@ -1,0 +1,70 @@
+// -----------------------------------------------------------------------------
+//  Copyright (c) NoMercy Entertainment
+//
+//  Licensed under the Apache License, Version 2.0. See LICENSE for details.
+//
+//  SPDX-License-Identifier: Apache-2.0
+// -----------------------------------------------------------------------------
+
+package tv.nomercy.rune
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+
+class WordsTest {
+    private val dutch = Translations(
+        "nl",
+        mapOf(
+            "Latest in {library}" to "Nieuw in {library}",
+            "tracks_one" to "{count} nummer",
+            "tracks_other" to "{count} nummers",
+        ),
+    )
+
+    private fun tableOf(vararg answers: Translations) = WordTable().apply { answers.forEach(::take) }
+
+    private fun counted(count: Int) = Text.Keyed("tracks", JsonObject(mapOf("count" to JsonPrimitive(count))))
+
+    @Test
+    fun aWordFillsItsValues() {
+        val latest = Text.Keyed("Latest in {library}", JsonObject(mapOf("library" to JsonPrimitive("Films"))))
+
+        assertEquals("Nieuw in Films", tableOf(dutch).say(latest))
+    }
+
+    @Test
+    fun aCountedWordTakesTheFormOfItsCount() {
+        val words = tableOf(dutch)
+
+        assertEquals("1 nummer", words.say(counted(1)))
+        assertEquals("3 nummers", words.say(counted(3)))
+    }
+
+    @Test
+    fun aKeyTheServerDidNotSendSaysNothing() {
+        assertNull(tableOf(dutch).say(Text.Keyed("Unknown")))
+        assertEquals("The Matrix", tableOf(dutch).say(Text.Plain("The Matrix")))
+    }
+
+    @Test
+    fun wordsOfOneLanguageAddUpAndAnotherLanguageReplacesThem() {
+        val close = Translations("nl", mapOf("Close" to "Sluiten"))
+        val english = Translations("en", emptyMap())
+
+        assertEquals("1 nummer", tableOf(dutch, close).say(counted(1)))
+        assertNull(tableOf(dutch, close, english).say(Text.Keyed("Close")))
+    }
+
+    @Test
+    fun aPageBringsItsWords() {
+        val store = PageStore(referenceContract())
+
+        store.setPage(parseRune("""{"key":["test"],"slots":[],"words":{"language":"nl","texts":{"Close":"Sluiten"}}}"""))
+
+        assertEquals("Sluiten", store.words.say(Text.Keyed("Close")))
+        assertEquals(emptyList(), store.snapshot.value.problems)
+    }
+}

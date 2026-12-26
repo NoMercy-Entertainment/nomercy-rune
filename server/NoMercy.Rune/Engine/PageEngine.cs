@@ -38,6 +38,7 @@ public static class ComponentsSetup
         RuneOptions rune = new();
         configure?.Invoke(rune);
 
+        mvc.Services.AddSingleton(rune);
         mvc.Services.AddHttpContextAccessor();
         mvc.Services.AddScoped<ClientInfoReader>();
         mvc.Services.AddScoped<PageRenderer>();
@@ -64,6 +65,9 @@ public sealed class RuneOptions
 {
     /// <summary>False: the slot addresses stay out of the API description (Swagger).</summary>
     public bool DescribeSlots { get; set; } = true;
+
+    /// <summary>The keys the views show by themselves ("Close", "Read more"). They travel with every page.</summary>
+    public IReadOnlyList<string> Words { get; set; } = [];
 }
 
 /// <summary>Gives each slot method its route, and the page its own.</summary>
@@ -350,7 +354,23 @@ public sealed class PageRenderer(ClientInfo client)
             Key = KeyOf(pageLink),
             Title = TitleOf(page),
             Slots = answer,
+            Words = WordsOf(page, answer),
         };
+    }
+
+    // The table holds every state of every slot, so a slot that loads again later needs no words of its own.
+    private Translations? WordsOf(PageController page, IReadOnlyList<PageSlot> built)
+    {
+        IServiceProvider services = page.HttpContext.RequestServices;
+        IEnumerable<string> own = PageWords.Declared(page.GetType())
+            ?? built.SelectMany(slot => slot.Components).SelectMany(PageWords.In);
+        IEnumerable<string> ofViews = services.GetService<RuneOptions>()?.Words ?? [];
+
+        return AnswerWords.Of(
+            own.Concat(ofViews),
+            services.GetService<IPageTexts>(),
+            client.Language
+        );
     }
 
     /// <summary>The words of a page: every [Words] mark, and every text of the slots as built for this request.</summary>
@@ -364,15 +384,9 @@ public sealed class PageRenderer(ClientInfo client)
             ?? await WordsOfBuiltSlots(page, arguments);
 
         IPageTexts? texts = page.HttpContext.RequestServices.GetService<IPageTexts>();
-        Dictionary<string, string> found = [];
 
-        foreach (string key in keys.Distinct())
-        {
-            if (texts?.TextOf(key, client.Language) is { } text && text != key)
-                found[key] = text;
-        }
-
-        return new() { Language = client.Language, Texts = found };
+        return AnswerWords.Of(keys, texts, client.Language)
+            ?? new() { Language = client.Language, Texts = new Dictionary<string, string>() };
     }
 
     // The way for a page without a table (built against an older Rune): build each slot and read its words.

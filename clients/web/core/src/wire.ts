@@ -97,6 +97,7 @@ export const wireShapes = {
       key: { type: 'list<string>', required: true },
       slots: { type: 'list<PageSlot>', required: true },
       title: { type: 'text' },
+      words: { type: 'Translations' },
     },
   },
   PageSlot: {
@@ -165,6 +166,7 @@ export const wireShapes = {
       change: { type: 'Change' },
       message: { type: 'text' },
       status: { type: 'string', required: true },
+      words: { type: 'Translations' },
     },
   },
 } as const satisfies Readonly<Record<string, ShapeSpec>>;

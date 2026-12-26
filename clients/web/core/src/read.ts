@@ -24,6 +24,7 @@ import type {
   PageSlot,
   Removed,
   Text,
+  Translations,
   UpdateRule,
   WriteAnswer,
 } from './wire.ts';
@@ -359,6 +360,11 @@ function isUpdateRule(value: unknown): value is UpdateRule {
   return isRecord(value) && typeof value.when === 'string';
 }
 
+function isTranslations(value: unknown): value is Translations {
+  return isRecord(value) && typeof value.language === 'string' &&
+    isRecord(value.texts) && Object.values(value.texts).every(isString);
+}
+
 function slotOf(props: JsonRecord) {
   const { link, plugin, body, update, components } = props;
 
@@ -419,7 +425,7 @@ export function readPage(json: RuneJson, contract: Contract) {
   const props = isRecord(read.value)
     ? read.value
     : NOTHING;
-  const { title, slots } = props;
+  const { title, slots, words } = props;
 
   return {
     value: {
@@ -427,6 +433,9 @@ export function readPage(json: RuneJson, contract: Contract) {
       slots: keep(slots, isRecord).map(slotOf),
       ...(isTextValue(title)
         ? { title }
+        : {}),
+      ...(isTranslations(words)
+        ? { words }
         : {}),
     },
     problems: walk.problems,
@@ -440,7 +449,7 @@ export function readWriteAnswer(json: RuneJson, contract: Contract) {
 
   const walk = walkOf(contract);
   const read = readFields(json, shapeOf(contract, 'WriteAnswer'), '$', walk);
-  const { status, message, change } = isRecord(read.value)
+  const { status, message, change, words } = isRecord(read.value)
     ? read.value
     : NOTHING;
 
@@ -454,6 +463,9 @@ export function readWriteAnswer(json: RuneJson, contract: Contract) {
         : {}),
       ...(isChange(change)
         ? { change }
+        : {}),
+      ...(isTranslations(words)
+        ? { words }
         : {}),
     },
     problems: walk.problems,

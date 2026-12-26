@@ -31,10 +31,40 @@ public sealed class TranslationsTests
         "NL"
     );
 
-    private static async Task<Translations> Ask(PageController page)
+    // Counted words have a form of their own per count.
+    private sealed class CountedTexts : IPageTexts
+    {
+        public string? TextOf(string key, string language) => null;
+
+        public IReadOnlyDictionary<string, string> TextsOf(string key, string language) =>
+            new Dictionary<string, string> { [key + "_one"] = "one", [key + "_other"] = "many" };
+    }
+
+    private static Task<Translations> Ask(PageController page)
+    {
+        Serve(page, new DutchTexts());
+
+        return new PageRenderer(Client).Translations(page, new Dictionary<string, object?>());
+    }
+
+    private static Task<PageAnswer> Open(
+        PageController page,
+        IPageTexts? texts,
+        params string[] kit
+    )
+    {
+        Serve(page, texts, kit);
+
+        return new PageRenderer(Client).WholePage(page, new Dictionary<string, object?>());
+    }
+
+    private static void Serve(PageController page, IPageTexts? texts, params string[] kit)
     {
         ServiceCollection services = new();
-        services.AddSingleton<IPageTexts>(new DutchTexts());
+        services.AddSingleton(new RuneOptions { Words = kit });
+        if (texts is not null)
+            services.AddSingleton(texts);
+
         page.ControllerContext = new()
         {
             HttpContext = new DefaultHttpContext
@@ -43,8 +73,49 @@ public sealed class TranslationsTests
             },
             RouteData = new(),
         };
+    }
 
-        return await new PageRenderer(Client).Translations(page, new Dictionary<string, object?>());
+    [Fact]
+    public async Task WholePage_OnAServerWithTexts_CarriesItsWords()
+    {
+        PageAnswer answer = await Open(new PlainRowsPage(), new DutchTexts(), "Close");
+
+        Assert.Equal("nl", answer.Words?.Language);
+        Assert.Equal(
+            PageWords
+                .Declared(typeof(PlainRowsPage))!
+                .Append("Close")
+                .Order(StringComparer.Ordinal),
+            answer.Words?.Texts.Keys
+        );
+        Assert.Equal("nl:Close", answer.Words?.Texts["Close"]);
+    }
+
+    [Fact]
+    public async Task WholePage_ACountedWord_CarriesEveryForm()
+    {
+        PageAnswer answer = await Open(new PlainRowsPage(), new CountedTexts(), "music.tracks");
+
+        Assert.Equal("one", answer.Words?.Texts["music.tracks_one"]);
+        Assert.Equal("many", answer.Words?.Texts["music.tracks_other"]);
+    }
+
+    [Fact]
+    public async Task WholePage_OnAServerWithoutTexts_HasNoWords()
+    {
+        PageAnswer answer = await Open(new PlainRowsPage(), texts: null, "Close");
+
+        Assert.Null(answer.Words);
+    }
+
+    [Fact]
+    public void Of_AWriteAnswer_CarriesTheWordsOfItsMessage()
+    {
+        WriteAnswer answer = new() { Message = "The list was created" };
+
+        Translations? words = AnswerWords.Of(answer, new DutchTexts(), "nl");
+
+        Assert.Equal("nl:The list was created", words?.Texts["The list was created"]);
     }
 
     [Fact]

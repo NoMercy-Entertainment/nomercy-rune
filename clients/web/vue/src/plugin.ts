@@ -13,6 +13,22 @@ import { browserShareHost } from './share.ts';
 
 export type Translate = (text: Text) => string;
 
+// The server's word for a text, else the app's own. A view that shows it draws again when new words come.
+export function serverFirst(client: RuneClient, translate: Translate): Translate {
+  const { words } = client.store;
+  const takes = shallowRef(0);
+
+  words.subscribe(() => {
+    takes.value += 1;
+  });
+
+  return (text) => {
+    void takes.value;
+
+    return words.say(text) ?? translate(text);
+  };
+}
+
 // The one timer of the layer (long press). A test passes a fake one: time is passed in.
 export interface Timers {
   set: (handler: () => void, ms: number) => number;
@@ -50,7 +66,7 @@ export function createRune(context: RuneContext) {
       const { client } = context;
       const request: MenuRequest = shallowRef(undefined);
 
-      app.provide(RUNE, context);
+      app.provide(RUNE, { ...context, translate: serverFirst(client, context.translate) });
       app.provide(MENU_REQUEST, request);
 
       // A handler the host registered first stays: these are the defaults.

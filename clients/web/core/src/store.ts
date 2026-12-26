@@ -25,6 +25,7 @@ import {
   type RuneProblem,
 } from './snapshot.ts';
 import type { Change } from './wire.ts';
+import { createWordTable, type WordTable } from './words.ts';
 
 export type { LoadState, PageSnapshot, RuneProblem, RuntimeProblemKind } from './snapshot.ts';
 
@@ -41,6 +42,8 @@ export interface ChangeResult {
 }
 
 export interface PageStore {
+  // The words the pages and writes brought. They outlive a page: a message can show after it.
+  readonly words: WordTable;
   getSnapshot: () => PageSnapshot;
   subscribe: (listener: (snapshot: PageSnapshot) => void) => () => void;
   setPage: (json: RuneJson) => void;
@@ -103,11 +106,17 @@ type SnapshotHolder = ReturnType<typeof createSnapshotHolder>;
 const NOTHING_SENT = { value: { components: [] }, problems: [] };
 
 // What the server sends: a page, a slot, some components of it, the next part of a list.
-function createAnswerSteps(contract: Contract, { get, publish }: SnapshotHolder) {
+function createAnswerSteps(
+  contract: Contract,
+  { get, publish }: SnapshotHolder,
+  words: WordTable,
+) {
   return {
     setPage(json) {
       const read = readPage(json, contract);
 
+      // First the words: no view draws the page without them.
+      words.take(read.value.words);
       publish(withPage(read));
     },
 
@@ -164,9 +173,11 @@ function createProblemSteps({ get, publish }: SnapshotHolder) {
 export function createPageStore(contract: Contract) {
   const holder = createSnapshotHolder();
   const { get, subscribe, publish } = holder;
+  const words = createWordTable();
 
   return {
-    ...createAnswerSteps(contract, holder),
+    words,
+    ...createAnswerSteps(contract, holder, words),
     ...createProblemSteps(holder),
     getSnapshot: get,
     subscribe,

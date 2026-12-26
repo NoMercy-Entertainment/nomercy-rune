@@ -65,6 +65,9 @@ public class PageStore internal constructor(private val contract: Contract) {
 
     public val snapshot: StateFlow<PageSnapshot> = state
 
+    // The words the pages and writes brought. They outlive a page: a message can show after it.
+    public val words: WordTable = WordTable()
+
     // False when there is no next snapshot: nothing changed.
     private fun publish(next: PageSnapshot?): Boolean {
         if (next == null) return false
@@ -80,6 +83,8 @@ public class PageStore internal constructor(private val contract: Contract) {
     public fun setPage(json: JsonElement) {
         val read = readPage(json, contract)
 
+        // First the words: no view draws the page without them.
+        words.take(read.value.words)
         publish(
             PageSnapshot(
                 page = read.value,

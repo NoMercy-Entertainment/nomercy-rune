@@ -479,7 +479,10 @@ export function createRuneClient<Handle>(options: ClientOptions<Handle>) {
         store.addProblem({ ...problem, path: `${action.target}:${problem.path}` });
       }
 
-      const { status, message, change } = answer.value;
+      const { status, message, change, words } = answer.value;
+
+      store.words.take(words);
+
       const result = {
         status,
         ...(message === undefined

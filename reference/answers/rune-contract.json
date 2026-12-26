@@ -694,6 +694,9 @@
         },
         "title": {
           "type": "text"
+        },
+        "words": {
+          "type": "Translations"
         }
       }
     },
@@ -858,6 +861,9 @@
         "status": {
           "type": "string",
           "required": true
+        },
+        "words": {
+          "type": "Translations"
         }
       }
     }

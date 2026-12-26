@@ -26,6 +26,9 @@ public sealed record PageAnswer
 
     /// <summary>The slots of the page, top to bottom.</summary>
     public required IReadOnlyList<PageSlot> Slots { get; init; }
+
+    /// <summary>Every word the page can show, in the language the client asked for. The client needs no word file for it.</summary>
+    public Translations? Words { get; init; }
 }
 
 /// <summary>
@@ -128,6 +131,9 @@ public sealed record WriteAnswer
 
     /// <summary>What the write did to the data. The server sends the same over the socket to other devices.</summary>
     public Change? Change { get; init; }
+
+    /// <summary>The words of the message, in the language the client asked for.</summary>
+    public Translations? Words { get; init; }
 }
 
 /// <summary>
@@ -185,6 +191,14 @@ public interface IPageTexts
 {
     /// <summary>The text of a key in a language. Null, or the key itself: there is none, the key is shown.</summary>
     string? TextOf(string key, string language);
+
+    /// <summary>Every form of a key, by its own key: a counted word has "key_one" and "key_other". One form when not written.</summary>
+    IReadOnlyDictionary<string, string> TextsOf(string key, string language) =>
+        TextOf(key, language) switch
+        {
+            null => new Dictionary<string, string>(),
+            { } text => new Dictionary<string, string> { [key] = text },
+        };
 }
 
 /// <summary>One thing that is gone.</summary>
