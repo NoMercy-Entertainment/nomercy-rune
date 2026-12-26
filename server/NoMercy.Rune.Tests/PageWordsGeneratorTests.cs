@@ -163,6 +163,55 @@ public sealed class PageWordsGeneratorTests
         );
 
     [Fact]
+    public void Table_KeyHandedToAPackageMethod_HoldsTheKeyAndNotTheIcon() =>
+        Assert.Equal(
+            ["Play now"],
+            WordsOf(
+                """
+                public UiAction Play(UiAction action) => action.WithTitle("Play now").WithIcon("star");
+                """
+            )
+        );
+
+    [Fact]
+    public void Table_MakerPassedByName_HoldsTheWordsOfTheMaker() =>
+        Assert.Equal(
+            ["From the maker", "Marked on the maker"],
+            WordsOf(
+                """
+                private static List<Chip> Rows(System.Func<Chip> make) => [make()];
+                [Slot] public List<Chip> All() => Rows(Make);
+                [Slot] public List<Chip> Far() => Rows(Makers.Make);
+                """
+                    + """
+                    private static Chip Make() => new("From the maker");
+                    private static class Makers
+                    {
+                        [Words("Marked on the maker")]
+                        public static Chip Make() => new(Words.Verbatim("x"));
+                    }
+                    """
+            )
+        );
+
+    [Fact]
+    public void Table_WordsHeldInAFieldOfAnotherClass_AreHeld() =>
+        Assert.Equal(
+            ["First", "Second"],
+            RuneCompilation.WordsOf(
+                """
+                public static class Names { public static readonly Text[] All = ["First", "Second"]; }
+                [Page("shelf")]
+                public sealed class ShelfPage : PageController
+                {
+                    [Slot] public Chip Button() => new(Names.All[0]);
+                }
+                """,
+                "ShelfPage"
+            )
+        );
+
+    [Fact]
     public void Table_VerbatimAndUntranslatedText_AreLeftOut() =>
         Assert.Equal(
             ["Kept"],

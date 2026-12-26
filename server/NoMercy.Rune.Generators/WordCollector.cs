@@ -16,6 +16,7 @@ namespace NoMercy.Rune.Generators;
 internal sealed class WordCollector(Compilation compilation, CancellationToken cancel)
 {
     private const string WordsAttribute = "NoMercy.Rune.WordsAttribute";
+    private const string PackageKeyParameter = "key";
 
     private readonly HashSet<string> _keys = new(StringComparer.Ordinal);
     private readonly HashSet<ISymbol> _seen = new(SymbolEqualityComparer.Default);
@@ -99,9 +100,14 @@ internal sealed class WordCollector(Compilation compilation, CancellationToken c
             return known;
 
         _keyParameters[parameter] = false; // a forwarding cycle ends here
-        bool isKey =
-            parameter.ContainingSymbol is IMethodSymbol method
-            && OperationsOf(method).Any(operation => UsesAsKey(operation, parameter));
+        bool isKey = parameter.ContainingSymbol switch
+        {
+            // A package has no code to read here: its methods name the parameter "key".
+            { DeclaringSyntaxReferences.Length: 0 } => parameter.Name == PackageKeyParameter,
+            IMethodSymbol method => OperationsOf(method)
+                .Any(operation => UsesAsKey(operation, parameter)),
+            _ => false,
+        };
 
         return _keyParameters[parameter] = isKey;
     }
@@ -182,8 +188,13 @@ internal sealed class WordCollector(Compilation compilation, CancellationToken c
                 if (creation.Constructor is not null)
                     Queue(creation.Constructor);
                 break;
-            case IPropertyReferenceOperation property:
-                Queue(property.Property);
+            // A maker passed by name: rows.Select(Card).
+            case IMethodReferenceOperation maker:
+                AddWordsOfMethod(maker.Method);
+                Queue(maker.Method);
+                break;
+            case IMemberReferenceOperation member:
+                Queue(member.Member);
                 break;
         }
     }
