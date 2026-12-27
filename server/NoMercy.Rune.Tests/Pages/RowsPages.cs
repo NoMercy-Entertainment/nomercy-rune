@@ -24,6 +24,20 @@ public sealed class PlainRowsPage : RowsPage
     public Badge Footer() => new("Footer");
 }
 
+/// <summary>A page about one thing: its slot finds the name, or finds nothing.</summary>
+[Page("rows/named", Title = "Rows")]
+public sealed class NamedRowsPage(string? name) : RowsPage
+{
+    [Slot]
+    public Badge Head()
+    {
+        if (name is not null)
+            PageTitle = Words.Verbatim(name);
+
+        return new("Head");
+    }
+}
+
 /// <summary>A page whose own head stands above the slots of its base.</summary>
 [Page("rows/headed")]
 public sealed class HeadedRowsPage : RowsPage

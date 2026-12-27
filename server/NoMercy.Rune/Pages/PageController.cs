@@ -81,6 +81,9 @@ public abstract class ComponentController : ControllerBase
 /// </summary>
 public abstract class PageController : ComponentController
 {
+    /// <summary>The title of a page about one thing, set by the slot that reads it; it wins over [Page(Title = ...)].</summary>
+    protected internal Text? PageTitle { get; protected set; }
+
     /// <summary>
     /// The whole page: the slots in this order. You pass the methods, not their results.
     /// The library calls each one, leaves out what is not for this device,

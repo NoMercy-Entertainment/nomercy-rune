@@ -752,6 +752,7 @@ public sealed class PageRenderer(ClientInfo client)
     private static Text? TitleOf(PageController page) =>
         page.GetType().GetCustomAttribute<PageAttribute>()?.Title switch
         {
+            _ when page.PageTitle is { } own => own,
             { } title => new Text(title),
             _ => null,
         };
