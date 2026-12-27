@@ -82,7 +82,7 @@ public abstract class ComponentController : ControllerBase
 public abstract class PageController : ComponentController
 {
     /// <summary>The title of a page about one thing, set by the slot that reads it; it wins over [Page(Title = ...)].</summary>
-    protected internal Text? PageTitle { get; protected set; }
+    protected internal Text? OwnTitle { get; protected set; }
 
     /// <summary>
     /// The whole page: the slots in this order. You pass the methods, not their results.

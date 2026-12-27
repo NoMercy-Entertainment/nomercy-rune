@@ -32,7 +32,7 @@ public sealed class NamedRowsPage(string? name) : RowsPage
     public Badge Head()
     {
         if (name is not null)
-            PageTitle = Words.Verbatim(name);
+            OwnTitle = Words.Verbatim(name);
 
         return new("Head");
     }
