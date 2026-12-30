@@ -17,13 +17,13 @@ namespace NoMercy.Rune;
 //   ClientInfo.Account    who is signed in, and what they may do  (the token and the user's flags)
 //   ClientInfo.Device     what the app runs on, and what it can do (the app says so in a header)
 //   ClientInfo.Language   the language of the app                  (the Accept-Language header)
-//   ClientInfo.Country    the country, for age ratings             (the "country" header)
+//   ClientInfo.Country    the country for this request             (the "country" header)
 //
 // A page controller reads it as a property. A service of the same request gets it injected.
 
 /// <summary>Everything the server knows about the app that asks. It is built once per request.</summary>
 /// <param name="Account">Who is signed in.</param> <param name="Device">What the app runs on.</param>
-/// <param name="Language">The language of the app.</param> <param name="Country">The country, for age ratings.</param>
+/// <param name="Language">The language of the app.</param> <param name="Country">The country for this request.</param>
 public sealed record ClientInfo(Account Account, Device Device, string Language, string Country);
 
 /// <summary>Who is signed in: the token subject as text ("" when nobody is), and the app's own permission names.</summary>
@@ -36,7 +36,7 @@ public sealed record Account(string Id, IReadOnlySet<string> Permissions)
 /// <summary>What the app runs on. The app says this about itself. It decides looks, never access.</summary>
 public sealed record Device(Screen Screen, Input Input, IReadOnlySet<string> Abilities)
 {
-    /// <summary>Is this device able to do this? For example "hdr" or "picture_in_picture".</summary>
+    /// <summary>Does this device report the given ability?</summary>
     public bool Supports(string ability) => Abilities.Contains(ability);
 }
 
@@ -55,7 +55,7 @@ public enum Screen
     /// <summary>A television.</summary>
     Tv,
 
-    /// <summary>A cast receiver.</summary>
+    /// <summary>A receiver controlled by another device.</summary>
     Cast,
 }
 
@@ -71,7 +71,7 @@ public enum Input
     /// <summary>A remote with arrow keys.</summary>
     Dpad,
 
-    /// <summary>No input: a cast receiver, where the sender holds the remote.</summary>
+    /// <summary>The device accepts no local input.</summary>
     None,
 }
 
@@ -100,7 +100,7 @@ public sealed class ClientInfoReader(
 )
 {
     // The app sends this header with every request:
-    //   Rune-Device: screen=tv; input=dpad; abilities=hdr,picture_in_picture
+    //   Rune-Device: screen=tv; input=dpad; abilities=print,share
     /// <summary>The name of the request header in which the app describes its device.</summary>
     public const string DeviceHeader = "Rune-Device";
 

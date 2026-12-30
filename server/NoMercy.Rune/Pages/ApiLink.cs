@@ -12,18 +12,9 @@ using Microsoft.AspNetCore.Mvc.Routing;
 
 namespace NoMercy.Rune;
 
-// NOBODY TYPES AN ADDRESS. An address is written once: in the route label of the place it leads to.
-// Everything else asks that place for its address.
-//
-//   a page                PageLink.Of<LibraryController>(library.Id)            ->  /shelves/01HFICTION
-//   a controller          ApiLink.To<PluginPagesController>(pluginId, route)    ->  /plugins/01K0000000000000000000RD01/stations
-//   one method of it      ApiLink.Call<UserDataController>(nameof(UserDataController.RemoveContinue))
-//                                                                               ->  DELETE /userData/continue
-//
-// A method also knows its verb ([HttpDelete]). So a button never types a verb or an address:
-//   UiActions.Request<UserDataController>("remove", nameof(UserDataController.RemoveContinue), body)
-//
-// Change a route, and every link and every button follows. Rename a method, and the compiler says so.
+// Route attributes keep links and actions in sync when a destination changes.
+// PageLink.Of<ProductPage>(product.Id) gives /products/2.
+// ApiLink.Call<ProductPage>(nameof(ProductPage.Like), product.Id) gives POST /products/2/like.
 
 /// <summary>A call to one method of a controller: its verb and its address.</summary>
 public sealed record ApiCall(HttpMethod Verb, Uri Address);

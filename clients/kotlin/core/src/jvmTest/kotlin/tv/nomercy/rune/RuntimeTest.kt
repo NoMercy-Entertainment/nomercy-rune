@@ -42,6 +42,8 @@ private const val ONE_PRODUCT_TARGET = "/shop/recent?only=product%2F2"
 
 private val contract = referenceContract()
 
+private fun gardenFilter() = buildJsonObject { put("department", "garden") }
+
 private fun pageOf(vararg files: String): JsonElement = buildJsonObject {
     put("key", JsonArray(listOf(JsonPrimitive("test"))))
     put("slots", JsonArray(files.map(::readAnswerFile)))
@@ -352,19 +354,19 @@ class RuntimeTest {
     @Test
     fun `target a slot that was asked with a body asks its component with the same body`() = runTest {
         val world = openPage(CONTINUE)
-        val body = buildJsonObject { put("kind", "film") }
-        val filtered = JsonObject((readAnswerFile(CONTINUE) as JsonObject) + ("body" to body))
+        val productFilter = gardenFilter()
+        val filtered = JsonObject((readAnswerFile(CONTINUE) as JsonObject) + ("body" to productFilter))
 
         world.server.serveJson("QUERY", LINK_CONTINUE, 200, filtered)
         world.server.serveJson("QUERY", ONE_PRODUCT_TARGET, 200, readAnswerFile(ONE_PRODUCT))
-        world.client.run(ActionData(kind = "request", method = "QUERY", target = LINK_CONTINUE, body = body))
+        world.client.run(ActionData(kind = "request", method = "QUERY", target = LINK_CONTINUE, body = productFilter))
         world.client.applyChange(changeOf(updated = listOf("product/2")))
 
         val asked = world.server.requests[2]
 
         assertEquals("QUERY", asked.method)
         assertEquals(ONE_PRODUCT_TARGET, asked.url)
-        assertEquals<JsonElement?>(body, asked.body)
+        assertEquals<JsonElement?>(productFilter, asked.body)
     }
 
     @Test
@@ -516,24 +518,24 @@ class RuntimeTest {
     @Test
     fun `actions a QUERY request to a slot of the page loads that slot again with the body`() = runTest {
         val world = openPage(CONTINUE, DEPARTMENTS)
-        val film = buildJsonObject { put("kind", "film") }
-        val filtered = JsonObject((readAnswerFile(CONTINUE) as JsonObject) + ("body" to film))
+        val productFilter = gardenFilter()
+        val filtered = JsonObject((readAnswerFile(CONTINUE) as JsonObject) + ("body" to productFilter))
 
         world.server.serveJson("QUERY", LINK_CONTINUE, 200, filtered)
 
-        val choose = ActionData(kind = "request", method = "QUERY", target = LINK_CONTINUE, body = film)
+        val choose = ActionData(kind = "request", method = "QUERY", target = LINK_CONTINUE, body = productFilter)
 
         assertEquals("ok", world.client.run(choose).status)
         assertEquals("QUERY", world.server.requests[1].method)
-        assertEquals(film, world.server.requests[1].body)
-        assertEquals(film, world.client.store.snapshot.value.page?.slots?.first()?.body)
+        assertEquals(productFilter, world.server.requests[1].body)
+        assertEquals(productFilter, world.client.store.snapshot.value.page?.slots?.first()?.body)
 
         // A second choice keeps the first: the slot is asked with what it was asked with, and the new value over it.
-        val year = buildJsonObject { put("year", "2020") }
+        val color = buildJsonObject { put("color", "green") }
 
-        world.client.run(ActionData(kind = "request", method = "QUERY", target = LINK_CONTINUE), mapOf("values" to year))
+        world.client.run(ActionData(kind = "request", method = "QUERY", target = LINK_CONTINUE), mapOf("values" to color))
 
-        assertEquals(JsonObject(film + year), world.server.requests[2].body)
+        assertEquals(JsonObject(productFilter + color), world.server.requests[2].body)
         assertEquals(listOf("/test", LINK_CONTINUE, LINK_CONTINUE), world.server.urls())
     }
 
@@ -624,7 +626,7 @@ class SubmitValuesTest {
         world.client.onNavigate { _, context -> contexts.add(JsonObject(context).toString()) }
 
         val result = world.client.run(
-            ActionData(kind = "navigate", target = "/tv/1"),
+            ActionData(kind = "navigate", target = "/products/2"),
             mapOf("values" to buildJsonObject { put("name", "x") }, "trigger" to JsonPrimitive("submit")),
         )
 
@@ -836,8 +838,8 @@ class RuntimePiecesTest {
     fun `the header Rune-Device is sent in the form the saved answers were asked with`() = runTest {
         assertEquals(lockRow("shop.tv.json").client, deviceHeader(Device(screen = "tv", input = "dpad")))
         assertEquals(
-            "screen=tv; input=dpad; abilities=hdr,picture_in_picture",
-            deviceHeader(Device("tv", "dpad", listOf("hdr", "picture_in_picture"))),
+            "screen=tv; input=dpad; abilities=print,share",
+            deviceHeader(Device("tv", "dpad", listOf("print", "share"))),
         )
 
         val server = FakeServer()
@@ -871,13 +873,13 @@ class RuntimePiecesTest {
         val answer = transport(
             TransportRequest(
                 method = "POST",
-                url = "/tv/1/like",
+                url = "/products/2/like",
                 body = buildJsonObject { put("value", true) },
                 headers = mapOf("Rune-Device" to "screen=tv"),
             ),
         )
 
-        assertEquals(listOf("POST https://rune.test/api/v1/tv/1/like {\"value\":true} screen=tv"), seen)
+        assertEquals(listOf("POST https://rune.test/api/v1/products/2/like {\"value\":true} screen=tv"), seen)
         assertEquals(200, answer.status)
         assertEquals(JsonPrimitive("ok"), (answer.json as JsonObject)["status"])
     }

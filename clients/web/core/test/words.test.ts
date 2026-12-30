@@ -10,12 +10,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { createPageStore, createWordTable, type RuneJson } from '../src/index.ts';
 import { referenceContract } from './support.ts';
 
+const NEW_IN_CATEGORY = 'New in {category}';
+const PRODUCTS_KEY = 'products';
 const DUTCH = {
   language: 'nl',
   texts: {
-    'Latest in {library}': 'Nieuw in {library}',
-    tracks_one: '{count} nummer',
-    tracks_other: '{count} nummers',
+    [NEW_IN_CATEGORY]: 'Nieuw in {category}',
+    products_one: '{count} product',
+    products_other: '{count} producten',
   },
 };
 
@@ -31,7 +33,7 @@ describe('the words a server sends with its answers', () => {
 
     words.take(DUTCH);
 
-    expect(words.say({ key: 'Latest in {library}', values: { library: 'Films' } })).toBe('Nieuw in Films');
+    expect(words.say({ key: NEW_IN_CATEGORY, values: { category: 'Tuin' } })).toBe('Nieuw in Tuin');
   });
 
   it('takes the form of a counted word', () => {
@@ -39,8 +41,8 @@ describe('the words a server sends with its answers', () => {
 
     words.take(DUTCH);
 
-    expect(words.say({ key: 'tracks', values: { count: 1 } })).toBe('1 nummer');
-    expect(words.say({ key: 'tracks', values: { count: 3 } })).toBe('3 nummers');
+    expect(words.say({ key: PRODUCTS_KEY, values: { count: 1 } })).toBe('1 product');
+    expect(words.say({ key: PRODUCTS_KEY, values: { count: 3 } })).toBe('3 producten');
   });
 
   it('says nothing for a key the server did not send', () => {
@@ -49,7 +51,7 @@ describe('the words a server sends with its answers', () => {
     words.take(DUTCH);
 
     expect(words.say({ key: 'Unknown' })).toBeUndefined();
-    expect(words.say('The Matrix')).toBe('The Matrix');
+    expect(words.say('Garden lamp')).toBe('Garden lamp');
   });
 
   it('keeps the words of the page before, and drops those of another language', () => {
@@ -58,7 +60,7 @@ describe('the words a server sends with its answers', () => {
     words.take(DUTCH);
     words.take({ language: 'nl', texts: { Close: 'Sluiten' } });
 
-    expect(words.say({ key: 'tracks', values: { count: 1 } })).toBe('1 nummer');
+    expect(words.say({ key: PRODUCTS_KEY, values: { count: 1 } })).toBe('1 product');
 
     words.take({ language: 'en', texts: {} });
 

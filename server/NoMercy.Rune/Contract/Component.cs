@@ -74,7 +74,7 @@ public abstract class Component<TSelf> : IComponent, IHasId
 
     /// <summary>
     /// Where this component is: its slot address, then its place in that slot.
-    ///   /home/continue#Row/Tile:book/42
+    ///   /products/recent#Row/Tile:product/2
     /// The same content always gets the same id, so a client keeps a card it already shows.
     /// The library makes it (Engine/ComponentIds.cs). Nobody types it.
     /// </summary>
@@ -89,13 +89,13 @@ public abstract class Component<TSelf> : IComponent, IHasId
     protected virtual IEnumerable<ComponentData> Children => [];
 
     /// <summary>
-    /// The thing this component shows: "book/42". A component that shows no single thing has none.
+    /// The thing this component shows: "product/2". A component that shows no single thing has none.
     /// When the server says that thing is gone, the client takes this component out.
     /// When it says the thing changed, the client asks this one component again.
     /// </summary>
     public virtual string? Shows => _shows;
 
-    /// <summary>The address of this one component, when it shows a thing: /home/continue?only=book%2F42</summary>
+    /// <summary>The address of this one component, when it shows a thing: /products/recent?only=product%2F2</summary>
     public Uri? Target { get; private set; }
 
     // No neighbour ids for the D-pad. Every client finds the next card from the order of the list
@@ -127,7 +127,7 @@ public abstract class Component<TSelf> : IComponent, IHasId
     /// </summary>
     public TSelf WithId(string name) => With(() => _name = name);
 
-    /// <summary>The one thing this component shows: builder.WithShows("book/42"). A change names it the same way.</summary>
+    /// <summary>The one thing this component shows: builder.WithShows("product/2"). A change names it the same way.</summary>
     public TSelf WithShows(string? thing) => With(() => _shows = thing ?? _shows);
 
     /// <summary>Replace the buttons. A button that is null is skipped: nothing in, nothing out.</summary>

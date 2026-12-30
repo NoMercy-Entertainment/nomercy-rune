@@ -19,6 +19,8 @@ namespace NoMercy.Rune.Tests;
 
 public sealed class TranslationsTests
 {
+    private const string ProductsKey = "products";
+
     private sealed class DutchTexts : IPageTexts
     {
         public string? TextOf(string key, string language) => "nl:" + key;
@@ -37,7 +39,11 @@ public sealed class TranslationsTests
         public string? TextOf(string key, string language) => null;
 
         public IReadOnlyDictionary<string, string> TextsOf(string key, string language) =>
-            new Dictionary<string, string> { [key + "_one"] = "one", [key + "_other"] = "many" };
+            new Dictionary<string, string>
+            {
+                [key + "_one"] = "{count} product",
+                [key + "_other"] = "{count} producten",
+            };
     }
 
     private static Task<Translations> Ask(PageController page)
@@ -94,10 +100,10 @@ public sealed class TranslationsTests
     [Fact]
     public async Task WholePage_ACountedWord_CarriesEveryForm()
     {
-        PageAnswer answer = await Open(new PlainRowsPage(), new CountedTexts(), "music.tracks");
+        PageAnswer answer = await Open(new PlainRowsPage(), new CountedTexts(), ProductsKey);
 
-        Assert.Equal("one", answer.Words?.Texts["music.tracks_one"]);
-        Assert.Equal("many", answer.Words?.Texts["music.tracks_other"]);
+        Assert.Equal("{count} product", answer.Words?.Texts[$"{ProductsKey}_one"]);
+        Assert.Equal("{count} producten", answer.Words?.Texts[$"{ProductsKey}_other"]);
     }
 
     [Fact]

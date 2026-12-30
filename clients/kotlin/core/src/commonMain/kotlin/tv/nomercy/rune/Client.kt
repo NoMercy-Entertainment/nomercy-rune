@@ -72,7 +72,7 @@ public class ClientOptions<Handle>(
     public val device: Device? = null,
 )
 
-// The form the server reads: "screen=tv; input=dpad; abilities=hdr,picture_in_picture".
+// The server reads "screen=tv; input=dpad; abilities=print,share".
 public fun deviceHeader(device: Device): String {
     val fields = mutableListOf("screen=${device.screen}", "input=${device.input}")
 
@@ -420,7 +420,7 @@ public class RuneClient internal constructor(
         return result
     }
 
-    // False for an action no handler runs (a "play" with no player): the view hides its button.
+    // The view hides actions for which the host has no handler.
     public fun canRun(action: ActionData): Boolean = when (action.kind) {
         "request", "navigate" -> true
         "menu" -> action.items.orEmpty().any { canRun(it.action) }

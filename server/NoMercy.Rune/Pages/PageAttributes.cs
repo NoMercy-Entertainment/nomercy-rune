@@ -53,7 +53,7 @@ public sealed class InNavigationAttribute(string group, string icon) : Attribute
 
 /// <summary>
 /// The page is only offered when it has something to show for this user.
-///   [ShowWhen&lt;HasVideoLibrary&gt;]
+///   [ShowWhen&lt;HasProducts&gt;]
 /// The condition is a small class of the app. It gets its services injected.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
@@ -85,9 +85,9 @@ public interface IPageCondition
 /// the order of the slots in the file, a base class before its page; Order moves a slot from there.
 ///
 /// The address, three ways:
-///   [Slot]                       the page route plus the method name:  /home/ContinueWatching
-///   [Slot("continue")]           the page route plus your own part:    /home/continue
-///   [Slot("/shelves/latest")]    your own full address:                /shelves/latest
+///   [Slot]                         the page route plus the method name: /products/Recent
+///   [Slot("recent")]               the page route plus your own part:   /products/recent
+///   [Slot("/products/featured")]  your own full address:                /products/featured
 /// </summary>
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class SlotAttribute(string? address = null) : Attribute
@@ -100,7 +100,7 @@ public sealed class SlotAttribute(string? address = null) : Attribute
 }
 
 /// <summary>
-/// The page is about what this slot shows: the show on the page of one show.
+/// The slot holds the thing the page is about, such as a product on its detail page.
 /// When the slot has nothing to show, the thing does not exist: the answer is 404 Not Found.
 /// The slots after it do not run.
 /// </summary>
@@ -136,7 +136,7 @@ public sealed class ShowForAttribute : Attribute
         && (Permissions.Count == 0 || Permissions.Any(client.Account.Can));
 }
 
-/// <summary>Only for a route with this value: [Page("pages/{kind}/{id}")] + [When("tv")] runs on /pages/tv/42 alone.</summary>
+/// <summary>Only for a route with this value: [Page("pages/{kind}/{id}")] + [When("product")] runs on /pages/product/2.</summary>
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class WhenAttribute(params string[] values) : Attribute
 {

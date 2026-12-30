@@ -26,7 +26,7 @@ function filled(phrase: string, values: Values): string {
     String(values?.[name] ?? hole));
 }
 
-// A counted word has a form per count: "tracks_one", "tracks_other".
+// A counted word has a form per count: "products_one", "products_other".
 function formsOf(key: string, values: Values, language: string) {
   const count = values?.count;
 

@@ -12,7 +12,7 @@ namespace NoMercy.Rune.Engine;
 //
 // Every component gets an id that says where it is:
 //
-//   /home/continue#Row/Tile:book/42
+//   /products/recent#Row/Tile:product/2
 //   └ the slot ──┘└┬┘ └ the card of book 42
 //                   └ the row
 //
@@ -22,7 +22,7 @@ namespace NoMercy.Rune.Engine;
 //
 // The part of one component is, in this order:
 //   1. the name the page gave it:      .WithId("trending")
-//   2. its type and the thing it shows: Tile:book/42
+//   2. its type and the thing it shows: Tile:product/2
 //   3. its type:                        Row
 // Two neighbours with the same part: the second gets ~2, the third ~3.
 

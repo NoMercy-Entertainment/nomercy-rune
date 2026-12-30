@@ -13,8 +13,8 @@ namespace NoMercy.Rune;
 // THE CONTRACT for text the user reads.
 //
 // On the wire a text is one of two things:
-//   "The Matrix"                                          data: shown as it is
-//   { "key": "Latest in {Library}", "values": { ... } }   the client translates and fills it
+//   "Garden lamp"                                         data: shown as it is
+//   { "key": "New in {category}", "values": { ... } }      the client translates and fills it
 //
 // The English text is the key. The values are raw. The client formats them in its language.
 

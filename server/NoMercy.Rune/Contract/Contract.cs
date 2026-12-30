@@ -97,7 +97,7 @@ public sealed record ActionData
     /// <summary>"navigate", "request", "share", "menu" and "play" are the engine's. An app adds its own kinds.</summary>
     public required string Kind { get; init; }
 
-    /// <summary>The page, the title to play, or the API address.</summary>
+    /// <summary>The destination address or value for this action kind.</summary>
     public required string Target { get; init; }
 
     /// <summary>For "request": GET, QUERY, POST, PUT, PATCH or DELETE.</summary>
@@ -113,14 +113,14 @@ public sealed record ActionData
     /// <summary>For "menu": the choices. Each one runs as its own action.</summary>
     public IReadOnlyList<UiAction>? Items { get; init; }
 
-    /// <summary>For "play": what the app's player can play. The client hides the button when the app has no player.</summary>
+    /// <summary>For "play": the inputs for the host's handler. With no handler, the client hides the action.</summary>
     public IReadOnlyList<MediaSource>? Sources { get; init; }
 
     /// <summary>For "request": the page the client opens when the write worked. A page that deletes its own thing is gone.</summary>
     public string? ThenOpen { get; init; }
 }
 
-/// <summary>One thing to play: the provider ("youtube") and its key for that thing.</summary>
+/// <summary>A source the host can resolve by provider and provider-specific key.</summary>
 public sealed record MediaSource(string Provider, string Key);
 
 /// <summary>The answer of a write that worked (POST, PUT, PATCH, DELETE). A write that failed answers with a Problem.</summary>
@@ -145,7 +145,7 @@ public sealed record WriteAnswer
 /// "removed": one thing is gone. The client takes its component out of every slot that shows that data.
 ///            No request. Did that leave a slot with nothing? Then that slot loads again, one time.
 ///            The answer of that request is taken as it is, also when it is empty. So it cannot loop.
-/// "updated": one thing changed: a like, the progress of one title.
+/// "updated": one thing changed: the price of a product, for example.
 ///            Every slot that shows that thing loads again. The other slots are not touched.
 ///            The ids are stable, so the client keeps every card that did not change.
 /// "changed": the data changed in a way the client cannot apply itself.
@@ -162,10 +162,10 @@ public sealed record Change
     /// <summary>The names of the data: ["UserData"].</summary>
     public IReadOnlyList<string>? Changed { get; init; }
 
-    /// <summary>The thing does not exist any more: a deleted show. It goes out of every slot.</summary>
+    /// <summary>The thing no longer exists. It goes out of every slot.</summary>
     public static Change Gone(string shows) => new() { Removed = [new() { Shows = shows }] };
 
-    /// <summary>The thing is out of one kind of data: out of the user's continue watching. It stays elsewhere.</summary>
+    /// <summary>The thing leaves one kind of data, such as a favorites list. It stays elsewhere.</summary>
     public static Change RemovedFrom<TData>(string shows) =>
         new() { Removed = [new() { Shows = shows, Data = typeof(TData).Name }] };
 
@@ -185,7 +185,7 @@ public sealed record Translations
     /// <summary>"nl". The language the server picked from what the app asked for.</summary>
     public required string Language { get; init; }
 
-    /// <summary>The key, and its text in this language: "Continue watching" -> "Verder kijken".</summary>
+    /// <summary>The key and its text in this language: "New list" becomes "Nieuwe lijst".</summary>
     public required IReadOnlyDictionary<string, string> Texts { get; init; }
 }
 

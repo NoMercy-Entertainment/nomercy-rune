@@ -121,7 +121,7 @@ public abstract class ComponentPage
 
     /// <summary>
     /// The link to a page of this plugin, from that page's own [Page] route. The plugin types no address:
-    ///   LinkTo&lt;RadioStationPage&gt;(station.Id)  ->  /plugins/01K0000000000000000000RD01/stations/station-1
+    ///   LinkTo&lt;ProductDetails&gt;(product.Id) gives /plugins/01K0000000000000000000RD01/products/2.
     /// The first part is not the plugin's to choose. The server gives it, from its own record of the install.
     /// </summary>
     protected Uri LinkTo<TPage>(params object[] ids)

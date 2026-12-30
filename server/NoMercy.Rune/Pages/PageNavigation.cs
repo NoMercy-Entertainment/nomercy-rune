@@ -36,7 +36,7 @@ public static class PageLink
     public static Uri Of<TPage>(params object[] ids)
         where TPage : PageController => Of(typeof(TPage), ids);
 
-    /// <summary>PageLink.Of&lt;LibraryController&gt;(library.Id)  ->  /shelves/01HFICTION</summary>
+    /// <summary>PageLink.Of&lt;ProductPage&gt;(product.Id) gives /products/2.</summary>
     public static Uri Of(Type page, params object[] ids)
     {
         string route = page.GetCustomAttribute<PageAttribute>()!.Route;

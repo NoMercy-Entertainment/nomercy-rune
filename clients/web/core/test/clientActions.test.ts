@@ -16,15 +16,16 @@ const SHARE = { kind: 'share', target: 'https://example.com/item/1' } as const s
 const PLAY = {
   kind: 'play',
   target: '',
-  sources: [{ provider: 'youtube', key: 'abc123' }],
+  sources: [{ provider: 'catalog', key: 'product/2' }],
 } as const satisfies ActionData;
 const NAVIGATE = { kind: 'navigate', target: '/item/1' } as const satisfies ActionData;
+const PREVIEW_ID = 'preview';
 const MENU = {
   kind: 'menu',
   target: '',
   items: [
     { id: 'share', action: SHARE },
-    { id: 'trailer', action: PLAY },
+    { id: PREVIEW_ID, action: PLAY },
   ],
 } as const satisfies ActionData;
 
@@ -49,7 +50,7 @@ describe('the actions a client runs by itself', () => {
     page.components[0]?.props.actions.push(
       { id: 'share', action: SHARE },
       { id: 'more', action: MENU },
-      { id: 'trailer', action: PLAY },
+      { id: PREVIEW_ID, action: PLAY },
     );
 
     const { client } = setup({ key: ['test'], slots: [page as unknown as RuneJson] });
@@ -69,7 +70,7 @@ describe('the actions a client runs by itself', () => {
     });
 
     expect((await client.run(PLAY)).status).toBe('ok');
-    expect(seen).toEqual(['[{"provider":"youtube","key":"abc123"}]']);
+    expect(seen).toEqual(['[{"provider":"catalog","key":"product/2"}]']);
   });
 
   describe('a write that names the page to open when it worked', () => {

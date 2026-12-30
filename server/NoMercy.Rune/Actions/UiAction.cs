@@ -127,7 +127,7 @@ public static class UiActions
             },
         };
 
-    /// <summary>The client gives these sources to the player of the app. With no player, the client hides it.</summary>
+    /// <summary>The client gives these sources to the host's handler, when registered.</summary>
     public static UiAction Play(string id, params MediaSource[] sources) =>
         new()
         {
@@ -142,7 +142,7 @@ public static class UiActions
 
     /// <summary>
     /// Call one method of a controller. The verb and the address come from that method's own route label.
-    ///   UiActions.Request&lt;UserDataController&gt;("like", nameof(UserDataController.Like), body, title.Type, title.Id)
+    ///   UiActions.Request&lt;ProductPage&gt;("like", nameof(ProductPage.Like), body, product.Id)
     /// </summary>
     public static UiAction Request<TController>(
         string id,

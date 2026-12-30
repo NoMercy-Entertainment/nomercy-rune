@@ -34,6 +34,7 @@ const HERO = 'shop.featured.json';
 const LINK_CONTINUE = '/shop/recent';
 const ONE_PRODUCT = 'shop.recent.only.json';
 const ONE_PRODUCT_TARGET = '/shop/recent?only=product%2F2';
+const gardenFilter = () => ({ department: 'garden' } as const satisfies RuneJson);
 
 // Lets every promise that is waiting on the fake server finish: the chain is promises only, so it drains in microtasks.
 const settle = async (): Promise<void> => {
@@ -360,7 +361,10 @@ describe('the abilities the runtime proves', () => {
 
   it('target: a slot that was asked with a body asks its component with the same body', async () => {
     const { server, client } = await openPage(CONTINUE);
-    const filtered = { ...readAnswerFile(CONTINUE) as Record<string, RuneJson>, body: { kind: 'film' } };
+    const filtered = {
+      ...readAnswerFile(CONTINUE) as Record<string, RuneJson>,
+      body: gardenFilter(),
+    };
 
     server.serveJson('QUERY', LINK_CONTINUE, 200, filtered);
     server.serveJson('QUERY', ONE_PRODUCT_TARGET, 200, readAnswerFile(ONE_PRODUCT));
@@ -369,14 +373,14 @@ describe('the abilities the runtime proves', () => {
       kind: 'request',
       method: 'QUERY',
       target: LINK_CONTINUE,
-      body: { kind: 'film' },
+      body: gardenFilter(),
     });
 
     await client.applyChange({ updated: ['product/2'] });
 
     expect(server.requests.at(2)?.method).toBe('QUERY');
     expect(server.requests.at(2)?.url).toBe(ONE_PRODUCT_TARGET);
-    expect(server.requests.at(2)?.body).toEqual({ kind: 'film' });
+    expect(server.requests.at(2)?.body).toEqual(gardenFilter());
   });
 
   it('change.changed: a write that changed a kind of data loads again the slots that listen to it', async () => {
@@ -536,7 +540,10 @@ describe('the abilities the runtime proves', () => {
 
   it('actions: a QUERY request to a slot of the page loads that slot again with the body', async () => {
     const { server, client } = await openPage(CONTINUE, DEPARTMENTS);
-    const filtered = { ...readAnswerFile(CONTINUE) as Record<string, RuneJson>, body: { kind: 'film' } };
+    const filtered = {
+      ...readAnswerFile(CONTINUE) as Record<string, RuneJson>,
+      body: gardenFilter(),
+    };
 
     server.serveJson('QUERY', LINK_CONTINUE, 200, filtered);
 
@@ -544,22 +551,22 @@ describe('the abilities the runtime proves', () => {
       kind: 'request',
       method: 'QUERY',
       target: LINK_CONTINUE,
-      body: { kind: 'film' },
+      body: gardenFilter(),
     });
 
     expect(first.status).toBe('ok');
     expect(server.requests.at(1)?.method).toBe('QUERY');
-    expect(server.requests.at(1)?.body).toEqual({ kind: 'film' });
-    expect(client.store.getSnapshot().page?.slots[0]?.body).toEqual({ kind: 'film' });
+    expect(server.requests.at(1)?.body).toEqual(gardenFilter());
+    expect(client.store.getSnapshot().page?.slots[0]?.body).toEqual(gardenFilter());
 
     // A second choice keeps the first: the slot is asked with what it was asked with, and the new value over it.
     await client.run({
       kind: 'request',
       method: 'QUERY',
       target: LINK_CONTINUE,
-    }, { values: { year: '2020' } });
+    }, { values: { color: 'green' } });
 
-    expect(server.requests.at(2)?.body).toEqual({ kind: 'film', year: '2020' });
+    expect(server.requests.at(2)?.body).toEqual({ ...gardenFilter(), color: 'green' });
     expect(server.urls()).toEqual(['/test', LINK_CONTINUE, LINK_CONTINUE]);
   });
 
@@ -639,7 +646,10 @@ describe('the values of a submit', () => {
       contexts.push(JSON.stringify(context));
     });
 
-    const result = await client.run({ kind: 'navigate', target: '/tv/1' }, { values: { name: 'x' }, trigger: 'submit' });
+    const result = await client.run(
+      { kind: 'navigate', target: '/products/2' },
+      { values: { name: 'x' }, trigger: 'submit' },
+    );
 
     expect(result.status).toBe('ok');
     expect(server.urls()).toEqual(['/test']);
@@ -864,9 +874,9 @@ describe('the pieces the runtime is made of', () => {
     expect(deviceHeader({
       screen: 'tv',
       input: 'dpad',
-      abilities: ['hdr', 'picture_in_picture'],
+      abilities: ['print', 'share'],
     }))
-      .toBe('screen=tv; input=dpad; abilities=hdr,picture_in_picture');
+      .toBe('screen=tv; input=dpad; abilities=print,share');
 
     const server = createFakeServer();
     const client = createRuneClient({
@@ -894,12 +904,12 @@ describe('the pieces the runtime is made of', () => {
     const transport = fetchTransport(fetchFunction, 'https://rune.test/api/v1');
     const answer = await transport({
       method: 'POST',
-      url: '/tv/1/like',
+      url: '/products/2/like',
       body: { value: true },
       headers: { 'Rune-Device': 'screen=tv' },
     });
 
-    expect(seen).toEqual(['POST https://rune.test/api/v1/tv/1/like {"value":true} screen=tv']);
+    expect(seen).toEqual(['POST https://rune.test/api/v1/products/2/like {"value":true} screen=tv']);
     expect(answer.status).toBe(200);
     expect(isRecord(answer.json) && answer.json.status).toBe('ok');
   });

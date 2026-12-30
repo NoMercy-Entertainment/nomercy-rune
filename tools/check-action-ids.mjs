@@ -8,7 +8,7 @@
 
 // The test id of a button is the id of its component, "@", and the id of the action:
 //
-//     /home/continue#NMCarousel/NMCard:tv/37136@play
+//     /products/recent#Row/Tile:product/2@open
 //
 // Nobody types it and it is not a field: every client makes it the same way. That only works when,
 // inside one component, every button and every menu item has its own action id.

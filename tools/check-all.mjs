@@ -42,6 +42,8 @@ const STEPS = [
     ['no typed addresses in the example', tool('check-no-typed-addresses.mjs', 'examples/shop')],
     ['no typed addresses in the tests', tool('check-no-typed-addresses.mjs', 'tests')],
     ['the engine names no component', tool('check-engine-is-generic.mjs', 'server/NoMercy.Rune')],
+    ['the engine uses no product terms', tool('check-purity.mjs')],
+    ['the purity rules reject product terms', tool('check-purity.test.mjs')],
     ['the generated types are current', tool('check-generated-types.mjs')],
     ['the web client', tool('check-web-client.mjs')],
     ['the kotlin client', tool('check-kotlin-client.mjs')],

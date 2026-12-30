@@ -31,10 +31,10 @@ public sealed class PageWordsGeneratorTests
     [Fact]
     public void Table_ConstantConvertedToText_HoldsTheConstantValue() =>
         Assert.Equal(
-            ["Watch list"],
+            ["New list"],
             WordsOf(
                 """
-                private const string Label = "Watch list";
+                private const string Label = "New list";
                 [Slot] public Chip Button() => new(Label);
                 """
             )
@@ -165,10 +165,10 @@ public sealed class PageWordsGeneratorTests
     [Fact]
     public void Table_KeyHandedToAPackageMethod_HoldsTheKeyAndNotTheIcon() =>
         Assert.Equal(
-            ["Play now"],
+            ["Open now"],
             WordsOf(
                 """
-                public UiAction Play(UiAction action) => action.WithTitle("Play now").WithIcon("star");
+                public UiAction Open(UiAction action) => action.WithTitle("Open now").WithIcon("star");
                 """
             )
         );

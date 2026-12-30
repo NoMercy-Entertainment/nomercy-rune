@@ -83,7 +83,7 @@ export interface RuneClient {
   shown: () => Promise<void>;
   close: () => void;
   run: (action: ActionData, context?: ActionContext) => Promise<RunResult>;
-  // False for an action no handler runs (a "play" with no player): the view hides its button.
+  // The view hides actions for which the host has no handler.
   canRun: (action: ActionData) => boolean;
   loadNext: (component: ReadComponent) => Promise<void>;
   // A change that did not come from run: from a socket, for example.
@@ -106,7 +106,7 @@ function canRunWith(handlers: ReadonlyMap<string, ActionHandler>, action: Action
   return handlers.has(action.kind);
 }
 
-// The form the server reads (ClientInfo.cs:85-86): "screen=tv; input=dpad; abilities=hdr,picture_in_picture".
+// The server reads "screen=tv; input=dpad; abilities=print,share".
 export function deviceHeader(device: Device): string {
   const fields = [`screen=${device.screen}`, `input=${device.input}`];
 

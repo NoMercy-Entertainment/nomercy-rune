@@ -20,7 +20,7 @@ private fun filled(phrase: String, values: JsonObject?): String = HOLE.replace(p
     (values?.get(hole.groupValues[1]) as? JsonPrimitive)?.content ?: hole.value
 }
 
-// A counted word has a form per count: "tracks_one", "tracks_other".
+// A counted word has a form per count: "products_one", "products_other".
 private fun formsOf(key: String, values: JsonObject?): List<String> {
     val count = (values?.get("count") as? JsonPrimitive)?.takeIf { it.isNumber() }?.content?.toDoubleOrNull()
 

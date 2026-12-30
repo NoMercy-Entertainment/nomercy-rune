@@ -14,39 +14,42 @@ import kotlin.test.assertNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
+private const val NEW_IN_CATEGORY = "New in {category}"
+private const val PRODUCTS_KEY = "products"
+
 class WordsTest {
     private val dutch = Translations(
         "nl",
         mapOf(
-            "Latest in {library}" to "Nieuw in {library}",
-            "tracks_one" to "{count} nummer",
-            "tracks_other" to "{count} nummers",
+            NEW_IN_CATEGORY to "Nieuw in {category}",
+            "${PRODUCTS_KEY}_one" to "{count} product",
+            "${PRODUCTS_KEY}_other" to "{count} producten",
         ),
     )
 
     private fun tableOf(vararg answers: Translations) = WordTable().apply { answers.forEach(::take) }
 
-    private fun counted(count: Int) = Text.Keyed("tracks", JsonObject(mapOf("count" to JsonPrimitive(count))))
+    private fun counted(count: Int) = Text.Keyed(PRODUCTS_KEY, JsonObject(mapOf("count" to JsonPrimitive(count))))
 
     @Test
     fun aWordFillsItsValues() {
-        val latest = Text.Keyed("Latest in {library}", JsonObject(mapOf("library" to JsonPrimitive("Films"))))
+        val latest = Text.Keyed(NEW_IN_CATEGORY, JsonObject(mapOf("category" to JsonPrimitive("Tuin"))))
 
-        assertEquals("Nieuw in Films", tableOf(dutch).say(latest))
+        assertEquals("Nieuw in Tuin", tableOf(dutch).say(latest))
     }
 
     @Test
     fun aCountedWordTakesTheFormOfItsCount() {
         val words = tableOf(dutch)
 
-        assertEquals("1 nummer", words.say(counted(1)))
-        assertEquals("3 nummers", words.say(counted(3)))
+        assertEquals("1 product", words.say(counted(1)))
+        assertEquals("3 producten", words.say(counted(3)))
     }
 
     @Test
     fun aKeyTheServerDidNotSendSaysNothing() {
         assertNull(tableOf(dutch).say(Text.Keyed("Unknown")))
-        assertEquals("The Matrix", tableOf(dutch).say(Text.Plain("The Matrix")))
+        assertEquals("Garden lamp", tableOf(dutch).say(Text.Plain("Garden lamp")))
     }
 
     @Test
@@ -54,7 +57,7 @@ class WordsTest {
         val close = Translations("nl", mapOf("Close" to "Sluiten"))
         val english = Translations("en", emptyMap())
 
-        assertEquals("1 nummer", tableOf(dutch, close).say(counted(1)))
+        assertEquals("1 product", tableOf(dutch, close).say(counted(1)))
         assertNull(tableOf(dutch, close, english).say(Text.Keyed("Close")))
     }
 

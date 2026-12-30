@@ -93,7 +93,7 @@ function dataClass(name, spec, extend = '') {
     return lines;
 }
 
-// The Kotlin name of one enum value: "tv" -> Tv, "picture_in_picture" -> PictureInPicture.
+// The Kotlin name of one enum value: "tv" -> Tv, "in_progress" -> InProgress.
 const entryName = value => value.split(/[^A-Za-z0-9]+/).filter(Boolean).map(word => word[0].toUpperCase() + word.slice(1)).join('');
 
 // A shape of { values } is an enum on the wire: one string, one entry each.

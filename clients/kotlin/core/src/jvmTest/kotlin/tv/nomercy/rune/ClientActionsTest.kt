@@ -25,16 +25,31 @@ import kotlinx.serialization.json.put
 
 // The three actions a client runs by itself: share, menu and play.
 
+private const val PREVIEW_ID = "preview"
+private const val CATALOG_PROVIDER = "catalog"
+private const val PRODUCT_KEY = "product/2"
+private val previewMenuJson = """
+    {"kind":"menu","target":"","items":[
+        {"id":"$PREVIEW_ID","action":{"kind":"play","target":"","sources":[
+            {"provider":"$CATALOG_PROVIDER","key":"$PRODUCT_KEY"}
+        ]}}
+    ]}
+""".trimIndent()
+
 private val contract = referenceContract()
 
 private val share = ActionData(kind = "share", target = "https://example.com/item/1")
-private val play = ActionData(kind = "play", target = "", sources = listOf(MediaSource(provider = "youtube", key = "abc123")))
+private val play = ActionData(
+    kind = "play",
+    target = "",
+    sources = listOf(MediaSource(provider = CATALOG_PROVIDER, key = PRODUCT_KEY)),
+)
 private val navigate = ActionData(kind = "navigate", target = "/item/1")
 private val removeList = ActionData(kind = "request", method = "DELETE", target = "/lists/1", thenOpen = "/lists")
 private val menu = ActionData(
     kind = "menu",
     target = "",
-    items = listOf(UiAction(id = "share", action = share), UiAction(id = "trailer", action = play)),
+    items = listOf(UiAction(id = "share", action = share), UiAction(id = PREVIEW_ID, action = play)),
 )
 
 private fun TestScope.setup(page: JsonElement, server: FakeServer = FakeServer()): RuneClient {
@@ -53,14 +68,10 @@ private fun emptyPage(): JsonElement = buildJsonObject {
 class ClientActionsTest {
     @Test
     fun `the wire reads a menu with its items and a play with its sources`() {
-        val json = parseRune(
-            """{"kind":"menu","target":"","items":[{"id":"t","action":{"kind":"play","target":"","sources":[{"provider":"youtube","key":"abc123"}]}}]}""",
-        )
+        val read = ActionData.fromJson(parseRune(previewMenuJson))
 
-        val read = ActionData.fromJson(json)
-
-        assertEquals("youtube", read?.items?.first()?.action?.sources?.first()?.provider)
-        assertEquals("abc123", read?.items?.first()?.action?.sources?.first()?.key)
+        assertEquals(CATALOG_PROVIDER, read?.items?.first()?.action?.sources?.first()?.provider)
+        assertEquals(PRODUCT_KEY, read?.items?.first()?.action?.sources?.first()?.key)
     }
 
     @Test
@@ -69,7 +80,7 @@ class ClientActionsTest {
         val text = tile.toString().replace(
             "\"actions\":[",
             """"actions":[{"id":"share","action":{"kind":"share","target":"https://example.com/item/1"}},""" +
-                """{"id":"more","action":{"kind":"menu","target":"","items":[{"id":"t","action":{"kind":"play","target":"","sources":[{"provider":"youtube","key":"abc123"}]}}]}},""",
+                """{"id":"more","action":$previewMenuJson},""",
         )
         val client = setup(
             buildJsonObject {
@@ -92,7 +103,7 @@ class ClientActionsTest {
         client.onAction("play") { action, _ -> seen.add(action.sources.orEmpty().joinToString { it.provider + ":" + it.key }) }
 
         assertEquals("ok", client.run(play).status)
-        assertEquals(listOf("youtube:abc123"), seen)
+        assertEquals(listOf("$CATALOG_PROVIDER:$PRODUCT_KEY"), seen)
     }
 
     @Test

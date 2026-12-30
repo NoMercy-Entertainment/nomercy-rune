@@ -14,6 +14,10 @@ namespace NoMercy.Rune.Tests;
 // The three actions a client runs by itself: share, menu and play. None of them calls the server.
 public sealed class ClientRunActionsTests
 {
+    private const string PreviewId = "preview";
+    private const string CatalogProvider = "catalog";
+    private const string ProductKey = "product/2";
+
     private static JObject Wire(UiAction action) => JObject.Parse(RuneJson.Write(action));
 
     [Fact]
@@ -44,9 +48,9 @@ public sealed class ClientRunActionsTests
     [Fact]
     public void WithImage_GivenAnAddress_WritesItBesideTheTitle()
     {
-        MediaSource source = new("youtube", "abc123");
+        MediaSource source = new(CatalogProvider, ProductKey);
 
-        JObject wire = Wire(UiActions.Play("trailer", source).WithImage("/logo.png"));
+        JObject wire = Wire(UiActions.Play(PreviewId, source).WithImage("/logo.png"));
 
         Assert.Equal("/logo.png", (string?)wire["image"]);
     }
@@ -54,11 +58,13 @@ public sealed class ClientRunActionsTests
     [Fact]
     public void Play_GivenSources_WritesProviderAndKeyForEach()
     {
-        JObject wire = Wire(UiActions.Play("trailer", new MediaSource("youtube", "abc123")));
+        JObject wire = Wire(UiActions.Play(PreviewId, new MediaSource(CatalogProvider, ProductKey)));
+        JToken? action = wire["action"];
+        JToken? source = action?["sources"]?[0];
 
-        Assert.Equal("play", (string?)wire["action"]!["kind"]);
-        Assert.Equal("youtube", (string?)wire["action"]!["sources"]![0]!["provider"]);
-        Assert.Equal("abc123", (string?)wire["action"]!["sources"]![0]!["key"]);
+        Assert.Equal("play", (string?)action?["kind"]);
+        Assert.Equal(CatalogProvider, (string?)source?["provider"]);
+        Assert.Equal(ProductKey, (string?)source?["key"]);
     }
 
     [Fact]

@@ -20,9 +20,9 @@ namespace NoMercy.Rune.Engine;
 // BEHIND THE SCENES. You never open this file to write a page.
 //
 // For every controller with [Page] it does this:
-//   1. Each [Slot] method gets its own address:   GET /home/ContinueWatching
-//   2. Page(...) builds the page:                  GET /home
-//   3. Every slot gets its key, from its address:  ["home", "ContinueWatching"]
+//   1. Each [Slot] method gets its own address:   GET /products/Recent
+//   2. Page(...) builds the page:                GET /products
+//   3. Every slot gets its key, from its address: ["products", "Recent"]
 //   4. Each [UpdateOn] becomes one update rule of the slot.
 //   5. A slot with [ShowFor] or [When] that does not fit is not processed: not on the page, 204 alone.
 //   6. A slot with nothing to show answers 204 alone; on the page it stays, empty, for its next update.
@@ -153,7 +153,7 @@ internal sealed class PageConvention(RuneOptions options) : IControllerModelConv
 
             string? own = action.Attributes.OfType<SlotAttribute>().FirstOrDefault()?.Address;
 
-            // "/shelves/latest" is a full address. Anything else comes after the page route.
+            // "/products/featured" is a full address. Anything else comes after the page route.
             string route = own switch
             {
                 not null when own.StartsWith('/') => "/api/v{version:apiVersion}" + own,
@@ -429,7 +429,7 @@ public sealed class PageRenderer(ClientInfo client)
         return keys;
     }
 
-    // /api/v1/home/continue -> /home/continue
+    // /api/v1/products/recent -> /products/recent
     // /api/v1/search/Results?query=game -> /search/Results?query=game
     // What the user asked for is part of the address. "after" and "only" are not: they name a part of the same slot.
     internal static string LinkOf(HttpContext http) =>
@@ -574,7 +574,7 @@ public sealed class PageRenderer(ClientInfo client)
         };
     }
 
-    // /home/continue -> ["home", "continue"]
+    // /products/recent -> ["products", "recent"]
     // /search/Results?query=game -> ["search", "Results", "query=game"]
     private static string[] KeyOf(string link) =>
         link.Split(['/', '?', '&'], StringSplitOptions.RemoveEmptyEntries);

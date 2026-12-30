@@ -29,7 +29,7 @@ public static class RuneJson
     {
         ContractResolver = new DefaultContractResolver
         {
-            // The words inside a text ("{library}") are data, not field names. They stay as written.
+            // Text placeholders such as "{category}" keep their original spelling.
             NamingStrategy = new CamelCaseNamingStrategy { ProcessDictionaryKeys = false },
         },
 
