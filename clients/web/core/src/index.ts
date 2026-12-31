@@ -6,6 +6,7 @@
 //  SPDX-License-Identifier: Apache-2.0
 // -----------------------------------------------------------------------------
 
+export * from './actions/actionClient.ts';
 export * from './auth/tokenOwner.ts';
 export * from './client.ts';
 export * from './guards/wireGuards.ts';
@@ -21,6 +22,7 @@ export * from './problem.ts';
 export * from './share.ts';
 export * from './store.ts';
 export * from './read.ts';
+export * from './query/aheadFetch.ts';
 export * from './realtime/envelope.ts';
 export * from './realtime/realtime.ts';
 export * from './realtime/realtimeTimings.ts';

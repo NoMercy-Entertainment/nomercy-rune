@@ -7,6 +7,9 @@
 // -----------------------------------------------------------------------------
 
 export * from './bindings.ts';
+export * from './drawer/drawerActions.ts';
+export * from './drawer/drawerState.ts';
+export * from './query/keepLoaded.ts';
 export * from './plugin.ts';
 export * from './problems/problems.ts';
 export * from './problems/sendBlocks.ts';
