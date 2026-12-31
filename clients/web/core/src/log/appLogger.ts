@@ -12,11 +12,13 @@ export interface AppLogContext {
   readonly deviceId: () => string;
 }
 
-/** Any value a log line can show, so a caught error fits without narrowing. */
-export type LogDetail = Record<never, never> | null | undefined;
-
-/** A line writer shaped like the console: a message first, then any values worth showing. */
-export type AppLogWriter = (message: LogDetail, ...detail: readonly LogDetail[]) => void;
+/** Console-shaped: a message, then up to three values. Generic, so a caught error fits as it is. */
+export type AppLogWriter = <Message, First, Second, Third>(
+  message: Message,
+  first?: First,
+  second?: Second,
+  third?: Third,
+) => void;
 
 export interface AppLogger {
   readonly debug: AppLogWriter;
@@ -33,7 +35,7 @@ export function configureAppLog(next: AppLogContext): void {
 }
 
 /** The text of one value: an error with its stack, an object as JSON, anything else as it prints. */
-export function describeLogValue(value: LogDetail): string {
+export function describeLogValue<Value>(value: Value): string {
   if (typeof value === 'string')
     return value;
 
@@ -60,13 +62,13 @@ const hub = createLogHub({
 /** The one app logger: console-shaped calls that still pass the level, secret hiding and sinks. */
 export function appLogger(tag: string): AppLogger {
   const log = hub.logger(tag);
-  const line = (message: LogDetail, detail: readonly LogDetail[]): string =>
-    [message, ...detail].map(describeLogValue).join(JOINER);
+  const line = <Value>(values: readonly Value[]): string =>
+    values.map((value) => describeLogValue(value)).join(JOINER);
 
   return {
-    debug: (message, ...detail) => log.debug(line(message, detail)),
-    info: (message, ...detail) => log.info(line(message, detail)),
-    warn: (message, ...detail) => log.warn(line(message, detail)),
-    error: (message, ...detail) => log.error(line(message, detail)),
+    debug: (message, ...detail) => log.debug(line([message, ...detail])),
+    info: (message, ...detail) => log.info(line([message, ...detail])),
+    warn: (message, ...detail) => log.warn(line([message, ...detail])),
+    error: (message, ...detail) => log.error(line([message, ...detail])),
   } as const satisfies AppLogger;
 }
