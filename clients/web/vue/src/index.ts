@@ -8,6 +8,10 @@
 
 export * from './bindings.ts';
 export * from './plugin.ts';
+export * from './realtime/languageReopen.ts';
+export * from './realtime/realtimeGate.ts';
+export * from './realtime/realtimeNotice.ts';
+export * from './realtime/realtimeStable.ts';
 export * from './registry.ts';
 export * from './share.ts';
 export * from './views.ts';

@@ -10,6 +10,9 @@ import {
   createRuneClient,
   type Clock,
   type Contract,
+  type RealtimeLink,
+  type RealtimeMethod,
+  type RealtimeState,
   type RuneClient,
   type RuneJson,
   type Text,
@@ -38,6 +41,36 @@ export interface MountOptions {
 export interface MountedRune {
   readonly wrapper: VueWrapper;
   readonly client: RuneClient;
+}
+
+/** A /realtime connection a test drives, as the server does; `calls` lists what the app invoked. */
+export function fakeLink(resync = '[]', answer: (method: RealtimeMethod, argument: string) => string | undefined = () => undefined) {
+  const calls: [RealtimeMethod, string][] = [];
+  let message: (text: string) => void = () => undefined;
+  let state: (next: RealtimeState) => void = () => undefined;
+
+  const link = {
+    invoke: (method, argument) => {
+      calls.push([method, argument]);
+
+      return Promise.resolve(answer(method, argument) ?? (method === 'Resync'
+        ? resync
+        : '{"status":"accepted"}'));
+    },
+    onMessage: (handler) => {
+      message = handler;
+    },
+    onState: (handler) => {
+      state = handler;
+    },
+  } as const satisfies RealtimeLink;
+
+  return {
+    link,
+    calls,
+    push: (envelope: object) => message(JSON.stringify(envelope)),
+    go: (next: RealtimeState) => state(next),
+  };
 }
 
 interface Repeat {
