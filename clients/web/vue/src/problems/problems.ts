@@ -11,9 +11,9 @@ import type { ShallowRef } from 'vue';
 import { shallowRef } from 'vue';
 
 const NO_ANSWER = 0;
-const NETWORK_TYPE = 'urn:nomercy:rune:network';
-const REALTIME_TYPE = 'urn:nomercy:rune:realtime';
-const SLOT_TYPE = 'urn:nomercy:rune:slot';
+const NETWORK_TYPE = 'urn:rune:network';
+const REALTIME_TYPE = 'urn:rune:realtime';
+const SLOT_TYPE = 'urn:rune:slot';
 /** The name the server and the other clients use for it. */
 const UNKNOWN_ICON_KIND = 'unknownIcon';
 

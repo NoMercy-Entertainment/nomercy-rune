@@ -152,18 +152,18 @@ describe('one problem surface for the new pages', () => {
 
     problems.reportBlocks('home', wrong);
     problems.reportBlocks('home', wrong);
-    problems.reportBlocks('libraries', wrong);
+    problems.reportBlocks('about', wrong);
     // A send that fails is a quiet line in the log.
     await Promise.resolve();
 
     const warned = entries.filter(({ level }) => level === 'warn').map(({ fields }) => fields);
 
-    expect(warned.map((fields) => fields.page)).toEqual(['home', 'libraries']);
+    expect(warned.map((fields) => fields.page)).toEqual(['home', 'about']);
     expect(warned[0]).toMatchObject({ code: 'badField', where: 'page.slots[0]' });
 
     expect(requests).toEqual([
       { url: '/frame/problems', body: [report] },
-      { url: '/frame/problems', body: [{ ...report, page: 'libraries' }] },
+      { url: '/frame/problems', body: [{ ...report, page: 'about' }] },
     ]);
 
     expect(problems.latest.value).toBeUndefined();

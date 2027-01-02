@@ -28,7 +28,7 @@ describe('the one presenter of problems', () => {
     const network = presentProblem(runeErrorOf('network', {
       status: 0,
       title: 'Failed to fetch',
-      type: 'urn:nomercy:rune:network',
+      type: 'urn:rune:network',
       errors: [],
     }, '/pages/home'), words);
     const server = presentProblem(runeErrorOf('http', {
