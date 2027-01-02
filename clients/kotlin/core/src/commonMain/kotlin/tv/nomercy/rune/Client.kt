@@ -110,10 +110,10 @@ private class Failure(val message: String, val problem: ProblemDetails?)
 
 private class Ticket(val epoch: Int, val address: String, val seq: Int)
 
-private fun isSuccess(status: Int): Boolean = status in 200..299
+internal fun isSuccess(status: Int): Boolean = status in 200..299
 
 private const val NO_CONTENT = 204
-private const val NOT_FOUND = 404
+internal const val NOT_FOUND = 404
 
 private fun hasNoContent(outcome: Reply): Boolean = outcome is Reply.Answer && outcome.status == NO_CONTENT
 
